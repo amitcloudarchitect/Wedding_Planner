@@ -301,10 +301,41 @@ a { color: var(--maroon); }
 }
 .field textarea { min-height: 84px; resize: vertical; }
 .field input[readonly] { background: #f3eadf; color: var(--ink, #3a2418); }
-.field input:focus, .field textarea:focus, .field select:focus, .search input:focus {
+.field input:focus, .field textarea:focus, .field select:focus, .search input:focus, .date-trigger:focus {
   outline: 2px solid var(--maroon);
   border-color: transparent;
 }
+.date-trigger { text-align: left; cursor: pointer; }
+.month-cal {
+  margin-top: 6px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+}
+.month-cal-title {
+  font-family: var(--serif);
+  text-align: center;
+  color: var(--maroon);
+  font-size: 1.15rem;
+  margin-bottom: 6px;
+}
+.month-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+.month-cal-grid .dow { font-size: 0.72rem; color: var(--muted); padding: 4px 0; }
+.month-cal-grid button {
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  padding: 8px 0;
+  width: auto;
+}
+.month-cal-grid button.on, .month-cal-grid button:hover { background: var(--maroon); color: #fff8f2; }
+.month-cal .btn { margin-top: 8px; }
 .hint { color: var(--muted); font-size: 0.88rem; }
 
 .btn {

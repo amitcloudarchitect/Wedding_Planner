@@ -51,7 +51,7 @@ export function PeoplePage() {
       <PageHeader
         hindi="मेहमान"
         english="Guest list"
-        lede="Each household keeps its count of men, women, and children. Mark a household or a person as bride’s side. That count is the bride’s side on Siddhant and Shubh Vivah. Who comes, clothes, and travel dates stay on each person’s name."
+        lede="Each household keeps its count of men, women, and children. Mark a household as bride’s side. That count is the bride’s side on Siddhant and Shubh Vivah. Function, clothes, and February travel dates stay on each person’s name."
       />
       <GeneralNav current="guests" />
 
@@ -189,6 +189,63 @@ function AddGarment({ onAdd }: { onAdd: (name: string) => void }) {
   )
 }
 
+const FEBRUARY_2027 = Array.from({ length: 28 }, (_, index) => `2027-02-${String(index + 1).padStart(2, '0')}`)
+const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
+
+function FebruaryDate({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const outside = value !== '' && !value.startsWith('2027-02-')
+  return (
+    <div className="field">
+      <span>{label}</span>
+      <button type="button" className="bare date-trigger" aria-label={label} aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+        {value ? formatDate(value) : 'Choose a day in February 2027'}
+      </button>
+      {outside ? <small className="hint">This saved date is outside February 2027. Pick a day below to replace it.</small> : null}
+      {open ? (
+        <div className="month-cal" role="group" aria-label="February 2027">
+          <div className="month-cal-title">February 2027</div>
+          <div className="month-cal-grid">
+            {WEEKDAYS.map((day) => (
+              <span className="dow" key={day}>
+                {day}
+              </span>
+            ))}
+            <span />
+            {FEBRUARY_2027.map((iso) => (
+              <button
+                type="button"
+                key={iso}
+                className={value === iso ? 'on' : ''}
+                aria-label={`${label} ${formatDate(iso)}`}
+                aria-pressed={value === iso}
+                onClick={() => {
+                  onChange(iso)
+                  setOpen(false)
+                }}
+              >
+                {Number(iso.slice(-2))}
+              </button>
+            ))}
+          </div>
+          {value ? (
+            <button
+              type="button"
+              className="btn ghost tiny"
+              onClick={() => {
+                onChange('')
+                setOpen(false)
+              }}
+            >
+              Clear
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 function blankMember(): GuestMember {
   return { id: uid('member'), name: '', kind: 'man', side: '', arrival: '', departure: '', attending: {}, clothes: [] }
 }
@@ -314,20 +371,24 @@ function PersonSheet({
               </select>
             </label>
           </div>
-          <label className="field">
-            <span>Side</span>
-            <select className="bare" value={member.side || ''} onChange={(event) => patchMember(member.id, { side: event.target.value as GuestSide })}>
-              <option value="">Same as the household</option>
-              <option value="bride">Bride's side</option>
-              <option value="other">Not the bride's side</option>
-            </select>
-          </label>
           <div className="grid-2">
-            <Field label="Arrival" type="date" value={member.arrival || ''} onChange={(arrival) => patchMember(member.id, { arrival })} />
-            <Field label="Departure" type="date" value={member.departure || ''} onChange={(departure) => patchMember(member.id, { departure })} />
+            <FebruaryDate label="Arrival" value={member.arrival || ''} onChange={(arrival) => patchMember(member.id, { arrival })} />
+            <FebruaryDate label="Departure" value={member.departure || ''} onChange={(departure) => patchMember(member.id, { departure })} />
           </div>
-          <h4>Who comes</h4>
+          <h4>Function</h4>
           <div className="checks">
+            <label className="checkline">
+              <input
+                type="checkbox"
+                checked={ATTENDANCE_FIELDS.every((field) => member.attending?.[field.id])}
+                onChange={(event) => {
+                  const attending = { ...member.attending }
+                  for (const field of ATTENDANCE_FIELDS) attending[field.id] = event.target.checked
+                  patchMember(member.id, { attending })
+                }}
+              />
+              All
+            </label>
             {ATTENDANCE_FIELDS.map((field) => (
               <label className="checkline" key={field.id}>
                 <input
