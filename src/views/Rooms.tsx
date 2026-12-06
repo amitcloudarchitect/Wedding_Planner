@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { stayDates } from '../derive'
 import { KIND_LABEL, formatDate, stayKey, uid } from '../format'
 import { usePlanner } from '../store'
 import type { Person, Room, RoomStay } from '../types'
 import { Field, PageHeader, Sheet } from '../ui'
+import { DayPlan, GeneralNav } from './DayPlan'
 
 export function RoomsPage() {
   const { data, update } = usePlanner()
@@ -14,8 +14,10 @@ export function RoomsPage() {
       <PageHeader
         hindi="ठहराव"
         english="Accommodation"
-        lede="Choose a family from the guest list, then the person’s name in that family. A room does not list only the family once those names exist. Stay dates follow the functions that household is marked for, and you can set different dates on the room."
+        lede="Choose a family from the guest list, then the person’s name in that family. Who is staying each day follows that guest’s arrival and departure."
       />
+      <GeneralNav current="rooms" />
+      <DayPlan mode="stay" />
       <section className="panel">
         <div className="panel-bar">
           <h2>{data.rooms.length} rooms</h2>
@@ -35,17 +37,11 @@ export function RoomsPage() {
               {room.stays.map((stay) => {
                 const person = data.people.find((row) => row.id === stay.personId)
                 const member = person?.members.find((row) => row.id === stay.memberId)
-                const dates = person ? stayDates(person, data) : []
-                const override = stay.from || stay.to
                 return (
                   <div className="sub" key={stayKey(stay)}>
                     <strong>{member ? `${member.name} · ${person?.name}` : person?.name ?? 'Removed from the list'}</strong>
                     {' · '}
-                    {override
-                      ? `Staying ${stay.from ? formatDate(stay.from, true) : '…'} – ${stay.to ? formatDate(stay.to, true) : '…'}`
-                      : dates.length
-                        ? dates.map((date) => formatDate(date, true)).join(' · ')
-                        : 'No function dates yet'}
+                    {travelLine(member)}
                   </div>
                 )
               })}
@@ -99,7 +95,6 @@ function RoomSheet({
   onClose: () => void
   onSave: (room: Room) => void
 }) {
-  const { data } = usePlanner()
   const [draft, setDraft] = useState(room)
   const [familyId, setFamilyId] = useState('')
   const [memberId, setMemberId] = useState('')
@@ -149,7 +144,6 @@ function RoomSheet({
       {draft.stays.map((stay) => {
         const person = people.find((row) => row.id === stay.personId)
         const member = person?.members.find((row) => row.id === stay.memberId)
-        const dates = person ? stayDates(person, data) : []
         const key = stayKey(stay)
         return (
           <div className="stay" key={key}>
@@ -168,11 +162,7 @@ function RoomSheet({
                 </select>
               </label>
             ) : null}
-            <div className="sub">From their functions: {dates.length ? dates.map((date) => formatDate(date, true)).join(', ') : 'none marked'}</div>
-            <div className="grid-2">
-              <Field label="Stay from" type="date" value={stay.from} onChange={(from) => patchStay(key, { from })} />
-              <Field label="Stay to" type="date" value={stay.to} onChange={(to) => patchStay(key, { to })} />
-            </div>
+            <div className="sub">{travelLine(member)}. Change the dates on the guest list.</div>
             <button type="button" className="btn ghost tiny" onClick={() => setDraft({ ...draft, stays: draft.stays.filter((row) => stayKey(row) !== key) })}>
               Remove from room
             </button>
@@ -220,4 +210,11 @@ function RoomSheet({
       </div>
     </Sheet>
   )
+}
+
+function travelLine(member: { arrival?: string; departure?: string } | undefined): string {
+  if (!member || (!member.arrival && !member.departure)) return 'No arrival or departure yet'
+  const from = member.arrival ? formatDate(member.arrival, true) : '…'
+  const to = member.departure ? formatDate(member.departure, true) : '…'
+  return `${from} – ${to}`
 }

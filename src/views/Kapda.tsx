@@ -3,6 +3,7 @@ import { assignmentLabel, garmentChoices, uid } from '../format'
 import { usePlanner } from '../store'
 import type { KapdaItem, Person, TriStatus } from '../types'
 import { Field, NumberField, PageHeader, Sheet, StatusPill, StatusSelect } from '../ui'
+import { GeneralNav } from './DayPlan'
 
 export function KapdaPage() {
   const { data, update } = usePlanner()
@@ -21,8 +22,9 @@ export function KapdaPage() {
       <PageHeader
         hindi="कपड़ा"
         english="Clothes"
-        lede="Each row is a garment for a family on the guest list. Choose the family, then the person’s name from that family. Saree, kurta pyjama, dhoti, pant, and shirt are listed, and you can add another garment type."
+        lede="Each row is a garment for a family on the guest list. Choose the family, then the person’s name from that family. Saree, kurta pyjama, dhoti, pant, and shirt are listed, and you can add another garment type. Clothes given on the guest list add a row for that person."
       />
+      <GeneralNav current="clothes" />
       <section className="panel">
         <div className="panel-bar">
           <h2>{openCount} still to buy</h2>

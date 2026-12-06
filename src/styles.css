@@ -421,6 +421,8 @@ a { color: var(--maroon); }
 }
 .sheet-head h2 { font-family: var(--serif); font-size: 1.7rem; margin: 0; font-weight: 600; }
 .checkline { display: flex; gap: 8px; align-items: center; margin: 4px 0 12px; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 10px; }
+.checks .checkline { margin: 0; }
 .picker {
   max-height: 240px;
   overflow: auto;

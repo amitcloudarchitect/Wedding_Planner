@@ -62,19 +62,17 @@ export function uid(prefix: string): string {
   return `${prefix}-${rand}`
 }
 
+export const REMOVED_COLUMNS = new Set(['preSiddhant', 'postSiddhant', 'sheetCombined', 'postVivah'])
+
 export const ATTENDANCE_FIELDS: { id: string; label: string; short: string }[] = [
-  { id: 'preSiddhant', label: 'Pre Siddhant', short: 'Pre' },
   { id: 'siddhant', label: 'Siddhant', short: 'Siddhant' },
-  { id: 'postSiddhant', label: 'Post Siddhant', short: 'Post' },
   { id: 'chagradhur', label: 'Chagradhur', short: 'Chagradhur' },
   { id: 'mehendi', label: 'Mehendi', short: 'Mehendi' },
   { id: 'haldi', label: 'Haldi', short: 'Haldi' },
   { id: 'sangeet', label: 'Sangeet', short: 'Sangeet' },
   { id: 'blue', label: 'Blue Day', short: 'Blue' },
   { id: 'lava', label: 'Lava Bhujai', short: 'Lava' },
-  { id: 'sheetCombined', label: 'Haldi / Sangeet / Kumram (sheet)', short: 'Sheet 21 Feb' },
   { id: 'shaadi', label: 'Shubh Vivah', short: 'Vivah' },
-  { id: 'postVivah', label: 'Post Vivah', short: 'After vivah' },
 ]
 
 export const KIND_LABEL: Record<GuestKind, string> = {

@@ -27,6 +27,14 @@ export function normalize(input: PlannerData): PlannerData {
   }
   const shaadi = data.functions.find((fn) => fn.id === 'shaadi')
   if (shaadi && shaadi.nameEnglish === 'Vivah') shaadi.nameEnglish = 'Shubh Vivah'
+  const blue = data.functions.find((fn) => fn.id === 'blue')
+  if (blue) {
+    if (!blue.date) blue.date = '2027-02-22'
+    if (!blue.time) blue.time = 'Morning'
+    if ((blue.note ?? '').startsWith('The online card calls this Timeless')) {
+      blue.note = 'The morning of the shaadi day, 22 February 2027. Dress is all shades of blue. The card did not name a separate venue.'
+    }
+  }
   if (!Array.isArray(data.extraEvents)) data.extraEvents = []
   if (!Array.isArray(data.sangeetPrep)) data.sangeetPrep = []
   if (!Array.isArray(data.lavaPrep)) data.lavaPrep = []
@@ -40,6 +48,12 @@ export function normalize(input: PlannerData): PlannerData {
   }
   for (const person of data.people) {
     if (!Array.isArray(person.members)) person.members = []
+    for (const member of person.members) {
+      if (!member.attending || typeof member.attending !== 'object') member.attending = {}
+      if (!Array.isArray(member.clothes)) member.clothes = []
+      if (member.arrival == null) member.arrival = ''
+      if (member.departure == null) member.departure = ''
+    }
     if (!person.attendance || typeof person.attendance !== 'object') person.attendance = blankAttendance()
     else if (!Object.prototype.hasOwnProperty.call(person.attendance, 'blue')) person.attendance.blue = null
   }

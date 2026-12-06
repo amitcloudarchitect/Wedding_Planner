@@ -1,11 +1,19 @@
 import type { KapdaItem, Person, PlannerData, WeddingFunction } from './types'
 import { uid } from './format'
 
-export function sumAttendance(people: Person[], key: string): number {
+export function sheetAttendance(people: Person[], key: string): number {
   return people.reduce((sum, person) => {
     const value = person.attendance[key]
     return sum + (typeof value === 'number' ? value : 0)
   }, 0)
+}
+
+export function sumAttendance(people: Person[], key: string): number {
+  return people.reduce((sum, person) => sum + person.members.filter((member) => member.attending?.[key]).length, 0)
+}
+
+export function comingCount(person: Person, key: string): number {
+  return person.members.filter((member) => member.attending?.[key]).length
 }
 
 export function plannedHeadcount(fn: WeddingFunction, people: Person[]): number {
@@ -21,6 +29,10 @@ export function eventDate(data: PlannerData, key: string): string {
 
 export function stayDates(person: Person, data: PlannerData): string[] {
   const dates = new Set<string>()
+  for (const member of person.members) {
+    for (const date of eachDate(member.arrival, member.departure)) dates.add(date)
+  }
+  if (dates.size) return [...dates].sort()
   for (const [key, count] of Object.entries(person.attendance)) {
     if (typeof count === 'number' && count > 0) {
       const date = eventDate(data, key)
@@ -28,6 +40,70 @@ export function stayDates(person: Person, data: PlannerData): string[] {
     }
   }
   return [...dates].sort()
+}
+
+export interface PresentGuest {
+  memberId: string
+  personId: string
+  name: string
+  family: string
+  arrival: string
+  departure: string
+  room: string
+}
+
+export function presentGuests(data: PlannerData): PresentGuest[] {
+  const rooms = new Map<string, string>()
+  for (const room of data.rooms) {
+    for (const stay of room.stays) {
+      if (stay.memberId) rooms.set(stay.memberId, room.code || room.name || 'Room')
+    }
+  }
+  const rows: PresentGuest[] = []
+  for (const person of data.people) {
+    for (const member of person.members) {
+      if (!member.name.trim()) continue
+      rows.push({
+        memberId: member.id,
+        personId: person.id,
+        name: member.name,
+        family: person.name,
+        arrival: member.arrival || '',
+        departure: member.departure || '',
+        room: rooms.get(member.id) ?? '',
+      })
+    }
+  }
+  return rows
+}
+
+export function eachDate(from: string, to: string): string[] {
+  if (!from && !to) return []
+  const start = from || to
+  const end = to || from
+  if (end < start) return [start]
+  const dates: string[] = []
+  const cursor = new Date(`${start}T00:00:00Z`)
+  const last = new Date(`${end}T00:00:00Z`)
+  while (cursor <= last && dates.length < 40) {
+    dates.push(cursor.toISOString().slice(0, 10))
+    cursor.setUTCDate(cursor.getUTCDate() + 1)
+  }
+  return dates
+}
+
+export function travelSpan(guests: PresentGuest[]): string[] {
+  const starts = guests.map((guest) => guest.arrival).filter(Boolean).sort()
+  const ends = guests.map((guest) => guest.departure).filter(Boolean).sort()
+  if (!starts.length && !ends.length) return []
+  return eachDate(starts[0] || ends[0] || '', ends[ends.length - 1] || starts[starts.length - 1] || '')
+}
+
+export function presentOn(guest: PresentGuest, date: string): boolean {
+  if (!guest.arrival && !guest.departure) return false
+  if (guest.arrival && date < guest.arrival) return false
+  if (guest.departure && date > guest.departure) return false
+  return true
 }
 
 const GARMENTS: { key: 'saree' | 'dhotiKurta' | 'kurtaPyjama'; label: string }[] = [
@@ -52,9 +128,36 @@ export function syncKapda(people: Person[], kapda: KapdaItem[]): KapdaItem[] {
 
   const drop = new Set<string>()
   for (const person of people) {
+    for (const member of person.members) {
+      const wanted = new Set((member.clothes ?? []).map((item) => item.trim()).filter(Boolean))
+      for (const garment of wanted) {
+        const existing = next.find((row) => row.memberId === member.id && row.garment === garment)
+        if (existing) {
+          existing.personId = person.id
+          existing.personName = member.name
+        } else {
+          next.push({
+            id: uid('kapda'),
+            personId: person.id,
+            memberId: member.id,
+            personName: member.name,
+            garment,
+            quantity: 1,
+            status: 'not-done',
+            notes: '',
+          })
+        }
+      }
+      for (const row of next) {
+        if (row.memberId !== member.id || wanted.has(row.garment)) continue
+        if (row.status === 'not-done' && row.notes.trim() === '') drop.add(row.id)
+      }
+    }
+  }
+  for (const person of people) {
     for (const garment of GARMENTS) {
       const quantity = person[garment.key]
-      const existing = next.find((row) => row.personId === person.id && row.garment === garment.label)
+      const existing = next.find((row) => row.personId === person.id && !row.memberId && row.garment === garment.label)
       const untouched = existing ? existing.status === 'not-done' && existing.notes.trim() === '' : false
       if (existing && untouched) {
         if (typeof quantity === 'number' && quantity > 0) existing.quantity = quantity

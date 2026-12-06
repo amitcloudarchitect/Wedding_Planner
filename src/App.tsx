@@ -5,6 +5,7 @@ import { PlannerProvider } from './store'
 import type { FunctionId } from './types'
 import { useRoute } from './ui'
 import { FunctionPage } from './views/FunctionPage'
+import { GeneralOverview } from './views/General'
 import { Home } from './views/Home'
 import { KapdaPage } from './views/Kapda'
 import { PeoplePage } from './views/People'
@@ -56,6 +57,7 @@ function page(path: string) {
   if (route === 'reports' || route.startsWith('reports/')) {
     return <ReportsPage section={route.split('/')[1] ?? 'guests'} />
   }
+  if (route === 'general') return <GeneralOverview />
   if (route === 'general/food') return <HalwaiPage />
   if (route === 'general/guests') return <PeoplePage />
   if (route === 'general/rooms') return <RoomsPage />

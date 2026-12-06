@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { plannedHeadcount, stayDates, sumAttendance } from '../derive'
+import { comingCount, plannedHeadcount, sumAttendance } from '../derive'
 import { KIND_LABEL, STATUS_LABEL, assignmentLabel, formatDate, partySize, stayKey } from '../format'
 import { FUNCTION_NAV, REPORT_NAV } from '../routes'
 import { statusCounts, taskRows } from '../status'
@@ -46,7 +46,7 @@ function GuestsReport() {
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
     return data.people.filter((person) => {
-      if (only !== 'all' && !(person.attendance[only] ?? 0)) return false
+      if (only !== 'all' && comingCount(person, only) === 0) return false
       if (!q) return true
       const names = person.members.map((member) => member.name).join(' ')
       return `${person.name} ${person.group} ${names}`.toLowerCase().includes(q)
@@ -108,7 +108,7 @@ function GuestsReport() {
                 <td>{person.name}</td>
                 <td>{person.group}</td>
                 {FUNCTION_NAV.map((fn) => (
-                  <td key={fn.id}>{person.attendance[fn.id] ?? '—'}</td>
+                  <td key={fn.id}>{comingCount(person, fn.id) || '—'}</td>
                 ))}
                 <td>{partySize(person) ?? '—'}</td>
               </tr>
@@ -216,13 +216,9 @@ function RoomsReport() {
             {room.stays.map((stay) => {
               const person = data.people.find((row) => row.id === stay.personId)
               const member = person?.members.find((row) => row.id === stay.memberId)
-              const dates = person ? stayDates(person, data) : []
-              const override = stay.from || stay.to
-              const when = override
-                ? `Staying ${stay.from ? formatDate(stay.from, true) : '…'} – ${stay.to ? formatDate(stay.to, true) : '…'}`
-                : dates.length
-                  ? dates.map((date) => formatDate(date, true)).join(' · ')
-                  : 'No function dates yet'
+              const when = member?.arrival || member?.departure
+                ? `${member.arrival ? formatDate(member.arrival, true) : '…'} – ${member.departure ? formatDate(member.departure, true) : '…'}`
+                : 'No arrival or departure yet'
               return (
                 <div className="sub" key={stayKey(stay)}>
                   <strong>{member ? member.name : person?.name ?? 'Removed from the list'}</strong>

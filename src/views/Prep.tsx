@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { presentGuests, presentOn } from '../derive'
 import { uid } from '../format'
 import { usePlanner } from '../store'
 import type { HalwaiDay, TentItem } from '../types'
 import { Field, NumberField, PageHeader, PurchaseList, Sheet, StatusSelect } from '../ui'
+import { DayPlan, GeneralNav } from './DayPlan'
 
 export function HalwaiPage() {
   const { data, update } = usePlanner()
@@ -12,8 +14,10 @@ export function HalwaiPage() {
       <PageHeader
         hindi="खाना"
         english="Food"
-        lede="The guest sheet has no menu. Add the dates the cook is booked, what is served each day, and how many people that day is for."
+        lede="Who is eating comes from each guest’s arrival and departure. The menu below stays editable, and each day also shows how many named guests those dates cover."
       />
+      <GeneralNav current="food" />
+      <DayPlan mode="eat" />
       <section className="panel">
         <h2>Booking</h2>
         <div className="grid-2">
@@ -29,12 +33,15 @@ export function HalwaiPage() {
           </button>
         </div>
         {data.halwai.days.length === 0 ? <div className="empty">No menu days yet.</div> : null}
-        {data.halwai.days.map((day) => (
+        {data.halwai.days.map((day) => {
+          const eating = day.date ? presentGuests(data).filter((guest) => presentOn(guest, day.date)).length : 0
+          return (
           <div className="row" key={day.id}>
             <div className="row-main">
               <h3>{day.date || 'Date not set'}</h3>
               <div className="sub">
-                {day.people != null ? `${day.people} people` : 'People not set'}
+                {day.people != null ? `${day.people} people on the menu` : 'People not set'}
+                {day.date ? ` · ${eating} eating that day` : ''}
                 {day.menu ? ` · ${day.menu}` : ''}
               </div>
             </div>
@@ -51,7 +58,8 @@ export function HalwaiPage() {
               </button>
             </div>
           </div>
-        ))}
+          )
+        })}
       </section>
       {editing ? (
         <MenuSheet

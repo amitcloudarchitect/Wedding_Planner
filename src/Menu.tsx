@@ -22,6 +22,7 @@ const MENU: NavNode[] = [
     id: 'general',
     label: 'General',
     children: [
+      { id: 'general-overview', label: 'Overview', href: '#/general' },
       {
         id: 'general-prep',
         label: 'Preparation',

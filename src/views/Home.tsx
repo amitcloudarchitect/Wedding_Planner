@@ -81,6 +81,7 @@ export function Home() {
             </tbody>
           </table>
         </div>
+        <p className="note">Guest numbers count named people marked as coming. Household counts stay on the guest list until each person is named.</p>
       </section>
 
       <section className="panel">

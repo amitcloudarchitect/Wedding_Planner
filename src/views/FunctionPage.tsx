@@ -1,4 +1,4 @@
-import { plannedHeadcount, sumAttendance } from '../derive'
+import { plannedHeadcount, sheetAttendance, sumAttendance } from '../derive'
 import { functionSlug } from '../routes'
 import { usePlanner } from '../store'
 import type { FunctionId, WeddingFunction } from '../types'
@@ -18,7 +18,7 @@ const COPY: Record<FunctionId, { lede: string }> = {
     lede: 'Sangeet is 21 February, from 2:00 PM, at Mallik Niwas.',
   },
   blue: {
-    lede: 'The online card calls this Timeless in Blue and dates it 22 February 2027. Change the date if that is wrong. No separate venue was given. Dress is all shades of blue.',
+    lede: 'Blue Day is the morning of the shaadi day, 22 February 2027. The blue dress code belongs here. The card did not name a separate venue.',
   },
   lava: {
     lede: 'Lava bhujai and kumram-bhor are 21 February at Mallik Niwas. The card did not give a time.',
@@ -94,8 +94,8 @@ export function FunctionEditor({ id }: { id: FunctionId }) {
   const fn = data.functions.find((item) => item.id === id)
   if (!fn) return null
   const derived = sumAttendance(data.people, id)
-  const sheet = sumAttendance(data.people, 'sheetCombined')
-  const chagradhur = sumAttendance(data.people, 'chagradhur')
+  const sheet = sheetAttendance(data.people, 'sheetCombined')
+  const chagradhur = sheetAttendance(data.people, 'chagradhur')
 
   function patch(recipe: (fn: WeddingFunction) => void) {
     update((draft) => {
@@ -120,7 +120,7 @@ export function FunctionEditor({ id }: { id: FunctionId }) {
       <div className="stats">
         <div className="stat">
           <b>{derived}</b>
-          <span>From the people list</span>
+          <span>Named people coming</span>
         </div>
         <div className="stat">
           <b>{plannedHeadcount(fn, data.people)}</b>
@@ -130,7 +130,7 @@ export function FunctionEditor({ id }: { id: FunctionId }) {
       <NumberField
         label="Manual headcount"
         value={fn.headcountOverride}
-        hint="Leave blank to keep the total from the people list."
+        hint="Leave blank to count the named people marked as coming."
         onChange={(headcountOverride) => patch((target) => (target.headcountOverride = headcountOverride))}
       />
       {id === 'haldi' || id === 'sangeet' || id === 'lava' ? (
@@ -205,9 +205,6 @@ function Evening() {
           Add a time
         </button>
       </div>
-      <p className="note">
-        Dress code{data.dressCode ? `: ${data.dressCode}` : ' is not set'}. Edit it on <a href="#/blue">Blue Day</a>.
-      </p>
       {data.schedule.map((item) => (
         <div className="row" key={item.id}>
           <div className="grid-2 span-2">

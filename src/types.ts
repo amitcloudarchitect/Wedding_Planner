@@ -8,6 +8,10 @@ export interface GuestMember {
   id: string
   name: string
   kind: GuestKind
+  arrival: string
+  departure: string
+  attending: Record<string, boolean>
+  clothes: string[]
 }
 
 export interface Couple {

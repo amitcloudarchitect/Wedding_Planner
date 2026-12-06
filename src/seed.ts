@@ -57,10 +57,10 @@ export function blueFunction(): WeddingFunction {
     'ब्लू डे',
     'Blue Day',
     '2027-02-22',
-    '',
+    'Morning',
     '',
     'not-done',
-    'The online card calls this Timeless in Blue and dates it 22 February 2027, the same day as the marriage. It did not name a separate venue. Dress is all shades of blue.',
+    'The morning of the shaadi day, 22 February 2027. Dress is all shades of blue. The card did not name a separate venue.',
   )
 }
 
