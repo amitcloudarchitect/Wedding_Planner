@@ -1,0 +1,163 @@
+export type TriStatus = 'not-done' | 'in-progress' | 'done'
+
+export type FunctionId = 'siddhant' | 'mehendi' | 'haldi' | 'sangeet' | 'lava' | 'shaadi'
+
+export interface Couple {
+  lineHindi: string
+  bride: string
+  groom: string
+  brideParents: string
+  groomParents: string
+  city: string
+  tradition: string
+  blessing: string
+  hosts: string
+  hostPlace: string
+  phones: string
+}
+
+export interface WeddingFunction {
+  id: FunctionId
+  nameHindi: string
+  nameEnglish: string
+  date: string
+  time: string
+  venue: string
+  venueBooking: TriStatus
+  note: string
+  headcountOverride: number | null
+}
+
+export interface ExtraEvent {
+  id: string
+  label: string
+  date: string
+  hint: string
+}
+
+export interface TrackedItem {
+  id: string
+  name: string
+  quantity: string
+  notes: string
+  status: TriStatus
+}
+
+export interface PurchaseItem {
+  id: string
+  name: string
+  notes: string
+  purchased: boolean
+}
+
+export interface SiddhantPlan {
+  brideSide: number | null
+  groomSide: number | null
+  estimatedGuests: number | null
+  masala: TrackedItem[]
+  snacks: TrackedItem[]
+  stickerFinal: TriStatus
+  stickerPrint: TriStatus
+  invitation: TriStatus
+}
+
+export interface Person {
+  id: string
+  name: string
+  group: string
+  mobile: string
+  intimationByCall: boolean
+  adultMale: number | null
+  adultFemale: number | null
+  boys: number | null
+  girls: number | null
+  attendance: Record<string, number | null>
+  saree: number | null
+  dhotiKurta: number | null
+  kurtaPyjama: number | null
+  bidai: number | null
+  invited: boolean
+  physicalInvite: 'done' | 'not-done'
+  onlineInvite: 'done' | 'not-done'
+  notes: string
+}
+
+export interface KapdaItem {
+  id: string
+  personId: string | null
+  personName: string
+  garment: string
+  quantity: number | null
+  status: TriStatus
+  notes: string
+}
+
+export interface HalwaiDay {
+  id: string
+  date: string
+  menu: string
+  people: number | null
+}
+
+export interface Halwai {
+  from: string
+  to: string
+  days: HalwaiDay[]
+}
+
+export interface RoomStay {
+  personId: string
+  from: string
+  to: string
+}
+
+export interface Room {
+  id: string
+  code: string
+  name: string
+  notes: string
+  stays: RoomStay[]
+}
+
+export interface TentItem {
+  id: string
+  name: string
+  count: number | null
+}
+
+export interface Tent {
+  from: string
+  to: string
+  chairs: number | null
+  bedSheets: number | null
+  pillows: number | null
+  blankets: number | null
+  items: TentItem[]
+}
+
+export interface ScheduleItem {
+  id: string
+  label: string
+  time: string
+}
+
+export interface PlannerData {
+  couple: Couple
+  functions: WeddingFunction[]
+  extraEvents: ExtraEvent[]
+  siddhant: SiddhantPlan
+  people: Person[]
+  kapda: KapdaItem[]
+  halwai: Halwai
+  rooms: Room[]
+  saman: PurchaseItem[]
+  haldiPurchase: TrackedItem[]
+  haldiDecor: TrackedItem[]
+  mehendiPurchase: TrackedItem[]
+  mehendiDecor: TrackedItem[]
+  tent: Tent
+  schedule: ScheduleItem[]
+  dressCode: string
+  onlineCard: TriStatus
+  physicalCard: TriStatus
+}
