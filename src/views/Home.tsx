@@ -66,13 +66,13 @@ export function Home() {
                 const count = plannedHeadcount(fn, data.people, data)
                 return (
                   <tr key={fn.id}>
-                    <td>
+                    <td data-label="Function">
                       <a href={`#/${entry.slug}`}>{entry.label}</a>
                     </td>
-                    <td>{fn.date ? formatDate(fn.date) : 'Date open'}</td>
-                    <td>{fn.time || '—'}</td>
-                    <td>{shortVenue(fn.venue) || 'Venue open'}</td>
-                    <td>
+                    <td data-label="Date">{fn.date ? formatDate(fn.date) : 'Date open'}</td>
+                    <td data-label="Time">{fn.time || '—'}</td>
+                    <td data-label="Venue">{shortVenue(fn.venue) || 'Venue open'}</td>
+                    <td data-label="Guests">
                       {count}
                       {fn.id !== 'siddhant' && fn.id !== 'shaadi' && fn.headcountOverride != null ? ' manual' : ''}
                     </td>

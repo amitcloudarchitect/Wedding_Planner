@@ -105,27 +105,33 @@ function GuestsReport() {
           <tbody>
             {rows.map((person) => (
               <tr key={person.id}>
-                <td>{person.name}</td>
-                <td>{person.group}</td>
+                <td data-label="Household">{person.name}</td>
+                <td data-label="Group">{person.group}</td>
                 {FUNCTION_NAV.map((fn) => (
-                  <td key={fn.id}>{comingCount(person, fn.id) || '—'}</td>
+                  <td key={fn.id} data-label={fn.label}>
+                    {comingCount(person, fn.id) || '—'}
+                  </td>
                 ))}
-                <td>{partySize(person) ?? '—'}</td>
+                <td data-label="Counted">{partySize(person) ?? '—'}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
-              <th>All households</th>
-              <th>{data.people.length}</th>
+              <th data-label="Household">All households</th>
+              <th data-label="Group">{data.people.length}</th>
               {FUNCTION_NAV.map((fn) => {
                 const item = data.functions.find((row) => row.id === fn.id)
                 const list = sumAttendance(data.people, fn.id)
-                if (fn.id === 'siddhant' || fn.id === 'shaadi') return <th key={fn.id}>{functionEstimate(data, fn.id)}</th>
+                if (fn.id === 'siddhant' || fn.id === 'shaadi') return <th key={fn.id} data-label={fn.label}>{functionEstimate(data, fn.id)}</th>
                 const planned = item ? plannedHeadcount(item, data.people, data) : list
-                return <th key={fn.id}>{item && item.headcountOverride != null ? `${planned} manual` : list}</th>
+                return (
+                  <th key={fn.id} data-label={fn.label}>
+                    {item && item.headcountOverride != null ? `${planned} manual` : list}
+                  </th>
+                )
               })}
-              <th>{counted}</th>
+              <th data-label="Counted">{counted}</th>
             </tr>
           </tfoot>
         </table>
@@ -174,11 +180,11 @@ function NamesReport() {
           <tbody>
             {rows.map((row) => (
               <tr key={row.member.id}>
-                <td>{row.member.name}</td>
-                <td>{KIND_LABEL[row.member.kind]}</td>
-                <td>{row.person.name}</td>
-                <td>{row.person.group}</td>
-                <td>{row.room ? row.room.code || row.room.name : '—'}</td>
+                <td data-label="Name">{row.member.name}</td>
+                <td data-label="Who">{KIND_LABEL[row.member.kind]}</td>
+                <td data-label="Household">{row.person.name}</td>
+                <td data-label="Group">{row.person.group}</td>
+                <td data-label="Room">{row.room ? row.room.code || row.room.name : '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -295,13 +301,13 @@ function ClothesReport() {
           <tbody>
             {data.kapda.map((row) => (
               <tr key={row.id}>
-                <td>{row.garment || '—'}</td>
-                <td>{clothesFor(data.people, row)}</td>
-                <td>{row.quantity ?? '—'}</td>
-                <td>
+                <td data-label="Garment">{row.garment || '—'}</td>
+                <td data-label="For">{clothesFor(data.people, row)}</td>
+                <td data-label="Qty">{row.quantity ?? '—'}</td>
+                <td data-label="Status">
                   <span className={`pill ${PILL[row.status]}`}>{STATUS_LABEL[row.status]}</span>
                 </td>
-                <td>{row.notes}</td>
+                <td data-label="Notes">{row.notes}</td>
               </tr>
             ))}
           </tbody>
@@ -368,12 +374,12 @@ function FoodReport() {
             <tbody>
               {data.siddhant.snacks.map((item) => (
                 <tr key={item.id}>
-                  <td>{item.name}</td>
-                  <td>{item.quantity || '—'}</td>
-                  <td>
+                  <td data-label="Item">{item.name}</td>
+                  <td data-label="Quantity">{item.quantity || '—'}</td>
+                  <td data-label="Status">
                     <span className={`pill ${PILL[item.status]}`}>{STATUS_LABEL[item.status]}</span>
                   </td>
-                  <td>{item.notes}</td>
+                  <td data-label="Notes">{item.notes}</td>
                 </tr>
               ))}
             </tbody>
