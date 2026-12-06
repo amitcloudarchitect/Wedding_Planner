@@ -23,6 +23,7 @@ export function Home() {
   return (
     <>
       <header className="dash-hero">
+        <img className="home-logo" src="/home-logo.jpg" alt="Aditi and Shivesh" />
         <p className="eyebrow">Shubh vivah</p>
         <h1 className="couple-hi" lang="hi">
           {data.couple.lineHindi}

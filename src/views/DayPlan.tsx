@@ -33,7 +33,7 @@ export function DayPlan({ mode }: { mode: 'eat' | 'stay' | 'both' }) {
               <h3>{formatDate(date)}</h3>
               {mode !== 'stay' ? (
                 <div className="sub">
-                  Eating: {eatingLine(data, date, here.filter((guest) => guest.coming))}
+                  Eating: {eatingLine(data, date)}
                 </div>
               ) : null}
               {mode !== 'eat' ? (
@@ -50,12 +50,9 @@ export function DayPlan({ mode }: { mode: 'eat' | 'stay' | 'both' }) {
   )
 }
 
-function eatingLine(data: Parameters<typeof mealHeadcount>[0], date: string, guests: { name: string; family: string }[]): string {
+function eatingLine(data: Parameters<typeof mealHeadcount>[0], date: string): string {
   const count = mealHeadcount(data, date)
-  const total = count.men + count.women + count.kids
-  const summary = `${count.men} men, ${count.women} women, ${count.kids} kids`
-  if (total === 0) return `${summary}. Nobody marked as coming has dates covering this day.`
-  return `${summary}. ${guests.map((guest) => `${guest.name} (${guest.family})`).join(', ')}`
+  return `${count.men} men, ${count.women} women, ${count.kids} kids`
 }
 
 export function GeneralNav({ current }: { current: 'overview' | 'food' | 'guests' | 'rooms' | 'clothes' | 'rituals' }) {
