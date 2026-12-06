@@ -22,7 +22,7 @@ export function GuestEstimate({ functionId }: { functionId: 'siddhant' | 'shaadi
         <label className="field">
           <span>Bride's side</span>
           <input readOnly value={bride} aria-label="Bride's side" />
-          <small className="hint">The guest list has no bride’s side mark, so this stays at 0.</small>
+          <small className="hint">Every named guest is bride’s side. This counts the people marked as coming to this function.</small>
         </label>
         <NumberField label="Groom's side" value={groom} onChange={setGroom} hint="Type this number. It is not taken from the list." />
         <label className="field">

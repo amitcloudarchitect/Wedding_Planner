@@ -81,7 +81,7 @@ export function Home() {
             </tbody>
           </table>
         </div>
-        <p className="note">Siddhant and Shubh Vivah show estimated guests as the groom’s side you type. The guest list has no bride’s side mark. Other functions count named people marked as coming.</p>
+        <p className="note">Siddhant and Shubh Vivah show estimated guests: every named guest marked as coming is bride’s side, plus the groom’s side you type. Other functions count named people marked as coming.</p>
       </section>
 
       <section className="panel">

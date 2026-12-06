@@ -27,9 +27,10 @@ export function groupCounts(members: GuestMember[]): { adultMale: number; adultF
 }
 
 export function brideSideCount(people: Person[], functionId: string): number {
-  void people
-  void functionId
-  return 0
+  return people.reduce(
+    (sum, person) => sum + person.members.filter((member) => member.name.trim() && member.attending?.[functionId]).length,
+    0,
+  )
 }
 
 export function groomSideCount(data: PlannerData, functionId: 'siddhant' | 'shaadi'): number | null {

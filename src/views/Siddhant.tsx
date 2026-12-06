@@ -51,7 +51,7 @@ export function SiddhantPage({ part }: { part: 'overview' | 'prep' }) {
       <PageHeader
         hindi="सिद्दान्त"
         english="Siddhant"
-        lede="03 February 2027 at Kalibari Temple. The venue booking is done. Estimated guests is the groom’s side you type. The guest list has no bride’s side mark."
+        lede="03 February 2027 at Kalibari Temple. The venue booking is done. Estimated guests is the bride’s side, from named people marked as coming, plus the groom’s side you type."
       />
       <PartNav slug="siddhant" part="overview" />
       <figure className="card-photo">
