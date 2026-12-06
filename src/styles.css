@@ -655,3 +655,16 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
   }
   .menu-toggle { display: inline-flex; }
 }
+
+.chat-log { display: flex; flex-direction: column; gap: 10px; }
+.chat-bubble {
+  max-width: min(40rem, 100%);
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  white-space: pre-wrap;
+}
+.chat-bubble.user { align-self: flex-end; background: var(--maroon); color: #fff8f2; }
+.chat-bubble.assistant { align-self: flex-start; background: #fff; border: 1px solid var(--line); }
+.chat-form { margin-top: 8px; }
+.btn:disabled { opacity: 0.55; }

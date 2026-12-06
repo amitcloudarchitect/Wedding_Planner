@@ -3,6 +3,7 @@ import { stat } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { handleChat, isChatRequest } from './plan-chat.mjs'
 import { handlePlan, isPlanRequest } from './plan-store.mjs'
 
 const root = fileURLToPath(new URL('./dist/', import.meta.url)).replace(/\/?$/, '/')
@@ -34,6 +35,10 @@ const server = createServer(async (req, res) => {
     const url = new URL(req.url || '/', 'http://localhost')
     if (isPlanRequest(url.pathname)) {
       await handlePlan(req, res)
+      return
+    }
+    if (isChatRequest(url.pathname)) {
+      await handleChat(req, res)
       return
     }
     if (url.pathname.startsWith('/api/')) {
