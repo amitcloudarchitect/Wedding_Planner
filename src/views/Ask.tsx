@@ -5,45 +5,42 @@ interface Turn {
   text: string
 }
 
-const MEMORY = 'aditi-shivesh-ask-v1'
-
-function readMemory(): Turn[] {
-  try {
-    const raw = sessionStorage.getItem(MEMORY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as Turn[]
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter((turn) => turn && (turn.role === 'user' || turn.role === 'assistant') && typeof turn.text === 'string' && turn.text.trim())
-  } catch {
-    return []
-  }
-}
-
 export function AskWidget() {
   const [open, setOpen] = useState(false)
-  const [turns, setTurns] = useState<Turn[]>(readMemory)
+  const [turns, setTurns] = useState<Turn[]>([])
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const logRef = useRef<HTMLDivElement>(null)
+  const requestId = useRef(0)
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(MEMORY, JSON.stringify(turns))
+      sessionStorage.removeItem('aditi-shivesh-ask-v1')
     } catch {
-      // The thread stays in this tab even if the browser refuses storage.
+      // Nothing is read back from storage.
     }
-  }, [turns])
+  }, [])
 
   useEffect(() => {
     const log = logRef.current
     if (log) log.scrollTop = log.scrollHeight
   }, [turns, busy, open])
 
+  function closePanel() {
+    requestId.current += 1
+    setOpen(false)
+    setTurns([])
+    setDraft('')
+    setBusy(false)
+    setFailed(false)
+  }
+
   async function ask(event: FormEvent) {
     event.preventDefault()
     const text = draft.trim()
     if (!text || busy) return
+    const id = ++requestId.current
     const messages = [...turns, { role: 'user' as const, text }]
     setTurns(messages)
     setDraft('')
@@ -57,12 +54,14 @@ export function AskWidget() {
         cache: 'no-store',
       })
       const body = (await res.json()) as { reply?: string }
+      if (id !== requestId.current) return
       if (!res.ok || !body.reply) throw new Error('chat')
       setTurns([...messages, { role: 'assistant', text: body.reply }])
     } catch {
+      if (id !== requestId.current) return
       setFailed(true)
     } finally {
-      setBusy(false)
+      if (id === requestId.current) setBusy(false)
     }
   }
 
@@ -72,11 +71,11 @@ export function AskWidget() {
         <section className="ask-panel" role="dialog" aria-label="Ask AI">
           <div className="ask-panel-bar">
             <h2>Ask AI</h2>
-            <button type="button" className="btn ghost tiny" onClick={() => setOpen(false)}>
+            <button type="button" className="btn ghost tiny" onClick={closePanel}>
               Close
             </button>
           </div>
-          <p className="note">Answers come from the saved plan. Follow-up questions keep this conversation.</p>
+          <p className="note">Answers come from the saved plan. Follow-up questions keep this conversation until you close the panel.</p>
           <div className="chat-log" ref={logRef}>
             {turns.length === 0 ? <p className="note">Ask when Shubh Vivah is, who is coming, or what is on the menu.</p> : null}
             {turns.map((turn, index) => (
@@ -98,7 +97,7 @@ export function AskWidget() {
           </form>
         </section>
       ) : null}
-      <button type="button" className="btn ask-launch" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button type="button" className="btn ask-launch" aria-expanded={open} onClick={() => (open ? closePanel() : setOpen(true))}>
         Ask AI
       </button>
     </div>
