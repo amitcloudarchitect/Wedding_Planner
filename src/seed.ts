@@ -89,12 +89,6 @@ function fn(
   }
 }
 
-const GARMENTS: { key: 'saree' | 'dhotiKurta' | 'kurtaPyjama'; label: string }[] = [
-  { key: 'saree', label: 'Saree' },
-  { key: 'dhotiKurta', label: 'Dhoti Kurta' },
-  { key: 'kurtaPyjama', label: 'Kurta Pyjama' },
-]
-
 export function createSeed(): PlannerData {
   const people: Person[] = (guests as GuestRow[]).map((row) => {
     const attendance = blankAttendance()
@@ -130,23 +124,6 @@ export function createSeed(): PlannerData {
   })
 
   const kapda: KapdaItem[] = []
-  for (const person of people) {
-    for (const garment of GARMENTS) {
-      const quantity = person[garment.key]
-      if (typeof quantity === 'number' && quantity > 0) {
-        kapda.push({
-          id: `kapda-${person.id}-${garment.key}`,
-          personId: person.id,
-          memberId: '',
-          personName: '',
-          garment: garment.label,
-          quantity,
-          status: 'not-done',
-          notes: '',
-        })
-      }
-    }
-  }
 
   const rooms: PlannerData['rooms'] = [
     ['82-1F-GR', 'H No. 82 1st Floor Guest Room'],

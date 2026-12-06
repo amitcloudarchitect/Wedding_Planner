@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createFoodMenu } from './data/food-menu'
 import { createRituals } from './data/rituals'
-import { brideSideCount, groupCounts } from './derive'
+import { brideSideCount, groupCounts, syncKapda } from './derive'
 import { blankAttendance, uid } from './format'
 import { blueFunction, createSeed } from './seed'
 import type { GuestEstimate, PlannerData } from './types'
@@ -47,8 +47,6 @@ export function normalize(input: PlannerData): PlannerData {
   if (!Array.isArray(data.kapda)) data.kapda = []
   for (const row of data.kapda) {
     if (row.memberId == null) row.memberId = ''
-    const family = data.people.find((person) => person.id === row.personId)
-    if (!row.memberId && family && row.personName === family.name) row.personName = ''
   }
   for (const person of data.people) {
     if (!Array.isArray(person.members)) person.members = []
@@ -120,6 +118,7 @@ export function normalize(input: PlannerData): PlannerData {
     group.name = group.name.trim()
     if (!group.functionId || !functions.has(group.functionId)) group.functionId = 'shaadi'
   }
+  data.kapda = syncKapda(data.people, data.kapda)
   syncEstimate(data.people, data.siddhant, 'siddhant')
   syncEstimate(data.people, data.shaadiGuests, 'shaadi')
   for (const room of data.rooms) {
@@ -220,7 +219,33 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
         if (!active) return
         if (remote.saved && remote.plan) {
           clearLocal()
-          applyServer(normalize(remote.plan))
+          const clothesBefore = JSON.stringify(remote.plan.kapda ?? [])
+          const plan = normalize(remote.plan)
+          const clothesChanged = JSON.stringify(plan.kapda) !== clothesBefore
+          dataRef.current = plan
+          ready.current = true
+          setShared(true)
+          setSaveError(false)
+          setData(plan)
+          if (!clothesChanged) {
+            savedGen.current = editGen.current
+            return
+          }
+          const my = ++editGen.current
+          saveTail.current = saveTail.current.then(async () => {
+            if (!active || my !== editGen.current) return
+            try {
+              const saved = normalize(await saveAndLoad(plan))
+              if (!active || my !== editGen.current) return
+              dataRef.current = saved
+              savedGen.current = my
+              setData(saved)
+              setShared(true)
+              setSaveError(false)
+            } catch {
+              if (active && my === editGen.current) setSaveError(true)
+            }
+          })
           return
         }
         const local = readLocal()

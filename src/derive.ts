@@ -156,35 +156,22 @@ export function presentOn(guest: PresentGuest, date: string): boolean {
   return true
 }
 
-const GARMENTS: { key: 'saree' | 'dhotiKurta' | 'kurtaPyjama'; label: string }[] = [
-  { key: 'saree', label: 'Saree' },
-  { key: 'dhotiKurta', label: 'Dhoti Kurta' },
-  { key: 'kurtaPyjama', label: 'Kurta Pyjama' },
-]
-
 export function syncKapda(people: Person[], kapda: KapdaItem[]): KapdaItem[] {
-  const next = kapda.map((row) => ({ ...row, memberId: row.memberId ?? '' }))
-  for (const row of next) {
-    const person = people.find((item) => item.id === row.personId)
-    if (!person) continue
-    if (row.memberId) {
-      const member = person.members.find((item) => item.id === row.memberId)
-      row.personName = member?.name ?? ''
-      if (!member) row.memberId = ''
-    } else if (row.personName === person.name) {
-      row.personName = ''
-    }
-  }
-
-  const drop = new Set<string>()
+  const next: KapdaItem[] = []
   for (const person of people) {
     for (const member of person.members) {
-      const wanted = new Set((member.clothes ?? []).map((item) => item.trim()).filter(Boolean))
+      if (!member.name.trim()) continue
+      const wanted = [...new Set((member.clothes ?? []).map((item) => item.trim()).filter(Boolean))]
       for (const garment of wanted) {
-        const existing = next.find((row) => row.memberId === member.id && row.garment === garment)
+        const existing = kapda.find((row) => row.memberId === member.id && row.garment === garment)
         if (existing) {
-          existing.personId = person.id
-          existing.personName = member.name
+          next.push({
+            ...existing,
+            personId: person.id,
+            memberId: member.id,
+            personName: member.name,
+            garment,
+          })
         } else {
           next.push({
             id: uid('kapda'),
@@ -198,33 +185,7 @@ export function syncKapda(people: Person[], kapda: KapdaItem[]): KapdaItem[] {
           })
         }
       }
-      for (const row of next) {
-        if (row.memberId !== member.id || wanted.has(row.garment)) continue
-        if (row.status === 'not-done' && row.notes.trim() === '') drop.add(row.id)
-      }
     }
   }
-  for (const person of people) {
-    for (const garment of GARMENTS) {
-      const quantity = person[garment.key]
-      const existing = next.find((row) => row.personId === person.id && !row.memberId && row.garment === garment.label)
-      const untouched = existing ? existing.status === 'not-done' && existing.notes.trim() === '' : false
-      if (existing && untouched) {
-        if (typeof quantity === 'number' && quantity > 0) existing.quantity = quantity
-        else drop.add(existing.id)
-      } else if (!existing && typeof quantity === 'number' && quantity > 0) {
-        next.push({
-          id: uid('kapda'),
-          personId: person.id,
-          memberId: '',
-          personName: '',
-          garment: garment.label,
-          quantity,
-          status: 'not-done',
-          notes: '',
-        })
-      }
-    }
-  }
-  return next.filter((row) => !drop.has(row.id))
+  return next
 }

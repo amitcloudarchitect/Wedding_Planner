@@ -22,7 +22,7 @@ export function KapdaPage() {
       <PageHeader
         hindi="कपड़ा"
         english="Clothes"
-        lede="Each row is a garment for a family on the guest list. Choose the family, then the person’s name from that family. Saree, kurta pyjama, dhoti, pant, and shirt are listed, and you can add another garment type. Clothes given on the guest list add a row for that person."
+        lede="Clothes lists only the garments ticked on a named person. A family count from the sheet, such as saree × 2, is not a row."
       />
       <GeneralNav current="clothes" />
       <section className="panel">
@@ -79,7 +79,16 @@ export function KapdaPage() {
               <button
                 type="button"
                 className="btn ghost tiny"
-                onClick={() => update((draft) => (draft.kapda = draft.kapda.filter((entry) => entry.id !== row.id)))}
+                onClick={() =>
+                  update((draft) => {
+                    const current = draft.kapda.find((entry) => entry.id === row.id)
+                    draft.kapda = draft.kapda.filter((entry) => entry.id !== row.id)
+                    if (!current?.memberId || !current.garment) return
+                    const person = draft.people.find((entry) => entry.id === current.personId)
+                    const member = person?.members.find((entry) => entry.id === current.memberId)
+                    if (member) member.clothes = member.clothes.filter((name) => name !== current.garment)
+                  })
+                }
               >
                 Remove
               </button>
@@ -94,7 +103,21 @@ export function KapdaPage() {
           usedGarments={data.kapda.map((row) => row.garment)}
           onClose={() => setEditing(null)}
           onSave={(item) => {
+            if (!item.personId || !item.memberId) {
+              window.alert('Choose the person’s name. Clothes are kept for named people.')
+              return
+            }
             update((draft) => {
+              const person = draft.people.find((row) => row.id === item.personId)
+              const member = person?.members.find((row) => row.id === item.memberId)
+              if (!member) return
+              const previous = draft.kapda.find((row) => row.id === item.id)
+              if (previous?.memberId && (previous.memberId !== item.memberId || previous.garment !== item.garment)) {
+                const oldPerson = draft.people.find((row) => row.id === previous.personId)
+                const oldMember = oldPerson?.members.find((row) => row.id === previous.memberId)
+                if (oldMember) oldMember.clothes = oldMember.clothes.filter((name) => name !== previous.garment)
+              }
+              if (!member.clothes.includes(item.garment)) member.clothes = [...member.clothes, item.garment]
               const index = draft.kapda.findIndex((row) => row.id === item.id)
               if (index >= 0) draft.kapda[index] = item
               else draft.kapda.unshift(item)

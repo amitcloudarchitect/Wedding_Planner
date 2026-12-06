@@ -447,7 +447,7 @@ function PersonSheet({
       <button type="button" className="btn" onClick={() => draft.name.trim() && onSave(draft)}>
         Save
       </button>
-      <p className="hint">Saving adds a clothes row for each garment given to a named person. A row you have already marked or noted is left as you set it.</p>
+      <p className="hint">Saving adds a clothes row for each garment ticked on a named person.</p>
       <p className="hint">Arrival and departure are what accommodation and food use for each day.</p>
     </Sheet>
   )
