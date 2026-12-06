@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createFoodMenu } from './data/food-menu'
 import { createRituals } from './data/rituals'
 import { brideSideCount, groupCounts } from './derive'
@@ -11,6 +11,7 @@ const KEY = 'aditi-shivesh-vivah-v1'
 interface PlannerApi {
   data: PlannerData
   saveError: boolean
+  shared: boolean
   update: (recipe: (draft: PlannerData) => void) => void
   replace: (next: PlannerData) => void
   reset: () => void
@@ -137,43 +138,198 @@ function syncEstimate(people: PlannerData['people'], plan: GuestEstimate, functi
   plan.estimatedGuests = bride + groom
 }
 
-function load(): PlannerData {
+interface StoredPlan {
+  saved: boolean
+  plan: PlannerData | null
+}
+
+function readLocal(): PlannerData | null {
   try {
     const raw = localStorage.getItem(KEY)
-    if (!raw) return normalize(createSeed())
+    if (!raw) return null
     const parsed = JSON.parse(raw) as PlannerData
-    if (!parsed || !Array.isArray(parsed.people) || !Array.isArray(parsed.functions)) return createSeed()
+    if (!parsed || !Array.isArray(parsed.people) || !Array.isArray(parsed.functions)) return null
     return normalize(parsed)
   } catch {
-    return createSeed()
+    return null
   }
 }
 
+function clearLocal() {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    // The shared plan does not depend on this browser's storage.
+  }
+}
+
+function planBody(data: PlannerData): string {
+  const copy = structuredClone(data)
+  for (const group of copy.ritualGroups) group.id = ''
+  return JSON.stringify(copy)
+}
+
+function isUneditedSeed(local: PlannerData): boolean {
+  return planBody(local) === planBody(normalize(createSeed()))
+}
+
+async function fetchPlan(): Promise<StoredPlan> {
+  const res = await fetch('/api/plan', { cache: 'no-store' })
+  if (!res.ok) throw new Error('load')
+  const body = (await res.json()) as { saved?: boolean; plan?: PlannerData }
+  if (!body?.saved || !body.plan) return { saved: false, plan: null }
+  return { saved: true, plan: body.plan }
+}
+
+async function saveAndLoad(plan: PlannerData): Promise<PlannerData> {
+  const put = await fetch('/api/plan', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(plan),
+    cache: 'no-store',
+  })
+  if (!put.ok) throw new Error('save')
+  const loaded = await fetchPlan()
+  if (!loaded.saved || !loaded.plan) throw new Error('missing')
+  return loaded.plan
+}
+
 export function PlannerProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<PlannerData>(load)
+  const [data, setData] = useState<PlannerData | null>(null)
   const [saveError, setSaveError] = useState(false)
+  const [shared, setShared] = useState(false)
+  const dataRef = useRef<PlannerData | null>(null)
+  const editGen = useRef(0)
+  const savedGen = useRef(0)
+  const saveTail = useRef<Promise<void>>(Promise.resolve())
+  const ready = useRef(false)
 
   useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(data))
+    let active = true
+    const applyServer = (plan: PlannerData) => {
+      dataRef.current = plan
+      savedGen.current = editGen.current
+      ready.current = true
+      setShared(true)
       setSaveError(false)
-    } catch {
-      setSaveError(true)
+      setData(plan)
     }
-  }, [data])
+    void (async () => {
+      try {
+        const remote = await fetchPlan()
+        if (!active) return
+        if (remote.saved && remote.plan) {
+          clearLocal()
+          applyServer(normalize(remote.plan))
+          return
+        }
+        const local = readLocal()
+        if (local && !isUneditedSeed(local)) {
+          const plan = normalize(await saveAndLoad(local))
+          if (!active) return
+          clearLocal()
+          applyServer(plan)
+          return
+        }
+        if (!active) return
+        const seed = normalize(createSeed())
+        dataRef.current = seed
+        ready.current = true
+        setShared(false)
+        setSaveError(false)
+        setData(seed)
+      } catch {
+        if (!active) return
+        const local = readLocal()
+        const fallback = local ?? normalize(createSeed())
+        dataRef.current = fallback
+        ready.current = true
+        setShared(false)
+        setSaveError(true)
+        setData(fallback)
+      }
+    })()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    const pull = () => {
+      if (!ready.current) return
+      if (document.visibilityState === 'hidden') return
+      if (editGen.current !== savedGen.current) return
+      const seen = editGen.current
+      void fetchPlan()
+        .then((remote) => {
+          if (editGen.current !== seen || !remote.saved || !remote.plan) return
+          const plan = normalize(remote.plan)
+          dataRef.current = plan
+          setData(plan)
+          setShared(true)
+          setSaveError(false)
+          clearLocal()
+        })
+        .catch(() => {
+          if (editGen.current !== seen) return
+          setSaveError(true)
+        })
+    }
+    document.addEventListener('visibilitychange', pull)
+    window.addEventListener('pageshow', pull)
+    window.addEventListener('focus', pull)
+    return () => {
+      document.removeEventListener('visibilitychange', pull)
+      window.removeEventListener('pageshow', pull)
+      window.removeEventListener('focus', pull)
+    }
+  }, [])
+
+  const commit = (next: PlannerData) => {
+    const my = ++editGen.current
+    const normalized = normalize(next)
+    dataRef.current = normalized
+    setData(normalized)
+    saveTail.current = saveTail.current.then(async () => {
+      if (my !== editGen.current) return
+      try {
+        const plan = normalize(await saveAndLoad(normalized))
+        if (my !== editGen.current) return
+        dataRef.current = plan
+        savedGen.current = my
+        setData(plan)
+        setShared(true)
+        setSaveError(false)
+        clearLocal()
+      } catch {
+        if (my !== editGen.current) return
+        setSaveError(true)
+      }
+    })
+  }
+
+  if (!data) {
+    return (
+      <div className="app">
+        <main className="wrap">
+          <p className="note">Opening the shared plan…</p>
+        </main>
+      </div>
+    )
+  }
 
   const api: PlannerApi = {
     data,
     saveError,
+    shared,
     update: (recipe) => {
-      setData((current) => {
-        const draft = structuredClone(current)
-        recipe(draft)
-        return normalize(draft)
-      })
+      if (!dataRef.current) return
+      const draft = structuredClone(dataRef.current)
+      recipe(draft)
+      commit(draft)
     },
-    replace: (next) => setData(normalize(structuredClone(next))),
-    reset: () => setData(normalize(createSeed())),
+    replace: (next) => commit(structuredClone(next)),
+    reset: () => commit(createSeed()),
   }
 
   return <PlannerContext.Provider value={api}>{children}</PlannerContext.Provider>

@@ -3,6 +3,7 @@ import { stat } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { handlePlan, isPlanRequest } from './plan-store.mjs'
 
 const root = fileURLToPath(new URL('./dist/', import.meta.url)).replace(/\/?$/, '/')
 const port = Number(process.env.PORT || 8080)
@@ -31,6 +32,15 @@ function safePath(pathname) {
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', 'http://localhost')
+    if (isPlanRequest(url.pathname)) {
+      await handlePlan(req, res)
+      return
+    }
+    if (url.pathname.startsWith('/api/')) {
+      res.writeHead(404, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+      res.end(JSON.stringify({ error: 'Not found' }))
+      return
+    }
     let file = safePath(url.pathname)
     if (!file) {
       res.writeHead(403)

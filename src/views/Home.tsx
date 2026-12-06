@@ -8,7 +8,7 @@ import type { Couple } from '../types'
 import { Field, Ornament, Sheet } from '../ui'
 
 export function Home() {
-  const { data, update, reset, saveError, replace } = usePlanner()
+  const { data, update, reset, saveError, replace, shared } = usePlanner()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState<Couple>(data.couple)
   const shaadi = data.functions.find((fn) => fn.id === 'shaadi')
@@ -179,7 +179,13 @@ export function Home() {
       </footer>
 
       <div className="footer">
-        <span>{saveError ? 'Could not save in this browser.' : 'Saved in this browser.'}</span>
+        <span>
+          {saveError
+            ? 'Could not reach the shared plan.'
+            : shared
+              ? 'Saved for every browser.'
+              : 'Nothing is saved on the server yet.'}
+        </span>
         <button type="button" onClick={() => download(JSON.stringify(data, null, 2))}>
           Download backup
         </button>
@@ -206,7 +212,7 @@ export function Home() {
         <button
           type="button"
           onClick={() => {
-            if (window.confirm('Replace everything on this phone with the original lists?')) reset()
+            if (window.confirm('Replace the shared plan with the original lists? Every browser will see the original lists.')) reset()
           }}
         >
           Reset to the original lists
