@@ -579,7 +579,7 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
 .scrim { display: none; }
 
 .dash-hero { text-align: center; padding: 28px 8px 0; }
-.home-logo { display: block; width: min(280px, 72vw); height: auto; margin: 0 auto 16px; }
+.home-logo { display: block; width: min(156px, 42vw); height: auto; margin: 0 auto 14px; }
 .dash-hero .textish { margin-top: 8px; }
 .section-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .section-switch a {
