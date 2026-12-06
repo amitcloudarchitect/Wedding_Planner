@@ -21,6 +21,10 @@ Edits stay in the browser that made them. The hosted site serves the same first-
 
 The container listens on port 8080, or on `PORT` when Cloud Run sets it.
 
+The image listens on `PORT` (8080 by default). `npm start` serves the built site, which is what Cloud Run buildpacks launch. The Dockerfile does the same build on Debian so Vite's native binary is available.
+
 ```bash
-gcloud run deploy wedding-planner --source . --region REGION --allow-unauthenticated
+gcloud run deploy weddingplanner --source . --region europe-west1 --allow-unauthenticated
 ```
+
+Point the Cloud Run trigger at the branch that contains this app. `main` is still only a README, so a build of `main` has nothing to compile.

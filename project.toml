@@ -1,0 +1,10 @@
+# Used when Cloud Run builds with Google Cloud Buildpacks instead of the Dockerfile.
+# Production installs would omit Vite and TypeScript, so the build would fail.
+
+[[build.env]]
+name = "NODE_ENV"
+value = "development"
+
+[[build.env]]
+name = "NPM_CONFIG_PRODUCTION"
+value = "false"
