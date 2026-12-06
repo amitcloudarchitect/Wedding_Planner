@@ -32,6 +32,12 @@ export function normalize(input: PlannerData): PlannerData {
   if (!Array.isArray(data.lavaPrep)) data.lavaPrep = []
   if (!Array.isArray(data.bluePrep)) data.bluePrep = []
   if (!Array.isArray(data.rooms)) data.rooms = []
+  if (!Array.isArray(data.kapda)) data.kapda = []
+  for (const row of data.kapda) {
+    if (row.memberId == null) row.memberId = ''
+    const family = data.people.find((person) => person.id === row.personId)
+    if (!row.memberId && family && row.personName === family.name) row.personName = ''
+  }
   for (const person of data.people) {
     if (!Array.isArray(person.members)) person.members = []
     if (!person.attendance || typeof person.attendance !== 'object') person.attendance = blankAttendance()

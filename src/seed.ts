@@ -134,7 +134,8 @@ export function createSeed(): PlannerData {
         kapda.push({
           id: `kapda-${person.id}-${garment.key}`,
           personId: person.id,
-          personName: person.name,
+          memberId: '',
+          personName: '',
           garment: garment.label,
           quantity,
           status: 'not-done',

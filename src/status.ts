@@ -1,4 +1,4 @@
-import { STATUS_LABEL, partySize } from './format'
+import { STATUS_LABEL, assignmentLabel, partySize } from './format'
 import { FUNCTION_NAV, functionSlug } from './routes'
 import type { PlannerData, TrackedItem, TriStatus } from './types'
 
@@ -15,6 +15,12 @@ export interface OpenNote {
   id: string
   text: string
   href: string
+}
+
+function clothesTaskName(data: PlannerData, row: PlannerData['kapda'][number]): string {
+  const who = assignmentLabel(data.people, row.personId, row.memberId, row.personName)
+  const name = [who.family, who.person].filter(Boolean).join(' · ') || 'Unassigned'
+  return `${row.garment || 'Garment'} · ${name}`
 }
 
 export function taskRows(data: PlannerData): TaskRow[] {
@@ -80,7 +86,7 @@ export function taskRows(data: PlannerData): TaskRow[] {
     rows.push({
       id: row.id,
       area: 'Clothes',
-      name: `${row.garment || 'Garment'} · ${row.personName || 'Unassigned'}`,
+      name: clothesTaskName(data, row),
       detail: [row.quantity == null ? '' : String(row.quantity), row.notes].filter(Boolean).join(' · '),
       status: row.status,
       href: '#/general/clothes',

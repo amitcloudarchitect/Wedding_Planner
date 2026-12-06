@@ -88,6 +88,24 @@ export function stayKey(stay: Pick<RoomStay, 'personId' | 'memberId'>): string {
   return stay.memberId ? stay.memberId : `house-${stay.personId}`
 }
 
+export const GARMENT_TYPES = ['Saree', 'Kurta Pyjama', 'Dhoti', 'Pant', 'Shirt']
+
+export function garmentChoices(used: string[], current = ''): string[] {
+  const choices = [...GARMENT_TYPES]
+  for (const name of [...used, current]) {
+    const trimmed = name.trim()
+    if (trimmed && !choices.includes(trimmed)) choices.push(trimmed)
+  }
+  return choices
+}
+
+export function assignmentLabel(people: Person[], personId: string | null, memberId: string, fallbackName = ''): { family: string; person: string } {
+  const family = people.find((row) => row.id === personId)
+  const member = family?.members.find((row) => row.id === memberId)
+  const person = member?.name || (memberId ? fallbackName : '')
+  return { family: family?.name ?? '', person }
+}
+
 export function blankAttendance(): Record<string, number | null> {
   return Object.fromEntries(ATTENDANCE_FIELDS.map((field) => [field.id, null]))
 }

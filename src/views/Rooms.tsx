@@ -14,7 +14,7 @@ export function RoomsPage() {
       <PageHeader
         hindi="ठहराव"
         english="Accommodation"
-        lede="Eleven rooms across H. No. 82 and H. No. 83. Assign named people from the guest list. A group such as Vasant Kunj can list each man, woman, and child, and those names appear here. The dates shown are the functions that household is marked for. You can set different stay dates on the room."
+        lede="Choose a family from the guest list, then the person’s name in that family. A room does not list only the family once those names exist. Stay dates follow the functions that household is marked for, and you can set different dates on the room."
       />
       <section className="panel">
         <div className="panel-bar">
@@ -101,25 +101,41 @@ function RoomSheet({
 }) {
   const { data } = usePlanner()
   const [draft, setDraft] = useState(room)
-  const [find, setFind] = useState('')
+  const [familyId, setFamilyId] = useState('')
+  const [memberId, setMemberId] = useState('')
+  const families = [...people].sort((a, b) => a.name.localeCompare(b.name))
+  const family = families.find((person) => person.id === familyId)
   const taken = new Set(draft.stays.map((stay) => stay.memberId).filter(Boolean))
-  const choices = people.flatMap((person) =>
-    person.members.map((member) => ({
-      memberId: member.id,
-      personId: person.id,
-      label: member.name,
-      sub: `${KIND_LABEL[member.kind]} · ${person.name}${person.group ? ` · ${person.group}` : ''}`,
-    })),
-  )
-  const q = find.trim().toLowerCase()
-  const matches = choices.filter((choice) => !taken.has(choice.memberId)).filter((choice) => `${choice.label} ${choice.sub}`.toLowerCase().includes(q)).slice(0, 12)
-  const anyNames = choices.length > 0
+  const nameChoices = (family?.members ?? []).filter((member) => !taken.has(member.id))
 
   function patchStay(key: string, patch: Partial<RoomStay>) {
     setDraft({
       ...draft,
       stays: draft.stays.map((row) => (stayKey(row) === key ? { ...row, ...patch } : row)),
     })
+  }
+
+  function addStay() {
+    if (!family || !memberId) return
+    if (!family.members.some((member) => member.id === memberId)) return
+    setDraft({ ...draft, stays: [...draft.stays, { personId: family.id, memberId, from: '', to: '' }] })
+    setMemberId('')
+  }
+
+  function saveRoom() {
+    const missing = draft.stays.filter((stay) => {
+      const person = people.find((row) => row.id === stay.personId)
+      return person != null && person.members.length > 0 && !stay.memberId
+    })
+    if (missing.length) {
+      const names = missing
+        .map((stay) => people.find((row) => row.id === stay.personId)?.name)
+        .filter(Boolean)
+        .join(', ')
+      window.alert(`Choose a person for ${names}. A room cannot list only the family once names exist.`)
+      return
+    }
+    onSave(draft)
   }
 
   return (
@@ -137,10 +153,21 @@ function RoomSheet({
         const key = stayKey(stay)
         return (
           <div className="stay" key={key}>
-            <strong>{member ? member.name : person?.name ?? 'Removed from the list'}</strong>
-            <div className="sub">
-              {member ? `${KIND_LABEL[member.kind]} · ${person?.name}` : 'Household, assigned before names were added'}
-            </div>
+            <strong>{member ? `${member.name} · ${person?.name}` : person?.name ?? 'Removed from the list'}</strong>
+            <div className="sub">{member ? KIND_LABEL[member.kind] : person && person.members.length ? 'Choose this person’s name below.' : 'Add names for this family on the guest list.'}</div>
+            {person && person.members.length > 0 ? (
+              <label className="field">
+                <span>Name</span>
+                <select className="bare" value={stay.memberId} onChange={(event) => patchStay(key, { memberId: event.target.value })}>
+                  <option value="">Choose a person</option>
+                  {person.members.map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {row.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
             <div className="sub">From their functions: {dates.length ? dates.map((date) => formatDate(date, true)).join(', ') : 'none marked'}</div>
             <div className="grid-2">
               <Field label="Stay from" type="date" value={stay.from} onChange={(from) => patchStay(key, { from })} />
@@ -152,28 +179,42 @@ function RoomSheet({
           </div>
         )
       })}
-      <Field label="Add a person" value={find} onChange={setFind} hint="Search named people, then tap a name." />
-      <div className="picker">
-        {!anyNames ? (
-          <div className="empty">Add each person's name on the guest list. A group such as “Vasant Kunj, 3 men, 2 women, 1 boy” can then be assigned one by one.</div>
-        ) : null}
-        {anyNames && matches.length === 0 ? <div className="empty">No matching names left to add.</div> : null}
-        {matches.map((choice) => (
-          <button
-            type="button"
-            key={choice.memberId}
-            onClick={() => {
-              setDraft({ ...draft, stays: [...draft.stays, { personId: choice.personId, memberId: choice.memberId, from: '', to: '' }] })
-              setFind('')
-            }}
-          >
-            {choice.label}
-            <span className="sub"> · {choice.sub}</span>
-          </button>
-        ))}
-      </div>
+      <h3>Add someone</h3>
+      <label className="field">
+        <span>Family Name</span>
+        <select
+          className="bare"
+          value={familyId}
+          onChange={(event) => {
+            setFamilyId(event.target.value)
+            setMemberId('')
+          }}
+        >
+          <option value="">Choose a family</option>
+          {families.map((person) => (
+            <option key={person.id} value={person.id}>
+              {person.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span>Name</span>
+        <select className="bare" value={memberId} onChange={(event) => setMemberId(event.target.value)} disabled={!family}>
+          <option value="">{family ? (nameChoices.length ? 'Choose a person' : family.members.length ? 'Everyone named here is already in this room' : 'No names in this family yet') : 'Choose a family first'}</option>
+          {nameChoices.map((member) => (
+            <option key={member.id} value={member.id}>
+              {member.name}
+            </option>
+          ))}
+        </select>
+        {family && family.members.length === 0 ? <small className="hint">Add each person’s name on the guest list. The room uses those names, not only the family.</small> : null}
+      </label>
+      <button type="button" className="btn ghost tiny" disabled={!memberId} onClick={addStay}>
+        Add to this room
+      </button>
       <div className="btn-row">
-        <button type="button" className="btn" onClick={() => onSave(draft)}>
+        <button type="button" className="btn" onClick={saveRoom}>
           Save room
         </button>
       </div>

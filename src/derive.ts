@@ -37,11 +37,16 @@ const GARMENTS: { key: 'saree' | 'dhotiKurta' | 'kurtaPyjama'; label: string }[]
 ]
 
 export function syncKapda(people: Person[], kapda: KapdaItem[]): KapdaItem[] {
-  const next = kapda.map((row) => ({ ...row }))
-  const names = new Map(people.map((person) => [person.id, person.name]))
+  const next = kapda.map((row) => ({ ...row, memberId: row.memberId ?? '' }))
   for (const row of next) {
-    if (row.personId && names.has(row.personId)) {
-      row.personName = names.get(row.personId) ?? row.personName
+    const person = people.find((item) => item.id === row.personId)
+    if (!person) continue
+    if (row.memberId) {
+      const member = person.members.find((item) => item.id === row.memberId)
+      row.personName = member?.name ?? ''
+      if (!member) row.memberId = ''
+    } else if (row.personName === person.name) {
+      row.personName = ''
     }
   }
 
@@ -58,7 +63,8 @@ export function syncKapda(people: Person[], kapda: KapdaItem[]): KapdaItem[] {
         next.push({
           id: uid('kapda'),
           personId: person.id,
-          personName: person.name,
+          memberId: '',
+          personName: '',
           garment: garment.label,
           quantity,
           status: 'not-done',

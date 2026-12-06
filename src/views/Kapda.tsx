@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { uid } from '../format'
+import { assignmentLabel, garmentChoices, uid } from '../format'
 import { usePlanner } from '../store'
-import type { KapdaItem, TriStatus } from '../types'
+import type { KapdaItem, Person, TriStatus } from '../types'
 import { Field, NumberField, PageHeader, Sheet, StatusPill, StatusSelect } from '../ui'
 
 export function KapdaPage() {
@@ -21,7 +21,7 @@ export function KapdaPage() {
       <PageHeader
         hindi="कपड़ा"
         english="Clothes"
-        lede="Sarees, dhoti kurtas, and kurta pyjamas counted on the guest sheet. Change a household's clothes on the guest list to add a new row. Rows you have already updated stay as you left them."
+        lede="Each row is a garment for a family on the guest list. Choose the family, then the person’s name from that family. Saree, kurta pyjama, dhoti, pant, and shirt are listed, and you can add another garment type."
       />
       <section className="panel">
         <div className="panel-bar">
@@ -30,7 +30,7 @@ export function KapdaPage() {
             type="button"
             className="btn tiny"
             onClick={() =>
-              setEditing({ id: uid('kapda'), personId: null, personName: '', garment: '', quantity: 1, status: 'not-done', notes: '' })
+              setEditing({ id: uid('kapda'), personId: null, memberId: '', personName: '', garment: 'Saree', quantity: 1, status: 'not-done', notes: '' })
             }
           >
             Add a garment
@@ -57,7 +57,7 @@ export function KapdaPage() {
                 {row.quantity != null ? ` × ${row.quantity}` : ''}
               </h3>
               <div className="sub">
-                {row.personName || 'No one named'}
+                {clothesLine(data.people, row)}
                 {row.notes ? ` · ${row.notes}` : ''}
               </div>
             </div>
@@ -88,7 +88,8 @@ export function KapdaPage() {
       {editing ? (
         <KapdaSheet
           item={editing}
-          people={data.people.map((person) => ({ id: person.id, name: person.name }))}
+          people={data.people}
+          usedGarments={data.kapda.map((row) => row.garment)}
           onClose={() => setEditing(null)}
           onSave={(item) => {
             update((draft) => {
@@ -104,52 +105,121 @@ export function KapdaPage() {
   )
 }
 
+function clothesLine(people: Person[], row: KapdaItem): string {
+  const who = assignmentLabel(people, row.personId, row.memberId, row.personName)
+  return [who.family, who.person].filter(Boolean).join(' · ') || 'No family chosen'
+}
+
 function KapdaSheet({
   item,
   people,
+  usedGarments,
   onClose,
   onSave,
 }: {
   item: KapdaItem
-  people: { id: string; name: string }[]
+  people: Person[]
+  usedGarments: string[]
   onClose: () => void
   onSave: (item: KapdaItem) => void
 }) {
   const [draft, setDraft] = useState(item)
+  const [addingType, setAddingType] = useState(false)
+  const [newType, setNewType] = useState('')
+  const families = [...people].sort((a, b) => a.name.localeCompare(b.name))
+  const family = families.find((person) => person.id === draft.personId)
+  const garments = garmentChoices(usedGarments, draft.garment)
+
+  function chooseFamily(personId: string) {
+    const next = families.find((person) => person.id === personId)
+    const member = next?.members.find((row) => row.id === draft.memberId)
+    setDraft({
+      ...draft,
+      personId: personId || null,
+      memberId: member?.id ?? '',
+      personName: member?.name ?? '',
+    })
+  }
+
+  function choosePerson(memberId: string) {
+    const member = family?.members.find((row) => row.id === memberId)
+    setDraft({ ...draft, memberId, personName: member?.name ?? '' })
+  }
+
+  function useNewType() {
+    const garment = newType.trim()
+    if (!garment) return
+    setDraft({ ...draft, garment })
+    setNewType('')
+    setAddingType(false)
+  }
+
   return (
     <Sheet title="Clothes" onClose={onClose}>
-      <Field label="Garment" value={draft.garment} onChange={(garment) => setDraft({ ...draft, garment })} />
-      <NumberField label="Quantity" value={draft.quantity} onChange={(quantity) => setDraft({ ...draft, quantity })} />
       <label className="field">
-        <span>For whom</span>
+        <span>Garment</span>
         <select
           className="bare"
-          value={draft.personId ?? ''}
+          value={garments.includes(draft.garment) ? draft.garment : ''}
           onChange={(event) => {
-            const personId = event.target.value || null
-            const person = people.find((row) => row.id === personId)
-            setDraft({ ...draft, personId, personName: person?.name ?? draft.personName })
+            if (event.target.value === '__add') {
+              setAddingType(true)
+              return
+            }
+            setAddingType(false)
+            setDraft({ ...draft, garment: event.target.value })
           }}
         >
-          <option value="">Not linked to the list</option>
-          {people.map((person) => (
+          <option value="">Choose a garment</option>
+          {garments.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+          <option value="__add">Add another garment type…</option>
+        </select>
+      </label>
+      {addingType ? (
+        <div className="grid-2">
+          <Field label="New garment type" value={newType} onChange={setNewType} />
+          <div className="field">
+            <span>&nbsp;</span>
+            <button type="button" className="btn tiny" onClick={useNewType}>
+              Use this type
+            </button>
+          </div>
+        </div>
+      ) : null}
+      <NumberField label="Quantity" value={draft.quantity} onChange={(quantity) => setDraft({ ...draft, quantity })} />
+      <label className="field">
+        <span>Family Name</span>
+        <select className="bare" value={draft.personId ?? ''} onChange={(event) => chooseFamily(event.target.value)}>
+          <option value="">Choose a family</option>
+          {families.map((person) => (
             <option key={person.id} value={person.id}>
               {person.name}
             </option>
           ))}
         </select>
       </label>
-      <Field
-        label="Name on the row"
-        value={draft.personName}
-        onChange={(personName) => setDraft({ ...draft, personName })}
-      />
+      <label className="field">
+        <span>Name on the row</span>
+        <select className="bare" value={draft.memberId} onChange={(event) => choosePerson(event.target.value)} disabled={!family}>
+          <option value="">{family ? (family.members.length ? 'Choose a person' : 'No names in this family yet') : 'Choose a family first'}</option>
+          {family?.members.map((member) => (
+            <option key={member.id} value={member.id}>
+              {member.name}
+            </option>
+          ))}
+        </select>
+        {family && family.members.length === 0 ? <small className="hint">Add each person’s name on the guest list, then choose them here.</small> : null}
+      </label>
       <label className="field">
         <span>Purchase</span>
         <StatusSelect value={draft.status} onChange={(status) => setDraft({ ...draft, status })} />
       </label>
       <Field label="Notes" textarea value={draft.notes} onChange={(notes) => setDraft({ ...draft, notes })} />
-      <button type="button" className="btn" onClick={() => draft.garment.trim() && onSave({ ...draft, garment: draft.garment.trim() })}>
+      <button type="button" className="btn" onClick={() => draft.garment.trim() && onSave({ ...draft, garment: draft.garment.trim(), memberId: draft.memberId, personName: draft.personName })}>
         Save
       </button>
     </Sheet>

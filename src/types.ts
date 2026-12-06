@@ -94,6 +94,7 @@ export interface Person {
 export interface KapdaItem {
   id: string
   personId: string | null
+  memberId: string
   personName: string
   garment: string
   quantity: number | null

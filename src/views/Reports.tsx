@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { plannedHeadcount, stayDates, sumAttendance } from '../derive'
-import { KIND_LABEL, STATUS_LABEL, formatDate, partySize, stayKey } from '../format'
+import { KIND_LABEL, STATUS_LABEL, assignmentLabel, formatDate, partySize, stayKey } from '../format'
 import { FUNCTION_NAV, REPORT_NAV } from '../routes'
 import { statusCounts, taskRows } from '../status'
 import { usePlanner } from '../store'
-import type { TriStatus } from '../types'
+import type { Person, TriStatus } from '../types'
 import { PageHeader } from '../ui'
 
 const PILL: Record<TriStatus, string> = {
@@ -239,6 +239,11 @@ function RoomsReport() {
   )
 }
 
+function clothesFor(people: Person[], row: { personId: string | null; memberId: string; personName: string }): string {
+  const who = assignmentLabel(people, row.personId, row.memberId, row.personName)
+  return [who.family, who.person].filter(Boolean).join(' · ') || '—'
+}
+
 function ClothesReport() {
   const { data } = usePlanner()
   const counts = statusCounts(
@@ -298,7 +303,7 @@ function ClothesReport() {
             {data.kapda.map((row) => (
               <tr key={row.id}>
                 <td>{row.garment || '—'}</td>
-                <td>{row.personName || '—'}</td>
+                <td>{clothesFor(data.people, row)}</td>
                 <td>{row.quantity ?? '—'}</td>
                 <td>
                   <span className={`pill ${PILL[row.status]}`}>{STATUS_LABEL[row.status]}</span>
