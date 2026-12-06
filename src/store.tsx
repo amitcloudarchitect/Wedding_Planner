@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { createFoodMenu } from './data/food-menu'
 import { createRituals } from './data/rituals'
 import { brideSideCount, groupCounts } from './derive'
-import { blankAttendance } from './format'
+import { blankAttendance, uid } from './format'
 import { blueFunction, createSeed } from './seed'
 import type { GuestEstimate, PlannerData } from './types'
 
@@ -103,6 +103,21 @@ export function normalize(input: PlannerData): PlannerData {
     if (typeof row.purchased !== 'boolean') row.purchased = false
     if (row.notes == null) row.notes = ''
     if (!row.name) row.name = ''
+    row.vidh = row.vidh.trim()
+  }
+  if (!Array.isArray(data.ritualGroups)) data.ritualGroups = []
+  const seenGroups = new Set(data.ritualGroups.map((group) => `${group.functionId}\0${group.name}`))
+  for (const row of data.rituals) {
+    const key = `${row.functionId}\0${row.vidh}`
+    if (seenGroups.has(key)) continue
+    seenGroups.add(key)
+    data.ritualGroups.push({ id: uid('vidh'), name: row.vidh, functionId: row.functionId })
+  }
+  for (const group of data.ritualGroups) {
+    if (!group.id) group.id = uid('vidh')
+    if (group.name == null) group.name = ''
+    group.name = group.name.trim()
+    if (!group.functionId || !functions.has(group.functionId)) group.functionId = 'shaadi'
   }
   syncEstimate(data.people, data.siddhant, 'siddhant')
   syncEstimate(data.people, data.shaadiGuests, 'shaadi')

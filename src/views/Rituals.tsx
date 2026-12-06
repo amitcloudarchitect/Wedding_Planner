@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { FUNCTION_NAV } from '../routes'
 import { usePlanner } from '../store'
-import type { FunctionId, RitualItem } from '../types'
+import type { FunctionId, RitualGroup, RitualItem } from '../types'
 import { Field, PageHeader, Sheet, YesNo } from '../ui'
 import { GeneralNav } from './DayPlan'
 import { uid } from '../format'
@@ -14,8 +14,9 @@ export function RitualsPage() {
   const [vidh, setVidh] = useState('All')
   const [bought, setBought] = useState<'all' | 'yes' | 'no'>('all')
   const [editing, setEditing] = useState<RitualItem | null>(null)
+  const [editingGroup, setEditingGroup] = useState<RitualGroup | null>(null)
 
-  const vidhs = useMemo(() => ['All', ...new Set(data.rituals.map((row) => row.vidh).filter(Boolean))], [data.rituals])
+  const vidhs = useMemo(() => ['All', ...new Set(data.ritualGroups.map((group) => group.name).filter(Boolean))], [data.ritualGroups])
   const visible = data.rituals.filter((row) => {
     if (fn !== 'all' && row.functionId !== fn) return false
     if (vidh !== 'All' && row.vidh !== vidh) return false
@@ -23,7 +24,6 @@ export function RitualsPage() {
     if (bought === 'no' && row.purchased) return false
     return true
   })
-  const open = data.rituals.filter((row) => !row.purchased).length
 
   function save(item: RitualItem) {
     update((draft) => {
@@ -40,33 +40,80 @@ export function RitualsPage() {
     })
   }
 
-  const groups = FUNCTIONS.map((entry) => ({
+  function saveGroup(next: RitualGroup) {
+    const name = next.name.trim()
+    if (!name) return
+    update((draft) => {
+      const previous = draft.ritualGroups.find((group) => group.id === next.id)
+      if (!previous) {
+        if (!draft.ritualGroups.some((group) => group.functionId === next.functionId && group.name === name)) {
+          draft.ritualGroups.push({ ...next, name })
+        }
+        return
+      }
+      for (const item of draft.rituals) {
+        if (item.functionId === previous.functionId && item.vidh === previous.name) {
+          item.vidh = name
+          item.functionId = next.functionId
+        }
+      }
+      const clash = draft.ritualGroups.find((group) => group.id !== previous.id && group.functionId === next.functionId && group.name === name)
+      if (clash) draft.ritualGroups = draft.ritualGroups.filter((group) => group.id !== previous.id)
+      else {
+        previous.name = name
+        previous.functionId = next.functionId
+      }
+    })
+    setEditingGroup(null)
+    if (vidh !== 'All') setVidh(name)
+  }
+
+  function removeGroup(group: RitualGroup) {
+    const count = data.rituals.filter((row) => row.functionId === group.functionId && row.vidh === group.name).length
+    const label = group.name || 'this ritual'
+    const message = count ? `Remove ${label} and its ${count} item${count === 1 ? '' : 's'}?` : `Remove ${label}?`
+    if (!window.confirm(message)) return
+    update((draft) => {
+      draft.rituals = draft.rituals.filter((row) => !(row.functionId === group.functionId && row.vidh === group.name))
+      draft.ritualGroups = draft.ritualGroups.filter((row) => row.id !== group.id)
+    })
+    if (vidh === group.name) setVidh('All')
+  }
+
+  const sections = FUNCTIONS.filter((entry) => fn === 'all' || entry.id === fn).map((entry) => ({
     ...entry,
-    vidhs: groupBy(visible.filter((row) => row.functionId === entry.id), (row) => row.vidh),
-  })).filter((entry) => entry.vidhs.length)
+    groups: data.ritualGroups
+      .filter((group) => group.functionId === entry.id && (vidh === 'All' || group.name === vidh))
+      .map((group) => ({
+        group,
+        items: visible.filter((row) => row.functionId === group.functionId && row.vidh === group.name),
+      }))
+      .filter((row) => bought === 'all' || row.items.length > 0),
+  })).filter((entry) => entry.groups.length)
 
   return (
     <>
       <PageHeader
         hindi="विध सामग्री"
         english="Ritual materials"
-        lede="Copied from the handwritten Mithila vidh list. Each row keeps its ritual, a count where the sheet gave one, and whether it is purchased. The ritual is placed on the nearest function. Haldi, Sangeet, and Siddhant have no separate list on that sheet."
+        lede="Each ritual can be added, renamed, or removed. Items under a ritual keep a quantity, which you can fill in even when the sheet left it blank, and whether it is purchased."
       />
       <GeneralNav current="rituals" />
       <section className="panel">
+        <h2>Purchased and pending</h2>
         <div className="stats">
-          <div className="stat">
-            <b>{data.rituals.length}</b>
-            <span>Rows</span>
-          </div>
-          <div className="stat">
-            <b>{open}</b>
-            <span>Not purchased</span>
-          </div>
-          <div className="stat">
-            <b>{data.rituals.length - open}</b>
-            <span>Purchased</span>
-          </div>
+          {FUNCTIONS.map((entry) => {
+            const rows = data.rituals.filter((row) => row.functionId === entry.id)
+            const purchased = rows.filter((row) => row.purchased).length
+            const pending = rows.length - purchased
+            return (
+              <div className="stat" key={entry.id}>
+                <span>{entry.label}</span>
+                <b>{purchased} purchased</b>
+                <span>{pending} pending</span>
+              </div>
+            )
+          })}
         </div>
         <div className="grid-3">
           <label className="field">
@@ -81,8 +128,8 @@ export function RitualsPage() {
             </select>
           </label>
           <label className="field">
-            <span>Vidh</span>
-            <select className="bare" value={vidh} onChange={(event) => setVidh(event.target.value)}>
+            <span>Ritual</span>
+            <select className="bare" value={vidhs.includes(vidh) ? vidh : 'All'} onChange={(event) => setVidh(event.target.value)}>
               {vidhs.map((name) => (
                 <option key={name} value={name}>
                   {name === 'All' ? 'All rituals' : name}
@@ -94,7 +141,7 @@ export function RitualsPage() {
             <span>Purchased</span>
             <select className="bare" value={bought} onChange={(event) => setBought(event.target.value as 'all' | 'yes' | 'no')}>
               <option value="all">All</option>
-              <option value="no">Not purchased</option>
+              <option value="no">Pending</option>
               <option value="yes">Purchased</option>
             </select>
           </label>
@@ -104,47 +151,80 @@ export function RitualsPage() {
       <section className="panel">
         <div className="panel-bar">
           <h2>{visible.length} shown</h2>
-          <button
-            type="button"
-            className="btn tiny"
-            onClick={() =>
-              setEditing({
-                id: uid('rit'),
-                name: '',
-                count: '',
-                vidh: vidh === 'All' ? '' : vidh,
-                functionId: fn === 'all' ? 'shaadi' : fn,
-                purchased: false,
-                notes: '',
-              })
-            }
-          >
-            Add a row
-          </button>
+          <div className="row-actions">
+            <button
+              type="button"
+              className="btn tiny"
+              onClick={() => setEditingGroup({ id: uid('vidh'), name: '', functionId: fn === 'all' ? 'shaadi' : fn })}
+            >
+              Add a ritual
+            </button>
+            <button
+              type="button"
+              className="btn ghost tiny"
+              onClick={() =>
+                setEditing({
+                  id: uid('rit'),
+                  name: '',
+                  count: '',
+                  vidh: vidh === 'All' ? '' : vidh,
+                  functionId: fn === 'all' ? 'shaadi' : fn,
+                  purchased: false,
+                  notes: '',
+                })
+              }
+            >
+              Add an item
+            </button>
+          </div>
         </div>
-        {groups.length === 0 ? <div className="empty">Nothing in this filter. Add a row, or choose another function.</div> : null}
-        {groups.map((entry) => (
+        {sections.length === 0 ? <div className="empty">Nothing in this filter. Add a ritual, or choose another function.</div> : null}
+        {sections.map((entry) => (
           <div key={entry.id}>
             <h3>{entry.label}</h3>
-            {entry.vidhs.map(([name, items]) => (
-              <div key={name}>
-                <p className="note">{name || 'Ritual not set'}</p>
+            {entry.groups.map(({ group, items }) => (
+              <div key={group.id}>
+                <div className="ritual-head">
+                  <h4>{group.name || 'Ritual not set'}</h4>
+                  <div className="row-actions">
+                    <button type="button" className="btn ghost tiny" onClick={() => setEditingGroup(group)}>
+                      Rename
+                    </button>
+                    <button
+                      type="button"
+                      className="btn ghost tiny"
+                      onClick={() =>
+                        setEditing({
+                          id: uid('rit'),
+                          name: '',
+                          count: '',
+                          vidh: group.name,
+                          functionId: group.functionId,
+                          purchased: false,
+                          notes: '',
+                        })
+                      }
+                    >
+                      Add an item
+                    </button>
+                    <button type="button" className="btn ghost tiny" onClick={() => removeGroup(group)}>
+                      Remove ritual
+                    </button>
+                  </div>
+                </div>
+                {items.length === 0 ? <p className="hint">No items in this ritual yet.</p> : null}
                 {items.map((item) => (
                   <div className="row" key={item.id}>
                     <div className="row-main">
                       <h3>{item.name || 'Untitled'}</h3>
                       <div className="sub">
-                        {item.count ? `Count ${item.count}` : 'Count not on the sheet'}
-                        {item.notes ? ` · ${item.notes}` : ''}
+                        <span className="qty">{item.count.trim() || '—'}</span>
+                        Quantity{item.notes ? ` · ${item.notes}` : ''}
                       </div>
                     </div>
                     <div className="row-actions">
-                      <button
-                        type="button"
-                        className={`pill ${item.purchased ? 'yes' : 'no'}`}
-                        onClick={() => save({ ...item, purchased: !item.purchased })}
-                      >
-                        {item.purchased ? 'Purchased' : 'Not purchased'}
+                      <button type="button" className={`pill ${item.purchased ? 'yes' : 'no'}`} onClick={() => save({ ...item, purchased: !item.purchased })}>
+                        {item.purchased ? 'Purchased' : 'Pending'}
                       </button>
                       <button type="button" className="btn ghost tiny" onClick={() => setEditing(item)}>
                         Edit
@@ -153,7 +233,7 @@ export function RitualsPage() {
                         type="button"
                         className="btn ghost tiny"
                         onClick={() => {
-                          if (window.confirm(`Remove ${item.name || 'this row'}?`)) remove(item.id)
+                          if (window.confirm(`Remove ${item.name || 'this item'}?`)) remove(item.id)
                         }}
                       >
                         Remove
@@ -166,39 +246,69 @@ export function RitualsPage() {
           </div>
         ))}
       </section>
-      {editing ? (
-        <RitualSheet
-          item={editing}
-          vidhs={vidhs.filter((name) => name !== 'All')}
-          onClose={() => setEditing(null)}
-          onSave={save}
-        />
-      ) : null}
+      {editing ? <RitualSheet item={editing} rituals={vidhs.filter((name) => name !== 'All')} onClose={() => setEditing(null)} onSave={save} /> : null}
+      {editingGroup ? <RitualGroupSheet group={editingGroup} onClose={() => setEditingGroup(null)} onSave={saveGroup} /> : null}
     </>
+  )
+}
+
+function RitualGroupSheet({
+  group,
+  onClose,
+  onSave,
+}: {
+  group: RitualGroup
+  onClose: () => void
+  onSave: (group: RitualGroup) => void
+}) {
+  const [draft, setDraft] = useState(group)
+  const isNew = !group.name
+  return (
+    <Sheet title={isNew ? 'New ritual' : 'Rename ritual'} onClose={onClose}>
+      <Field label="Ritual" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
+      <label className="field">
+        <span>Function</span>
+        <select className="bare" value={draft.functionId} onChange={(event) => setDraft({ ...draft, functionId: event.target.value as FunctionId })}>
+          {FUNCTIONS.map((entry) => (
+            <option key={entry.id} value={entry.id}>
+              {entry.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="button" className="btn" onClick={() => draft.name.trim() && onSave(draft)}>
+        Save
+      </button>
+    </Sheet>
   )
 }
 
 function RitualSheet({
   item,
-  vidhs,
+  rituals,
   onClose,
   onSave,
 }: {
   item: RitualItem
-  vidhs: string[]
+  rituals: string[]
   onClose: () => void
   onSave: (item: RitualItem) => void
 }) {
   const [draft, setDraft] = useState(item)
   return (
-    <Sheet title={item.name ? item.name : 'New ritual row'} onClose={onClose}>
+    <Sheet title={item.name ? item.name : 'New item'} onClose={onClose}>
       <Field label="Item" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
-      <Field label="Count" value={draft.count} onChange={(count) => setDraft({ ...draft, count })} hint="Leave blank when the sheet did not give a number." />
+      <Field
+        label="Quantity"
+        value={draft.count}
+        onChange={(count) => setDraft({ ...draft, count })}
+        hint="Type a quantity. Fill one in even when the sheet had no number."
+      />
       <label className="field">
-        <span>Vidh</span>
+        <span>Ritual</span>
         <input className="bare" list="vidhs" value={draft.vidh} onChange={(event) => setDraft({ ...draft, vidh: event.target.value })} />
         <datalist id="vidhs">
-          {vidhs.map((name) => (
+          {rituals.map((name) => (
             <option key={name} value={name} />
           ))}
         </datalist>
@@ -215,27 +325,12 @@ function RitualSheet({
       </label>
       <label className="field">
         <span>Purchased</span>
-        <YesNo value={draft.purchased} onChange={(purchased) => setDraft({ ...draft, purchased })} yes="Purchased" no="Not purchased" />
+        <YesNo value={draft.purchased} onChange={(purchased) => setDraft({ ...draft, purchased })} yes="Purchased" no="Pending" />
       </label>
       <Field label="Notes" textarea value={draft.notes} onChange={(notes) => setDraft({ ...draft, notes })} />
-      <button type="button" className="btn" onClick={() => draft.name.trim() && onSave({ ...draft, name: draft.name.trim() })}>
+      <button type="button" className="btn" onClick={() => draft.name.trim() && onSave({ ...draft, name: draft.name.trim(), count: draft.count.trim(), vidh: draft.vidh.trim() })}>
         Save
       </button>
     </Sheet>
   )
-}
-
-function groupBy<T>(items: T[], key: (item: T) => string): [string, T[]][] {
-  const order: string[] = []
-  const map = new Map<string, T[]>()
-  for (const item of items) {
-    const name = key(item)
-    const list = map.get(name)
-    if (list) list.push(item)
-    else {
-      order.push(name)
-      map.set(name, [item])
-    }
-  }
-  return order.map((name) => [name, map.get(name) ?? []])
 }

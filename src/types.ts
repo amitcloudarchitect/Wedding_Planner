@@ -184,6 +184,12 @@ export interface RitualItem {
   notes: string
 }
 
+export interface RitualGroup {
+  id: string
+  name: string
+  functionId: FunctionId
+}
+
 export interface PlannerData {
   couple: Couple
   functions: WeddingFunction[]
@@ -208,4 +214,5 @@ export interface PlannerData {
   onlineCard: TriStatus
   physicalCard: TriStatus
   rituals: RitualItem[]
+  ritualGroups: RitualGroup[]
 }

@@ -341,5 +341,6 @@ export function createSeed(): PlannerData {
     onlineCard: 'done',
     physicalCard: 'not-done',
     rituals: createRituals(),
+    ritualGroups: [],
   }
 }

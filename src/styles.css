@@ -278,6 +278,32 @@ a { color: var(--maroon); }
   margin: 0 0 6px;
 }
 .panel > .hint, .note { color: var(--muted); margin: 0 0 12px; }
+.ritual-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 16px 0 4px;
+}
+.ritual-head h4 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--maroon);
+}
+.qty {
+  display: inline-block;
+  margin-right: 6px;
+  min-width: 1.4em;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #f3eadf;
+  color: var(--maroon);
+  font-weight: 700;
+  text-align: center;
+}
 .panel-bar {
   display: flex;
   justify-content: space-between;
