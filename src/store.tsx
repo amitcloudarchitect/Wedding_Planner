@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createFoodMenu } from './data/food-menu'
 import { createRituals } from './data/rituals'
 import { brideSideCount } from './derive'
 import { blankAttendance } from './format'
@@ -65,6 +66,31 @@ export function normalize(input: PlannerData): PlannerData {
   }
   if (!data.shaadiGuests) data.shaadiGuests = { brideSide: null, groomSide: null, estimatedGuests: null }
   if (!Array.isArray(data.rituals)) data.rituals = createRituals()
+  if (!data.halwai) data.halwai = { from: '', to: '', days: [] }
+  if (!Array.isArray(data.halwai.days)) data.halwai.days = []
+  if (!data.halwai.menuSeeded) {
+    if (data.halwai.days.length === 0) {
+      data.halwai.days = createFoodMenu()
+      if (!data.halwai.from) data.halwai.from = '2027-02-20'
+      if (!data.halwai.to) data.halwai.to = '2027-02-25'
+    }
+    data.halwai.menuSeeded = true
+  }
+  for (const day of data.halwai.days) {
+    if (!Array.isArray(day.meals)) {
+      const lines = (day.menu || '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+      day.meals = lines.length ? [{ id: `meal-${day.id || 'day'}`, meal: 'Menu', items: lines }] : []
+    }
+    for (const meal of day.meals) {
+      if (!meal.id) meal.id = `meal-${day.id}-${meal.meal}`
+      if (!meal.meal) meal.meal = ''
+      if (!Array.isArray(meal.items)) meal.items = []
+    }
+    day.menu = day.meals.map((meal) => `${meal.meal}: ${meal.items.join(', ')}`).join('\n')
+  }
   const functions = new Set(data.functions.map((fn) => fn.id))
   for (const row of data.rituals) {
     if (!row.id) row.id = `rit-${Date.now()}`

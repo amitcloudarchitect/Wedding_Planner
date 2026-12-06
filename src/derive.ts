@@ -1,4 +1,4 @@
-import type { GuestMember, KapdaItem, Person, PlannerData, WeddingFunction } from './types'
+import type { GuestKind, GuestMember, KapdaItem, Person, PlannerData, WeddingFunction } from './types'
 import { uid } from './format'
 
 export function sheetAttendance(people: Person[], key: string): number {
@@ -80,9 +80,17 @@ export interface PresentGuest {
   personId: string
   name: string
   family: string
+  kind: GuestKind
+  coming: boolean
   arrival: string
   departure: string
   room: string
+}
+
+export interface MealHeadcount {
+  men: number
+  women: number
+  kids: number
 }
 
 export function presentGuests(data: PlannerData): PresentGuest[] {
@@ -101,6 +109,8 @@ export function presentGuests(data: PlannerData): PresentGuest[] {
         personId: person.id,
         name: member.name,
         family: person.name,
+        kind: member.kind,
+        coming: Object.values(member.attending ?? {}).some(Boolean),
         arrival: member.arrival || '',
         departure: member.departure || '',
         room: rooms.get(member.id) ?? '',
@@ -130,6 +140,18 @@ export function travelSpan(guests: PresentGuest[]): string[] {
   const ends = guests.map((guest) => guest.departure).filter(Boolean).sort()
   if (!starts.length && !ends.length) return []
   return eachDate(starts[0] || ends[0] || '', ends[ends.length - 1] || starts[starts.length - 1] || '')
+}
+
+export function mealHeadcount(data: PlannerData, date: string): MealHeadcount {
+  const counts: MealHeadcount = { men: 0, women: 0, kids: 0 }
+  if (!date) return counts
+  for (const guest of presentGuests(data)) {
+    if (!guest.coming || !presentOn(guest, date)) continue
+    if (guest.kind === 'man') counts.men += 1
+    else if (guest.kind === 'woman') counts.women += 1
+    else counts.kids += 1
+  }
+  return counts
 }
 
 export function presentOn(guest: PresentGuest, date: string): boolean {

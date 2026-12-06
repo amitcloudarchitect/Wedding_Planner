@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { comingCount, functionEstimate, plannedHeadcount, sumAttendance } from '../derive'
+import { comingCount, functionEstimate, mealHeadcount, plannedHeadcount, sumAttendance } from '../derive'
 import { KIND_LABEL, STATUS_LABEL, assignmentLabel, formatDate, partySize, stayKey } from '../format'
 import { FUNCTION_NAV, REPORT_NAV } from '../routes'
 import { statusCounts, taskRows } from '../status'
@@ -331,15 +331,26 @@ function FoodReport() {
           {data.halwai.to ? ` to ${formatDate(data.halwai.to)}` : ''}. {data.halwai.days.length} menu days.
         </p>
         {data.halwai.days.length === 0 ? <div className="empty">No menu days yet.</div> : null}
-        {data.halwai.days.map((day) => (
-          <article className="person-card" key={day.id}>
-            <div>
-              <h3>{day.date ? formatDate(day.date) : 'Date open'}</h3>
-              <div className="sub">{day.people == null ? 'People not set' : `${day.people} people`}</div>
-              <p>{day.menu || 'Menu not written yet.'}</p>
-            </div>
-          </article>
-        ))}
+        {data.halwai.days.map((day) => {
+          const count = mealHeadcount(data, day.date)
+          return (
+            <article className="person-card" key={day.id}>
+              <div>
+                <h3>{day.date ? formatDate(day.date) : 'Date open'}</h3>
+                <div className="sub">
+                  {count.men} men · {count.women} women · {count.kids} kids
+                </div>
+                {(day.meals ?? []).length === 0 ? <p>{day.menu || 'Menu not written yet.'}</p> : null}
+                {(day.meals ?? []).map((meal) => (
+                  <p key={meal.id}>
+                    <strong>{meal.meal || 'Meal'}</strong>
+                    {meal.items.length ? ` — ${meal.items.join(', ')}` : ''}
+                  </p>
+                ))}
+              </div>
+            </article>
+          )
+        })}
       </section>
       <section className="panel">
         <div className="panel-bar">

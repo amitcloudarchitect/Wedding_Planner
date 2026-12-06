@@ -1,4 +1,5 @@
 import guests from './data/guests.json'
+import { createFoodMenu } from './data/food-menu'
 import { createRituals } from './data/rituals'
 import type {
   KapdaItem,
@@ -312,7 +313,7 @@ export function createSeed(): PlannerData {
     },
     people,
     kapda,
-    halwai: { from: '', to: '', days: [] },
+    halwai: { from: '2027-02-20', to: '2027-02-25', days: createFoodMenu(), menuSeeded: true },
     rooms,
     saman: [],
     haldiPurchase: [],

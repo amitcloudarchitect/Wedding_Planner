@@ -1,4 +1,4 @@
-import { presentGuests, presentOn, travelSpan } from '../derive'
+import { mealHeadcount, presentGuests, presentOn, travelSpan } from '../derive'
 import { formatDate } from '../format'
 import { usePlanner } from '../store'
 
@@ -12,7 +12,11 @@ export function DayPlan({ mode }: { mode: 'eat' | 'stay' | 'both' }) {
     <section className="panel">
       <h2>{mode === 'eat' ? 'Who is eating' : mode === 'stay' ? 'Who is staying' : 'Days from arrival to departure'}</h2>
       {dated.length === 0 ? (
-        <p className="note">Add an arrival date and a departure date on each guest. Rooms and meals follow those dates.</p>
+        <p className="note">
+          {mode === 'stay'
+            ? 'Add an arrival date and a departure date on each guest. Rooms follow those dates.'
+            : 'Add arrival and departure, and mark who comes. Meals count those people: men, women, and kids.'}
+        </p>
       ) : (
         <p className="note">
           {dated.length} {dated.length === 1 ? 'guest has' : 'guests have'} travel dates
@@ -29,7 +33,7 @@ export function DayPlan({ mode }: { mode: 'eat' | 'stay' | 'both' }) {
               <h3>{formatDate(date)}</h3>
               {mode !== 'stay' ? (
                 <div className="sub">
-                  Eating: {here.length === 0 ? 'no one with dates covering this day' : here.map((guest) => `${guest.name} (${guest.family})`).join(', ')}
+                  Eating: {eatingLine(data, date, here.filter((guest) => guest.coming))}
                 </div>
               ) : null}
               {mode !== 'eat' ? (
@@ -44,6 +48,14 @@ export function DayPlan({ mode }: { mode: 'eat' | 'stay' | 'both' }) {
       })}
     </section>
   )
+}
+
+function eatingLine(data: Parameters<typeof mealHeadcount>[0], date: string, guests: { name: string; family: string }[]): string {
+  const count = mealHeadcount(data, date)
+  const total = count.men + count.women + count.kids
+  const summary = `${count.men} men, ${count.women} women, ${count.kids} kids`
+  if (total === 0) return `${summary}. Nobody marked as coming has dates covering this day.`
+  return `${summary}. ${guests.map((guest) => `${guest.name} (${guest.family})`).join(', ')}`
 }
 
 export function GeneralNav({ current }: { current: 'overview' | 'food' | 'guests' | 'rooms' | 'clothes' | 'rituals' }) {

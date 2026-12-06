@@ -116,17 +116,25 @@ export interface KapdaItem {
   notes: string
 }
 
+export interface MenuMeal {
+  id: string
+  meal: string
+  items: string[]
+}
+
 export interface HalwaiDay {
   id: string
   date: string
   menu: string
   people: number | null
+  meals: MenuMeal[]
 }
 
 export interface Halwai {
   from: string
   to: string
   days: HalwaiDay[]
+  menuSeeded?: boolean
 }
 
 export interface RoomStay {

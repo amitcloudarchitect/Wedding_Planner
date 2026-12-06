@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { presentGuests, presentOn } from '../derive'
-import { uid } from '../format'
+import { mealHeadcount } from '../derive'
+import { formatDate, uid } from '../format'
 import { usePlanner } from '../store'
-import type { HalwaiDay, TentItem } from '../types'
+import type { HalwaiDay, MenuMeal, TentItem } from '../types'
 import { Field, NumberField, PageHeader, PurchaseList, Sheet, StatusSelect } from '../ui'
 import { DayPlan, GeneralNav } from './DayPlan'
 
@@ -14,7 +14,7 @@ export function HalwaiPage() {
       <PageHeader
         hindi="खाना"
         english="Food"
-        lede="Who is eating comes from each guest’s arrival and departure. The menu below stays editable, and each day also shows how many named guests those dates cover."
+        lede="Menus are listed by date. Men, women, and kids for each date are the named guests whose arrival and departure cover that day and who are marked as coming. The dishes stay editable."
       />
       <GeneralNav current="food" />
       <DayPlan mode="eat" />
@@ -28,36 +28,52 @@ export function HalwaiPage() {
       <section className="panel">
         <div className="panel-bar">
           <h2>Menu by date</h2>
-          <button type="button" className="btn tiny" onClick={() => setEditing({ id: uid('menu'), date: '', menu: '', people: null })}>
+          <button
+            type="button"
+            className="btn tiny"
+            onClick={() => setEditing({ id: uid('menu'), date: '', menu: '', people: null, meals: [{ id: uid('meal'), meal: 'Breakfast', items: [] }] })}
+          >
             Add a day
           </button>
         </div>
         {data.halwai.days.length === 0 ? <div className="empty">No menu days yet.</div> : null}
         {data.halwai.days.map((day) => {
-          const eating = day.date ? presentGuests(data).filter((guest) => presentOn(guest, day.date)).length : 0
+          const count = mealHeadcount(data, day.date)
+          const total = count.men + count.women + count.kids
           return (
-          <div className="row" key={day.id}>
-            <div className="row-main">
-              <h3>{day.date || 'Date not set'}</h3>
-              <div className="sub">
-                {day.people != null ? `${day.people} people on the menu` : 'People not set'}
-                {day.date ? ` · ${eating} eating that day` : ''}
-                {day.menu ? ` · ${day.menu}` : ''}
+            <article className="person-card" key={day.id}>
+              <div>
+                <h3>{day.date ? formatDate(day.date) : 'Date not set'}</h3>
+                <div className="sub">
+                  {count.men} men · {count.women} women · {count.kids} kids
+                  {total ? ` · ${total} eating` : ''}
+                </div>
+                {(day.meals ?? []).map((meal) => (
+                  <p key={meal.id}>
+                    <strong>{meal.meal || 'Meal'}</strong>
+                    {meal.items.length ? ` — ${meal.items.join(', ')}` : ' — no dishes yet'}
+                  </p>
+                ))}
               </div>
-            </div>
-            <div className="row-actions">
-              <button type="button" className="btn ghost tiny" onClick={() => setEditing(day)}>
-                Edit
-              </button>
-              <button
-                type="button"
-                className="btn ghost tiny"
-                onClick={() => update((draft) => (draft.halwai.days = draft.halwai.days.filter((row) => row.id !== day.id)))}
-              >
-                Remove
-              </button>
-            </div>
-          </div>
+              <div className="row-actions">
+                <button type="button" className="btn ghost tiny" onClick={() => setEditing(day)}>
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className="btn ghost tiny"
+                  onClick={() => {
+                    if (window.confirm(`Remove the menu for ${day.date ? formatDate(day.date) : 'this day'}?`)) {
+                      update((draft) => {
+                        draft.halwai.days = draft.halwai.days.filter((row) => row.id !== day.id)
+                      })
+                    }
+                  }}
+                >
+                  Remove
+                </button>
+              </div>
+            </article>
           )
         })}
       </section>
@@ -81,12 +97,44 @@ export function HalwaiPage() {
 
 function MenuSheet({ day, onClose, onSave }: { day: HalwaiDay; onClose: () => void; onSave: (day: HalwaiDay) => void }) {
   const [draft, setDraft] = useState(day)
+  function patchMeal(id: string, patch: Partial<MenuMeal>) {
+    setDraft({ ...draft, meals: draft.meals.map((meal) => (meal.id === id ? { ...meal, ...patch } : meal)) })
+  }
   return (
     <Sheet title="Menu day" onClose={onClose}>
       <Field label="Date" type="date" value={draft.date} onChange={(date) => setDraft({ ...draft, date })} />
-      <NumberField label="Number of people" value={draft.people} onChange={(people) => setDraft({ ...draft, people })} />
-      <Field label="Menu" textarea value={draft.menu} onChange={(menu) => setDraft({ ...draft, menu })} />
-      <button type="button" className="btn" onClick={() => onSave(draft)}>
+      <p className="hint">Headcount is not typed here. It follows the guest list for this date.</p>
+      {draft.meals.map((meal) => (
+        <div className="stay" key={meal.id}>
+          <Field label="Meal" value={meal.meal} onChange={(name) => patchMeal(meal.id, { meal: name })} />
+          <Field
+            label="Dishes"
+            textarea
+            value={meal.items.join('\n')}
+            onChange={(text) => patchMeal(meal.id, { items: text.split('\n').map((line) => line.trim()).filter(Boolean) })}
+            hint="One dish on each line."
+          />
+          <button type="button" className="btn ghost tiny" onClick={() => setDraft({ ...draft, meals: draft.meals.filter((row) => row.id !== meal.id) })}>
+            Remove this meal
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        className="btn ghost tiny"
+        onClick={() => setDraft({ ...draft, meals: [...draft.meals, { id: uid('meal'), meal: '', items: [] }] })}
+      >
+        Add a meal
+      </button>
+      <button
+        type="button"
+        className="btn"
+        onClick={() => {
+          const meals = draft.meals.filter((meal) => meal.meal.trim() || meal.items.length)
+          const menu = meals.map((meal) => `${meal.meal}: ${meal.items.join(', ')}`).join('\n')
+          onSave({ ...draft, meals, menu, people: null })
+        }}
+      >
         Save
       </button>
     </Sheet>
