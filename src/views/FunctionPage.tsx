@@ -3,6 +3,7 @@ import { functionSlug } from '../routes'
 import { usePlanner } from '../store'
 import type { FunctionId, WeddingFunction } from '../types'
 import { Field, NumberField, PageHeader, StatusList, StatusSelect } from '../ui'
+import { GuestEstimate } from './Estimate'
 import { InvitesPage } from './Invites'
 import { CardsPage, SamanPage, TentPage } from './Prep'
 
@@ -65,6 +66,7 @@ export function FunctionPage({ id, part }: { id: Exclude<FunctionId, 'siddhant'>
       {part === 'overview' ? (
         <>
           <FunctionEditor id={id} />
+          {id === 'shaadi' ? <GuestEstimate functionId="shaadi" /> : null}
           {id === 'shaadi' ? <Evening /> : null}
           {id === 'blue' ? <DressCode /> : null}
         </>
@@ -122,17 +124,26 @@ export function FunctionEditor({ id }: { id: FunctionId }) {
           <b>{derived}</b>
           <span>Named people coming</span>
         </div>
-        <div className="stat">
-          <b>{plannedHeadcount(fn, data.people)}</b>
-          <span>{fn.headcountOverride == null ? 'Showing the list' : 'Manual total'}</span>
-        </div>
+        {id === 'siddhant' || id === 'shaadi' ? (
+          <div className="stat">
+            <b>{plannedHeadcount(fn, data.people, data)}</b>
+            <span>Estimated guests</span>
+          </div>
+        ) : (
+          <div className="stat">
+            <b>{plannedHeadcount(fn, data.people, data)}</b>
+            <span>{fn.headcountOverride == null ? 'Showing the list' : 'Manual total'}</span>
+          </div>
+        )}
       </div>
-      <NumberField
-        label="Manual headcount"
-        value={fn.headcountOverride}
-        hint="Leave blank to count the named people marked as coming."
-        onChange={(headcountOverride) => patch((target) => (target.headcountOverride = headcountOverride))}
-      />
+      {id === 'siddhant' || id === 'shaadi' ? null : (
+        <NumberField
+          label="Manual headcount"
+          value={fn.headcountOverride}
+          hint="Leave blank to count the named people marked as coming."
+          onChange={(headcountOverride) => patch((target) => (target.headcountOverride = headcountOverride))}
+        />
+      )}
       {id === 'haldi' || id === 'sangeet' || id === 'lava' ? (
         <p className="note">
           Guest sheet combined column for haldi / sangeet / kumram: {sheet}. It is dated 21 February and is not split across these three functions.

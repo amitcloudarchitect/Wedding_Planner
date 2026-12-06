@@ -1,4 +1,4 @@
-import type { KapdaItem, Person, PlannerData, WeddingFunction } from './types'
+import type { GuestMember, KapdaItem, Person, PlannerData, WeddingFunction } from './types'
 import { uid } from './format'
 
 export function sheetAttendance(people: Person[], key: string): number {
@@ -16,7 +16,40 @@ export function comingCount(person: Person, key: string): number {
   return person.members.filter((member) => member.attending?.[key]).length
 }
 
-export function plannedHeadcount(fn: WeddingFunction, people: Person[]): number {
+export function isBrideSide(household: Person, member?: GuestMember): boolean {
+  if (member?.side === 'bride') return true
+  if (member?.side === 'other') return false
+  return household.side === 'bride'
+}
+
+export function brideSideCount(people: Person[], functionId: string): number {
+  let total = 0
+  for (const household of people) {
+    const named = (household.members ?? []).filter((member) => member.name.trim())
+    const coming = named.filter((member) => member.attending?.[functionId])
+    if (coming.length) {
+      total += coming.filter((member) => isBrideSide(household, member)).length
+      continue
+    }
+    if (household.side !== 'bride') continue
+    const sheet = household.attendance?.[functionId]
+    if (typeof sheet === 'number') total += sheet
+  }
+  return total
+}
+
+export function groomSideCount(data: PlannerData, functionId: 'siddhant' | 'shaadi'): number | null {
+  const plan = functionId === 'siddhant' ? data.siddhant : data.shaadiGuests
+  return typeof plan?.groomSide === 'number' ? plan.groomSide : null
+}
+
+export function functionEstimate(data: PlannerData, functionId: 'siddhant' | 'shaadi'): number {
+  const bride = brideSideCount(data.people, functionId)
+  return bride + (groomSideCount(data, functionId) ?? 0)
+}
+
+export function plannedHeadcount(fn: WeddingFunction, people: Person[], data?: PlannerData): number {
+  if (data && (fn.id === 'siddhant' || fn.id === 'shaadi')) return functionEstimate(data, fn.id)
   if (typeof fn.headcountOverride === 'number') return fn.headcountOverride
   return sumAttendance(people, fn.id)
 }

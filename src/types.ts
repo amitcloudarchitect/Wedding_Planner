@@ -4,10 +4,13 @@ export type FunctionId = 'siddhant' | 'mehendi' | 'haldi' | 'sangeet' | 'blue' |
 
 export type GuestKind = 'man' | 'woman' | 'boy' | 'girl'
 
+export type GuestSide = '' | 'bride' | 'other'
+
 export interface GuestMember {
   id: string
   name: string
   kind: GuestKind
+  side: GuestSide
   arrival: string
   departure: string
   attending: Record<string, boolean>
@@ -62,6 +65,12 @@ export interface PurchaseItem {
   purchased: boolean
 }
 
+export interface GuestEstimate {
+  brideSide: number | null
+  groomSide: number | null
+  estimatedGuests: number | null
+}
+
 export interface SiddhantPlan {
   brideSide: number | null
   groomSide: number | null
@@ -77,6 +86,7 @@ export interface Person {
   id: string
   name: string
   group: string
+  side: GuestSide
   mobile: string
   intimationByCall: boolean
   adultMale: number | null
@@ -161,6 +171,7 @@ export interface PlannerData {
   functions: WeddingFunction[]
   extraEvents: ExtraEvent[]
   siddhant: SiddhantPlan
+  shaadiGuests: GuestEstimate
   people: Person[]
   kapda: KapdaItem[]
   halwai: Halwai

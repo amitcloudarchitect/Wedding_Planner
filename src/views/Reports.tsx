@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { comingCount, plannedHeadcount, sumAttendance } from '../derive'
+import { comingCount, functionEstimate, plannedHeadcount, sumAttendance } from '../derive'
 import { KIND_LABEL, STATUS_LABEL, assignmentLabel, formatDate, partySize, stayKey } from '../format'
 import { FUNCTION_NAV, REPORT_NAV } from '../routes'
 import { statusCounts, taskRows } from '../status'
@@ -121,7 +121,8 @@ function GuestsReport() {
               {FUNCTION_NAV.map((fn) => {
                 const item = data.functions.find((row) => row.id === fn.id)
                 const list = sumAttendance(data.people, fn.id)
-                const planned = item ? plannedHeadcount(item, data.people) : list
+                if (fn.id === 'siddhant' || fn.id === 'shaadi') return <th key={fn.id}>{functionEstimate(data, fn.id)}</th>
+                const planned = item ? plannedHeadcount(item, data.people, data) : list
                 return <th key={fn.id}>{item && item.headcountOverride != null ? `${planned} manual` : list}</th>
               })}
               <th>{counted}</th>

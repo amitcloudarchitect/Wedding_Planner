@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { brideSideCount } from './derive'
 import { blankAttendance } from './format'
 import { blueFunction, createSeed } from './seed'
-import type { PlannerData } from './types'
+import type { GuestEstimate, PlannerData } from './types'
 
 const KEY = 'aditi-shivesh-vivah-v1'
 
@@ -56,7 +57,14 @@ export function normalize(input: PlannerData): PlannerData {
     }
     if (!person.attendance || typeof person.attendance !== 'object') person.attendance = blankAttendance()
     else if (!Object.prototype.hasOwnProperty.call(person.attendance, 'blue')) person.attendance.blue = null
+    if (person.side !== 'bride') person.side = ''
+    for (const member of person.members) {
+      if (member.side !== 'bride' && member.side !== 'other') member.side = ''
+    }
   }
+  if (!data.shaadiGuests) data.shaadiGuests = { brideSide: null, groomSide: null, estimatedGuests: null }
+  syncEstimate(data.people, data.siddhant, 'siddhant')
+  syncEstimate(data.people, data.shaadiGuests, 'shaadi')
   for (const room of data.rooms) {
     if (!Array.isArray(room.stays)) room.stays = []
     for (const stay of room.stays) {
@@ -66,10 +74,17 @@ export function normalize(input: PlannerData): PlannerData {
   return data
 }
 
+function syncEstimate(people: PlannerData['people'], plan: GuestEstimate, functionId: 'siddhant' | 'shaadi') {
+  const bride = brideSideCount(people, functionId)
+  const groom = typeof plan.groomSide === 'number' ? plan.groomSide : 0
+  plan.brideSide = bride
+  plan.estimatedGuests = bride + groom
+}
+
 function load(): PlannerData {
   try {
     const raw = localStorage.getItem(KEY)
-    if (!raw) return createSeed()
+    if (!raw) return normalize(createSeed())
     const parsed = JSON.parse(raw) as PlannerData
     if (!parsed || !Array.isArray(parsed.people) || !Array.isArray(parsed.functions)) return createSeed()
     return normalize(parsed)
@@ -102,7 +117,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       })
     },
     replace: (next) => setData(normalize(structuredClone(next))),
-    reset: () => setData(createSeed()),
+    reset: () => setData(normalize(createSeed())),
   }
 
   return <PlannerContext.Provider value={api}>{children}</PlannerContext.Provider>

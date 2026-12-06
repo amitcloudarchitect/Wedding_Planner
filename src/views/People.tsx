@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { sumAttendance, syncKapda } from '../derive'
+import { plannedHeadcount, sumAttendance, syncKapda } from '../derive'
 import { ATTENDANCE_FIELDS, GARMENT_TYPES, KIND_LABEL, REMOVED_COLUMNS, blankAttendance, formatDate, partyLine, partySize, uid } from '../format'
 import { usePlanner } from '../store'
-import type { GuestKind, GuestMember, Person } from '../types'
+import type { GuestKind, GuestMember, GuestSide, Person } from '../types'
 import { GeneralNav } from './DayPlan'
 import { Field, NumberField, PageHeader, Sheet, YesNo } from '../ui'
 
@@ -51,7 +51,7 @@ export function PeoplePage() {
       <PageHeader
         hindi="मेहमान"
         english="Guest list"
-        lede="Each household keeps its count of men, women, and children. Who comes, clothes, and travel dates are set on each person’s name. A manual total on a function replaces the named people until you clear it."
+        lede="Each household keeps its count of men, women, and children. Mark a household or a person as bride’s side. That count is the bride’s side on Siddhant and Shubh Vivah. Who comes, clothes, and travel dates stay on each person’s name."
       />
       <GeneralNav current="guests" />
 
@@ -60,12 +60,13 @@ export function PeoplePage() {
         <div className="stats">
           {data.functions.map((fn) => {
             const fromList = sumAttendance(data.people, fn.id)
+            const estimate = fn.id === 'siddhant' || fn.id === 'shaadi'
             return (
               <div className="stat" key={fn.id}>
-                <b>{fn.headcountOverride ?? fromList}</b>
+                <b>{estimate ? plannedHeadcount(fn, data.people, data) : (fn.headcountOverride ?? fromList)}</b>
                 <span>
                   {fn.nameEnglish}
-                  {fn.headcountOverride == null ? ` · named ${fromList}` : ' · manual'}
+                  {estimate ? ' · estimate' : fn.headcountOverride == null ? ` · named ${fromList}` : ' · manual'}
                 </span>
               </div>
             )
@@ -127,6 +128,7 @@ export function PeoplePage() {
                 <h3>{person.name}</h3>
                 <div className="sub">
                   {person.group}
+                  {person.side === 'bride' ? ' · bride’s side' : ''}
                   {size != null ? ` · ${size} people` : ''}
                   {partyLine(person) ? ` · ${partyLine(person)}` : ''}
                   {person.mobile ? ` · ${person.mobile}` : ''}
@@ -188,7 +190,7 @@ function AddGarment({ onAdd }: { onAdd: (name: string) => void }) {
 }
 
 function blankMember(): GuestMember {
-  return { id: uid('member'), name: '', kind: 'man', arrival: '', departure: '', attending: {}, clothes: [] }
+  return { id: uid('member'), name: '', kind: 'man', side: '', arrival: '', departure: '', attending: {}, clothes: [] }
 }
 
 function garmentOptions(member: GuestMember): string[] {
@@ -200,6 +202,7 @@ function blankPerson(): Person {
     id: uid('person'),
     name: '',
     group: '',
+    side: '',
     mobile: '',
     intimationByCall: false,
     adultMale: null,
@@ -243,6 +246,14 @@ function PersonSheet({
   return (
     <Sheet title={person.name ? person.name : 'New household'} onClose={onClose}>
       <Field label="Name" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
+      <label className="field">
+        <span>Side</span>
+        <select className="bare" value={draft.side || ''} onChange={(event) => setDraft({ ...draft, side: event.target.value as GuestSide })}>
+          <option value="">Not marked</option>
+          <option value="bride">Bride's side</option>
+        </select>
+        <small className="hint">Bride’s side households are added into the Siddhant and Shubh Vivah estimates.</small>
+      </label>
       <div className="grid-2">
         <label className="field">
           <span>Group</span>
@@ -303,6 +314,14 @@ function PersonSheet({
               </select>
             </label>
           </div>
+          <label className="field">
+            <span>Side</span>
+            <select className="bare" value={member.side || ''} onChange={(event) => patchMember(member.id, { side: event.target.value as GuestSide })}>
+              <option value="">Same as the household</option>
+              <option value="bride">Bride's side</option>
+              <option value="other">Not the bride's side</option>
+            </select>
+          </label>
           <div className="grid-2">
             <Field label="Arrival" type="date" value={member.arrival || ''} onChange={(arrival) => patchMember(member.id, { arrival })} />
             <Field label="Departure" type="date" value={member.departure || ''} onChange={(departure) => patchMember(member.id, { departure })} />

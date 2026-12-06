@@ -107,6 +107,7 @@ export function createSeed(): PlannerData {
       id: row.id,
       name: row.name,
       group: row.group,
+      side: '',
       mobile: row.mobile,
       intimationByCall: row.intimationByCall,
       adultMale: row.adultMale,
@@ -276,7 +277,7 @@ export function createSeed(): PlannerData {
     siddhant: {
       brideSide: null,
       groomSide: null,
-      estimatedGuests: 107,
+      estimatedGuests: null,
       masala: [
         'Kaju',
         'Kishmish',
@@ -302,6 +303,11 @@ export function createSeed(): PlannerData {
       stickerFinal: 'not-done',
       stickerPrint: 'not-done',
       invitation: 'not-done',
+    },
+    shaadiGuests: {
+      brideSide: null,
+      groomSide: null,
+      estimatedGuests: null,
     },
     people,
     kapda,

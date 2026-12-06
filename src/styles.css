@@ -300,6 +300,7 @@ a { color: var(--maroon); }
   font-size: 16px;
 }
 .field textarea { min-height: 84px; resize: vertical; }
+.field input[readonly] { background: #f3eadf; color: var(--ink, #3a2418); }
 .field input:focus, .field textarea:focus, .field select:focus, .search input:focus {
   outline: 2px solid var(--maroon);
   border-color: transparent;

@@ -62,7 +62,7 @@ export function Home() {
               {FUNCTION_NAV.map((entry) => {
                 const fn = data.functions.find((item) => item.id === entry.id)
                 if (!fn) return null
-                const count = plannedHeadcount(fn, data.people)
+                const count = plannedHeadcount(fn, data.people, data)
                 return (
                   <tr key={fn.id}>
                     <td>
@@ -73,7 +73,7 @@ export function Home() {
                     <td>{shortVenue(fn.venue) || 'Venue open'}</td>
                     <td>
                       {count}
-                      {fn.headcountOverride != null ? ' manual' : ''}
+                      {fn.id !== 'siddhant' && fn.id !== 'shaadi' && fn.headcountOverride != null ? ' manual' : ''}
                     </td>
                   </tr>
                 )
@@ -81,7 +81,7 @@ export function Home() {
             </tbody>
           </table>
         </div>
-        <p className="note">Guest numbers count named people marked as coming. Household counts stay on the guest list until each person is named.</p>
+        <p className="note">Siddhant and Shubh Vivah show estimated guests: bride’s side from the guest list, plus the groom’s side. Other functions count named people marked as coming.</p>
       </section>
 
       <section className="panel">
@@ -111,7 +111,7 @@ export function Home() {
             if (!fn) return null
             return (
               <div className="stat" key={fn.id}>
-                <b>{plannedHeadcount(fn, data.people)}</b>
+                <b>{plannedHeadcount(fn, data.people, data)}</b>
                 <span>{entry.label}</span>
               </div>
             )

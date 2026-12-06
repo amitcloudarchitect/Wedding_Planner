@@ -1,11 +1,11 @@
 import { usePlanner } from '../store'
-import { NumberField, PageHeader, StatusList, StatusSelect } from '../ui'
+import { PageHeader, StatusList, StatusSelect } from '../ui'
+import { GuestEstimate } from './Estimate'
 import { FunctionEditor, PartNav } from './FunctionPage'
 
 export function SiddhantPage({ part }: { part: 'overview' | 'prep' }) {
   const { data, update } = usePlanner()
   const plan = data.siddhant
-  const sideSum = plan.brideSide != null && plan.groomSide != null ? plan.brideSide + plan.groomSide : null
 
   if (part === 'prep') {
     return (
@@ -51,34 +51,14 @@ export function SiddhantPage({ part }: { part: 'overview' | 'prep' }) {
       <PageHeader
         hindi="सिद्दान्त"
         english="Siddhant"
-        lede="03 February 2027 at Kalibari Temple. The venue booking is done. The guest sheet counts 107 people at Siddhant, so that is the planning estimate. Bride's side and groom's side were not split on the sheet."
+        lede="03 February 2027 at Kalibari Temple. The venue booking is done. Estimated guests is the bride’s side from the guest list plus the groom’s side."
       />
       <PartNav slug="siddhant" part="overview" />
       <figure className="card-photo">
         <img src="/siddhant-card.jpg" alt="Siddhant card for Aditi and Shivesh, New Delhi" />
       </figure>
       <FunctionEditor id="siddhant" />
-      <section className="panel">
-        <h2>Guests</h2>
-        <div className="grid-3">
-          <NumberField
-            label="Bride's side"
-            value={plan.brideSide}
-            onChange={(brideSide) => update((draft) => (draft.siddhant.brideSide = brideSide))}
-          />
-          <NumberField
-            label="Groom's side"
-            value={plan.groomSide}
-            onChange={(groomSide) => update((draft) => (draft.siddhant.groomSide = groomSide))}
-          />
-          <NumberField
-            label="Estimated guests"
-            value={plan.estimatedGuests}
-            onChange={(estimatedGuests) => update((draft) => (draft.siddhant.estimatedGuests = estimatedGuests))}
-          />
-        </div>
-        {sideSum != null ? <p className="hint">The two sides add up to {sideSum}.</p> : null}
-      </section>
+      <GuestEstimate functionId="siddhant" />
     </>
   )
 }
