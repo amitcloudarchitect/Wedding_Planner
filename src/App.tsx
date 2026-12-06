@@ -4,7 +4,7 @@ import { canonicalPath, cleanPath, FUNCTION_NAV } from './routes'
 import { PlannerProvider } from './store'
 import type { FunctionId } from './types'
 import { useRoute } from './ui'
-import { AskPage } from './views/Ask'
+import { AskWidget } from './views/Ask'
 import { FunctionPage } from './views/FunctionPage'
 import { GeneralOverview } from './views/General'
 import { Home } from './views/Home'
@@ -49,6 +49,7 @@ function Shell() {
         </button>
         {page(path)}
       </main>
+      <AskWidget />
     </div>
   )
 }
@@ -56,7 +57,6 @@ function Shell() {
 function page(path: string) {
   const route = cleanPath(path)
   if (!route) return <Home />
-  if (route === 'ask') return <AskPage />
   if (route === 'reports' || route.startsWith('reports/')) {
     return <ReportsPage section={route.split('/')[1] ?? 'guests'} />
   }
