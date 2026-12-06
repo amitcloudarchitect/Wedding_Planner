@@ -1,6 +1,14 @@
 export type TriStatus = 'not-done' | 'in-progress' | 'done'
 
-export type FunctionId = 'siddhant' | 'mehendi' | 'haldi' | 'sangeet' | 'lava' | 'shaadi'
+export type FunctionId = 'siddhant' | 'mehendi' | 'haldi' | 'sangeet' | 'blue' | 'lava' | 'shaadi'
+
+export type GuestKind = 'man' | 'woman' | 'boy' | 'girl'
+
+export interface GuestMember {
+  id: string
+  name: string
+  kind: GuestKind
+}
 
 export interface Couple {
   lineHindi: string
@@ -80,6 +88,7 @@ export interface Person {
   physicalInvite: 'done' | 'not-done'
   onlineInvite: 'done' | 'not-done'
   notes: string
+  members: GuestMember[]
 }
 
 export interface KapdaItem {
@@ -107,6 +116,7 @@ export interface Halwai {
 
 export interface RoomStay {
   personId: string
+  memberId: string
   from: string
   to: string
 }
@@ -155,6 +165,9 @@ export interface PlannerData {
   haldiDecor: TrackedItem[]
   mehendiPurchase: TrackedItem[]
   mehendiDecor: TrackedItem[]
+  sangeetPrep: TrackedItem[]
+  lavaPrep: TrackedItem[]
+  bluePrep: TrackedItem[]
   tent: Tent
   schedule: ScheduleItem[]
   dressCode: string

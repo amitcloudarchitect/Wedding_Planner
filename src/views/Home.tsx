@@ -1,23 +1,28 @@
 import { useState } from 'react'
-import { plannedHeadcount, sumAttendance } from '../derive'
-import { formatDate, shortVenue, telLinks } from '../format'
+import { plannedHeadcount } from '../derive'
+import { formatDate, partySize, shortVenue, telLinks } from '../format'
+import { FUNCTION_NAV } from '../routes'
+import { openNotes, statusCounts, taskRows } from '../status'
 import { usePlanner } from '../store'
-import type { Couple, FunctionId } from '../types'
+import type { Couple } from '../types'
 import { Field, Ornament, Sheet } from '../ui'
-
-const FUNCTION_ORDER: FunctionId[] = ['siddhant', 'mehendi', 'haldi', 'sangeet', 'lava']
 
 export function Home() {
   const { data, update, reset, saveError, replace } = usePlanner()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState<Couple>(data.couple)
   const shaadi = data.functions.find((fn) => fn.id === 'shaadi')
-  const siddhant = data.functions.find((fn) => fn.id === 'siddhant')
-  const combined = sumAttendance(data.people, 'sheetCombined')
+  const tasks = taskRows(data)
+  const clothes = statusCounts(tasks.filter((row) => row.area === 'Clothes'))
+  const other = statusCounts(tasks.filter((row) => row.area !== 'Clothes'))
+  const named = data.people.reduce((sum, person) => sum + person.members.length, 0)
+  const counted = data.people.reduce((sum, person) => sum + (partySize(person) ?? 0), 0)
+  const assigned = data.rooms.reduce((sum, room) => sum + room.stays.length, 0)
+  const open = openNotes(data)
 
   return (
     <>
-      <header className="hero">
+      <header className="dash-hero">
         <p className="eyebrow">Shubh vivah</p>
         <h1 className="couple-hi" lang="hi">
           {data.couple.lineHindi}
@@ -26,23 +31,10 @@ export function Home() {
           {data.couple.bride} &amp; {data.couple.groom}
         </p>
         <p className="hero-date">{shaadi?.date ? formatDate(shaadi.date) : 'Wedding date not set'}</p>
-        <p className="hero-city">
-          {data.couple.city}
-          {data.couple.tradition ? ` · ${data.couple.tradition}` : ''}
-        </p>
-        <div className="parents">
-          <span>{data.couple.brideParents}</span>
-          <span>{data.couple.groomParents}</span>
-        </div>
-        {data.couple.blessing ? (
-          <p className="quote" lang="hi">
-            {data.couple.blessing}
-          </p>
-        ) : null}
+        <p className="hero-city">{shortVenue(shaadi?.venue ?? '') || data.couple.city}</p>
         <button
           type="button"
           className="textish"
-          style={{ marginTop: 14 }}
           onClick={() => {
             setDraft(data.couple)
             setEditing(true)
@@ -50,118 +42,124 @@ export function Home() {
         >
           Edit names and hosts
         </button>
-        <Ornament />
-        <figure className="card-photo">
-          <a href="#/siddhant">
-            <img src="/siddhant-card.jpg" alt="Siddhant card for Aditi and Shivesh, New Delhi" />
-          </a>
-          <figcaption>
-            Siddhant
-            {siddhant?.date ? ` · ${formatDate(siddhant.date)}` : ''}
-            {siddhant?.venue ? ` · ${shortVenue(siddhant.venue)}` : ''}
-          </figcaption>
-        </figure>
       </header>
+      <Ornament />
 
-      <section>
-        <div className="section-head">
-          <h2>
-            <span className="hi" lang="hi">
-              दिन
-            </span>
-            The days
-          </h2>
-          <p>Five gatherings before the wedding. Open any card to change the date, place, or list.</p>
+      <section className="panel">
+        <h2>Function dates</h2>
+        <div className="table-scroll">
+          <table className="dash-table">
+            <thead>
+              <tr>
+                <th>Function</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Venue</th>
+                <th>Guests</th>
+              </tr>
+            </thead>
+            <tbody>
+              {FUNCTION_NAV.map((entry) => {
+                const fn = data.functions.find((item) => item.id === entry.id)
+                if (!fn) return null
+                const count = plannedHeadcount(fn, data.people)
+                return (
+                  <tr key={fn.id}>
+                    <td>
+                      <a href={`#/${entry.slug}`}>{entry.label}</a>
+                    </td>
+                    <td>{fn.date ? formatDate(fn.date) : 'Date open'}</td>
+                    <td>{fn.time || '—'}</td>
+                    <td>{shortVenue(fn.venue) || 'Venue open'}</td>
+                    <td>
+                      {count}
+                      {fn.headcountOverride != null ? ' manual' : ''}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
         </div>
-        <div className="fn-grid">
-          {FUNCTION_ORDER.map((id) => {
-            const fn = data.functions.find((item) => item.id === id)
+      </section>
+
+      <section className="panel">
+        <div className="panel-bar">
+          <h2>Guest totals</h2>
+          <a className="btn ghost tiny" href="#/general/guests">
+            Guest list
+          </a>
+        </div>
+        <div className="stats">
+          <div className="stat">
+            <b>{data.people.length}</b>
+            <span>Households</span>
+          </div>
+          <div className="stat">
+            <b>{named}</b>
+            <span>Named people</span>
+          </div>
+          <div className="stat">
+            <b>{counted}</b>
+            <span>People counted</span>
+          </div>
+        </div>
+        <div className="stats">
+          {FUNCTION_NAV.map((entry) => {
+            const fn = data.functions.find((item) => item.id === entry.id)
             if (!fn) return null
-            const count = plannedHeadcount(fn, data.people)
-            const countLabel =
-              fn.headcountOverride != null ? `${count} planned` : count > 0 ? `${count} from the guest list` : 'Headcount open'
             return (
-              <a className="fn-card" href={`#/${fn.id}`} key={fn.id}>
-                <span className="kicker" lang="hi">
-                  {fn.nameHindi}
-                </span>
-                <span className="en">{fn.nameEnglish}</span>
-                <span className="when">
-                  {fn.date ? formatDate(fn.date) : 'Date open'}
-                  {fn.time ? ` · ${fn.time}` : ''}
-                </span>
-                <span className="where">{shortVenue(fn.venue) || 'Venue open'}</span>
-                <span className="count">{countLabel}</span>
-              </a>
+              <div className="stat" key={fn.id}>
+                <b>{plannedHeadcount(fn, data.people)}</b>
+                <span>{entry.label}</span>
+              </div>
             )
           })}
         </div>
-        {combined > 0 ? (
-          <p className="note" style={{ marginTop: 12 }}>
-            The guest sheet keeps haldi, sangeet, and kumram as one column: {combined} people on 21 February. Those three cards stay open until you split the households.
-          </p>
-        ) : null}
       </section>
 
-      {shaadi ? (
-        <section>
-          <div className="section-head">
-            <h2>
-              <span className="hi" lang="hi">
-                विवाह
-              </span>
-              The wedding day
-            </h2>
-          </div>
-          <a className="ceremony" href="#/shaadi">
-            <div>
-              <h3 lang="hi">{shaadi.nameHindi}</h3>
-              <p className="en">{formatDate(shaadi.date)}</p>
-              <p>{shaadi.venue}</p>
-              <p className="open">
-                {plannedHeadcount(shaadi, data.people)} from the guest list · Open the day
-              </p>
-            </div>
-            <div>
-              <div className="schedule">
-                {data.schedule.map((item) => (
-                  <div key={item.id}>
-                    <span>{item.label}</span>
-                    <strong>{item.time || 'Time open'}</strong>
-                  </div>
-                ))}
-              </div>
-              {data.dressCode ? <span className="dress">{data.dressCode}</span> : null}
-            </div>
+      <section className="panel">
+        <div className="panel-bar">
+          <h2>Preparation status</h2>
+          <a className="btn ghost tiny" href="#/reports/tasks">
+            Full report
           </a>
-        </section>
-      ) : null}
+        </div>
+        <Meter label="Tasks and purchases" counts={other} />
+        <Meter label="Clothes" counts={clothes} />
+      </section>
 
-      <section>
-        <div className="section-head">
-          <h2>
-            <span className="hi" lang="hi">
-              तैयारी
-            </span>
-            Getting ready
-          </h2>
-          <p>Every list can be added to, edited, and removed. Nothing here is locked.</p>
+      <section className="panel">
+        <div className="panel-bar">
+          <h2>Rooms</h2>
+          <a className="btn ghost tiny" href="#/general/rooms">
+            Accommodation
+          </a>
         </div>
-        <div className="prep-grid">
-          <Prep href="#/people" hindi="मेहमान" english="People" detail={`${data.people.length} households from the guest sheet`} />
-          <Prep href="#/kapda" hindi="कपड़ा" english="Clothes" detail={`${data.kapda.length} garments to buy`} />
-          <Prep href="#/halwai" hindi="हलवाई" english="Halwai" detail={data.halwai.days.length ? `${data.halwai.days.length} menu days` : 'Menu still to be added'} />
-          <Prep href="#/rooms" hindi="ठहराव" english="Rooms" detail={`${data.rooms.length} rooms at H. No. 82 and 83`} />
-          <Prep href="#/invites" hindi="निमंत्रण" english="Invitations" detail="Who is invited, on paper and online" />
-          <Prep href="#/saman" hindi="सामान" english="Shaadi saman" detail={data.saman.length ? `${data.saman.length} items` : 'List is waiting for items'} />
-          <Prep href="#/tent" hindi="टेंट" english="Tent and linen" detail="Chairs, sheets, pillows, blankets" />
-          <Prep
-            href="#/cards"
-            hindi="कार्ड"
-            english="Card design"
-            detail={`Online ${data.onlineCard === 'done' ? 'done' : 'open'} · physical ${data.physicalCard === 'done' ? 'done' : 'not done'}`}
-          />
-        </div>
+        <p className="note">
+          {assigned} {assigned === 1 ? 'person' : 'people'} assigned in {data.rooms.filter((room) => room.stays.length > 0).length} of {data.rooms.length} rooms.
+        </p>
+        {data.rooms.map((room) => (
+          <div className="sub" key={room.id}>
+            <strong>
+              {room.code ? `${room.code} · ` : ''}
+              {room.name || 'Untitled room'}
+            </strong>
+            {room.stays.length === 0 ? ' · empty' : ` · ${room.stays.length}`}
+          </div>
+        ))}
+      </section>
+
+      <section className="panel">
+        <h2>Still open</h2>
+        {open.length === 0 ? <p className="note">Nothing on the lists is waiting.</p> : null}
+        <ul className="open-list">
+          {open.map((item) => (
+            <li key={item.id}>
+              <a href={item.href}>{item.text}</a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <footer className="hosts">
@@ -248,15 +246,23 @@ export function Home() {
   )
 }
 
-function Prep({ href, hindi, english, detail }: { href: string; hindi: string; english: string; detail: string }) {
+function Meter({ label, counts }: { label: string; counts: { done: number; progress: number; open: number } }) {
+  const total = counts.done + counts.progress + counts.open
+  const width = (value: number) => (total ? `${(value / total) * 100}%` : '0%')
   return (
-    <a className="prep-card" href={href}>
-      <span className="kicker" lang="hi">
-        {hindi}
-      </span>
-      <span className="en">{english}</span>
-      <span className="detail">{detail}</span>
-    </a>
+    <div className="meter-block">
+      <div className="panel-bar">
+        <h3>{label}</h3>
+        <span className="hint">
+          {counts.done} done · {counts.progress} in progress · {counts.open} not done
+        </span>
+      </div>
+      <div className="meter" aria-hidden="true">
+        <span className="done" style={{ width: width(counts.done) }} />
+        <span className="progress" style={{ width: width(counts.progress) }} />
+        <span className="open" style={{ width: width(counts.open) }} />
+      </div>
+    </div>
   )
 }
 

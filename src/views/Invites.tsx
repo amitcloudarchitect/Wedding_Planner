@@ -5,7 +5,7 @@ import { PageHeader } from '../ui'
 
 type InviteFlag = 'invited' | 'physical' | 'online'
 
-export function InvitesPage() {
+export function InvitesPage({ embedded = false }: { embedded?: boolean }) {
   const { data, update } = usePlanner()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'all' | 'yes' | 'no' | 'call'>('all')
@@ -43,11 +43,18 @@ export function InvitesPage() {
 
   return (
     <>
-      <PageHeader
-        hindi="निमंत्रण"
-        english="Invitations"
-        lede="Mark each household invited or not, and whether the physical card and the online card have gone out. Select several people to update them together. The online card design itself is done; sending it is tracked here."
-      />
+      {embedded ? (
+        <section className="panel">
+          <h2>Invitations</h2>
+          <p className="note">Mark each household invited or not, and whether the physical card and the online card have gone out. Select several people to update them together.</p>
+        </section>
+      ) : (
+        <PageHeader
+          hindi="निमंत्रण"
+          english="Invitations"
+          lede="Mark each household invited or not, and whether the physical card and the online card have gone out. Select several people to update them together. The online card design itself is done; sending it is tracked here."
+        />
+      )}
       <section className="panel">
         <div className="stats">
           <div className="stat">

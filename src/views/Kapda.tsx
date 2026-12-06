@@ -21,7 +21,7 @@ export function KapdaPage() {
       <PageHeader
         hindi="कपड़ा"
         english="Clothes"
-        lede="Sarees, dhoti kurtas, and kurta pyjamas counted on the guest sheet. Change a household's clothes on the people page to add a new row. Rows you have already updated stay as you left them."
+        lede="Sarees, dhoti kurtas, and kurta pyjamas counted on the guest sheet. Change a household's clothes on the guest list to add a new row. Rows you have already updated stay as you left them."
       />
       <section className="panel">
         <div className="panel-bar">

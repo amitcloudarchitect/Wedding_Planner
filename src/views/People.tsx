@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { sumAttendance, syncKapda } from '../derive'
-import { ATTENDANCE_FIELDS, blankAttendance, formatDate, partyLine, partySize, uid } from '../format'
+import { ATTENDANCE_FIELDS, KIND_LABEL, blankAttendance, formatDate, partyLine, partySize, uid } from '../format'
 import { usePlanner } from '../store'
-import type { Person } from '../types'
+import type { GuestKind, Person } from '../types'
 import { Field, NumberField, PageHeader, Sheet, YesNo } from '../ui'
 
 export function PeoplePage() {
@@ -17,15 +17,22 @@ export function PeoplePage() {
     return data.people.filter((person) => {
       if (group !== 'All' && person.group !== group) return false
       if (!q) return true
-      return `${person.name} ${person.mobile} ${person.group}`.toLowerCase().includes(q)
+      const names = person.members.map((member) => member.name).join(' ')
+      return `${person.name} ${person.mobile} ${person.group} ${names}`.toLowerCase().includes(q)
     })
   }, [data.people, query, group])
 
   function save(person: Person) {
+    const members = person.members.map((member) => ({ ...member, name: member.name.trim() })).filter((member) => member.name)
+    const ids = new Set(members.map((member) => member.id))
+    const next = { ...person, name: person.name.trim(), members }
     update((draft) => {
-      const index = draft.people.findIndex((row) => row.id === person.id)
-      if (index >= 0) draft.people[index] = person
-      else draft.people.unshift(person)
+      const index = draft.people.findIndex((row) => row.id === next.id)
+      if (index >= 0) draft.people[index] = next
+      else draft.people.unshift(next)
+      for (const room of draft.rooms) {
+        room.stays = room.stays.filter((stay) => stay.personId !== next.id || !stay.memberId || ids.has(stay.memberId))
+      }
       draft.kapda = syncKapda(draft.people, draft.kapda)
     })
     setEditing(null)
@@ -42,8 +49,8 @@ export function PeoplePage() {
     <>
       <PageHeader
         hindi="मेहमान"
-        english="People"
-        lede="Each row is a household from the guest sheet, with who comes to which gathering. Headcounts below are the sum of those rows. A manual total on a function replaces the sum until you clear it."
+        english="Guest list"
+        lede="Each row is a household from the guest sheet, with who comes to which gathering. Add each person's name inside the group so they can be chosen for a room. Headcounts below are the sum of those rows. A manual total on a function replaces the sum until you clear it."
       />
 
       <section className="panel">
@@ -98,7 +105,7 @@ export function PeoplePage() {
           </button>
         </div>
         <div className="search">
-          <input className="bare" placeholder="Search by name, place, or phone" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input className="bare" placeholder="Search by household, a person's name, place, or phone" value={query} onChange={(event) => setQuery(event.target.value)} />
         </div>
         <div className="chips">
           {groups.map((name) => (
@@ -123,6 +130,7 @@ export function PeoplePage() {
                   {person.mobile ? ` · ${person.mobile}` : ''}
                   {person.intimationByCall ? ' · intimation by call' : ''}
                 </div>
+                {person.members.length ? <div className="sub">{person.members.map((member) => member.name).join(', ')}</div> : null}
                 <div className="chips">
                   {ATTENDANCE_FIELDS.filter((field) => (person.attendance[field.id] ?? 0) > 0).map((field) => (
                     <span className={`chip ${field.id === 'sheetCombined' ? 'quiet' : ''}`} key={field.id}>
@@ -175,6 +183,7 @@ function blankPerson(): Person {
     physicalInvite: 'not-done',
     onlineInvite: 'not-done',
     notes: '',
+    members: [],
   }
 }
 
@@ -218,6 +227,60 @@ function PersonSheet({
         <NumberField label="Boys" value={draft.boys} onChange={(boys) => setCount('boys', boys)} />
         <NumberField label="Girls" value={draft.girls} onChange={(girls) => setCount('girls', girls)} />
       </div>
+      <h3>Each person in this group</h3>
+      <p className="hint">
+        {partyLine(draft) || 'No counts yet'}. {draft.members.length} named
+        {partySize(draft) != null ? ` of ${partySize(draft)} counted` : ''}. Named people can be chosen for a room.
+      </p>
+      {draft.members.map((member) => (
+        <div className="stay" key={member.id}>
+          <div className="grid-2">
+            <Field
+              label="Name"
+              value={member.name}
+              onChange={(name) =>
+                setDraft({
+                  ...draft,
+                  members: draft.members.map((row) => (row.id === member.id ? { ...row, name } : row)),
+                })
+              }
+            />
+            <label className="field">
+              <span>Who</span>
+              <select
+                className="bare"
+                value={member.kind}
+                onChange={(event) =>
+                  setDraft({
+                    ...draft,
+                    members: draft.members.map((row) => (row.id === member.id ? { ...row, kind: event.target.value as GuestKind } : row)),
+                  })
+                }
+              >
+                {(Object.keys(KIND_LABEL) as GuestKind[]).map((kind) => (
+                  <option key={kind} value={kind}>
+                    {KIND_LABEL[kind]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <button
+            type="button"
+            className="btn ghost tiny"
+            onClick={() => setDraft({ ...draft, members: draft.members.filter((row) => row.id !== member.id) })}
+          >
+            Remove this person
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        className="btn ghost tiny"
+        onClick={() => setDraft({ ...draft, members: [...draft.members, { id: uid('member'), name: '', kind: 'man' }] })}
+      >
+        Add a person
+      </button>
       <h3>Who comes, and how many</h3>
       <div className="grid-2">
         {ATTENDANCE_FIELDS.map((field) => (
@@ -241,7 +304,7 @@ function PersonSheet({
         <YesNo value={draft.invited} onChange={(invited) => setDraft({ ...draft, invited })} />
       </label>
       <Field label="Notes" textarea value={draft.notes} onChange={(notes) => setDraft({ ...draft, notes })} />
-      <button type="button" className="btn" onClick={() => draft.name.trim() && onSave({ ...draft, name: draft.name.trim() })}>
+      <button type="button" className="btn" onClick={() => draft.name.trim() && onSave(draft)}>
         Save
       </button>
       <p className="hint">Saving updates untouched clothes rows. A row you have already marked or noted is left as you set it.</p>

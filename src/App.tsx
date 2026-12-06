@@ -1,17 +1,19 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { Menu } from './Menu'
+import { canonicalPath, cleanPath, FUNCTION_NAV } from './routes'
 import { PlannerProvider } from './store'
+import type { FunctionId } from './types'
 import { useRoute } from './ui'
-import { CardsPage, HalwaiPage, SamanPage, TentPage } from './views/Prep'
 import { FunctionPage } from './views/FunctionPage'
 import { Home } from './views/Home'
-import { InvitesPage } from './views/Invites'
 import { KapdaPage } from './views/Kapda'
 import { PeoplePage } from './views/People'
+import { HalwaiPage } from './views/Prep'
+import { ReportsPage } from './views/Reports'
 import { RoomsPage } from './views/Rooms'
 import { SiddhantPage } from './views/Siddhant'
-import type { FunctionId } from './types'
 
-const FUNCTION_ROUTES: FunctionId[] = ['mehendi', 'haldi', 'sangeet', 'lava', 'shaadi']
+const BY_SLUG = new Map(FUNCTION_NAV.map((item) => [item.slug, item.id]))
 
 export function App() {
   return (
@@ -23,30 +25,45 @@ export function App() {
 
 function Shell() {
   const route = useRoute()
+  const path = canonicalPath(route)
+  const [open, setOpen] = useState(false)
+
   useEffect(() => {
     window.scrollTo(0, 0)
+    setOpen(false)
   }, [route])
 
   return (
     <div className="app">
       <div className="topband" />
-      <main className="wrap">{page(route)}</main>
+      <aside className={`sidebar ${open ? 'open' : ''}`}>
+        <Menu path={path} onNavigate={() => setOpen(false)} />
+      </aside>
+      <button type="button" className={`scrim ${open ? 'open' : ''}`} aria-label="Close menu" onClick={() => setOpen(false)} />
+      <main className="wrap">
+        <button type="button" className="btn tiny menu-toggle" onClick={() => setOpen(true)}>
+          Menu
+        </button>
+        {page(path)}
+      </main>
     </div>
   )
 }
 
-function page(route: string) {
-  const path = route.replace(/^\//, '')
-  if (!path) return <Home />
-  if (path === 'siddhant') return <SiddhantPage />
-  if (FUNCTION_ROUTES.includes(path as FunctionId)) return <FunctionPage id={path as Exclude<FunctionId, 'siddhant'>} />
-  if (path === 'people') return <PeoplePage />
-  if (path === 'kapda') return <KapdaPage />
-  if (path === 'halwai') return <HalwaiPage />
-  if (path === 'rooms') return <RoomsPage />
-  if (path === 'invites') return <InvitesPage />
-  if (path === 'saman') return <SamanPage />
-  if (path === 'tent') return <TentPage />
-  if (path === 'cards') return <CardsPage />
-  return <Home />
+function page(path: string) {
+  const route = cleanPath(path)
+  if (!route) return <Home />
+  if (route === 'reports' || route.startsWith('reports/')) {
+    return <ReportsPage section={route.split('/')[1] ?? 'guests'} />
+  }
+  if (route === 'general/food') return <HalwaiPage />
+  if (route === 'general/guests') return <PeoplePage />
+  if (route === 'general/rooms') return <RoomsPage />
+  if (route === 'general/clothes') return <KapdaPage />
+  const [slug, rest] = route.split('/')
+  const id = BY_SLUG.get(slug ?? '')
+  if (!id) return <Home />
+  const part = rest === 'prep' ? 'prep' : 'overview'
+  if (id === 'siddhant') return <SiddhantPage part={part} />
+  return <FunctionPage id={id as Exclude<FunctionId, 'siddhant'>} part={part} />
 }

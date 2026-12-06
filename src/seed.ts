@@ -51,6 +51,19 @@ function item(id: string, name: string, quantity = ''): TrackedItem {
   return { id, name, quantity, notes: '', status: 'not-done' }
 }
 
+export function blueFunction(): WeddingFunction {
+  return fn(
+    'blue',
+    'ब्लू डे',
+    'Blue Day',
+    '2027-02-22',
+    '',
+    '',
+    'not-done',
+    'The online card calls this Timeless in Blue and dates it 22 February 2027, the same day as the marriage. It did not name a separate venue. Dress is all shades of blue.',
+  )
+}
+
 function fn(
   id: WeddingFunction['id'],
   nameHindi: string,
@@ -109,6 +122,7 @@ export function createSeed(): PlannerData {
       physicalInvite: 'not-done',
       onlineInvite: 'not-done',
       notes: '',
+      members: [],
     }
   })
 
@@ -204,6 +218,7 @@ export function createSeed(): PlannerData {
         'not-done',
         'Thoda Bollywood, thoda desi pyaar, a night of dancing under the stars.',
       ),
+      blueFunction(),
       fn(
         'lava',
         'लावा-भुजाई',
@@ -217,12 +232,12 @@ export function createSeed(): PlannerData {
       fn(
         'shaadi',
         'शुभ विवाह',
-        'Vivah',
+        'Shubh Vivah',
         '2027-02-22',
         '7:00 PM onwards',
         GOLDEN_LOTUS,
         'not-done',
-        'Timeless in blue. Baarat swagat, pritibhoj, and shubh vivaah are listed below.',
+        'The marriage. Baarat swagat, pritibhoj, and shubh vivaah are listed on this page.',
       ),
     ],
     extraEvents: [
@@ -296,6 +311,9 @@ export function createSeed(): PlannerData {
     haldiDecor: [],
     mehendiPurchase: [],
     mehendiDecor: [],
+    sangeetPrep: [],
+    lavaPrep: [],
+    bluePrep: [],
     tent: {
       from: '',
       to: '',

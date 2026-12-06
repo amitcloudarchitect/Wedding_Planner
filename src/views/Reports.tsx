@@ -1,0 +1,432 @@
+import { useMemo, useState } from 'react'
+import { plannedHeadcount, stayDates, sumAttendance } from '../derive'
+import { KIND_LABEL, STATUS_LABEL, formatDate, partySize, stayKey } from '../format'
+import { FUNCTION_NAV, REPORT_NAV } from '../routes'
+import { statusCounts, taskRows } from '../status'
+import { usePlanner } from '../store'
+import type { TriStatus } from '../types'
+import { PageHeader } from '../ui'
+
+const PILL: Record<TriStatus, string> = {
+  'not-done': 'todo',
+  'in-progress': 'progress',
+  done: 'done',
+}
+
+export function ReportsPage({ section }: { section: string }) {
+  const current = REPORT_NAV.some((item) => item.id === section) ? section : 'guests'
+  return (
+    <>
+      <PageHeader
+        hindi="रिपोर्ट"
+        english="Reports"
+        lede="A read-out of the whole marriage. Change the lists from the menu; these pages follow whatever you save."
+      />
+      <nav className="section-switch" aria-label="Reports">
+        {REPORT_NAV.map((item) => (
+          <a key={item.id} className={item.id === current ? 'on' : ''} href={`#/reports/${item.id}`}>
+            {item.label}
+          </a>
+        ))}
+      </nav>
+      {current === 'guests' ? <GuestsReport /> : null}
+      {current === 'names' ? <NamesReport /> : null}
+      {current === 'rooms' ? <RoomsReport /> : null}
+      {current === 'clothes' ? <ClothesReport /> : null}
+      {current === 'food' ? <FoodReport /> : null}
+      {current === 'tasks' ? <TasksReport /> : null}
+    </>
+  )
+}
+
+function GuestsReport() {
+  const { data } = usePlanner()
+  const [query, setQuery] = useState('')
+  const [only, setOnly] = useState('all')
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return data.people.filter((person) => {
+      if (only !== 'all' && !(person.attendance[only] ?? 0)) return false
+      if (!q) return true
+      const names = person.members.map((member) => member.name).join(' ')
+      return `${person.name} ${person.group} ${names}`.toLowerCase().includes(q)
+    })
+  }, [data.people, query, only])
+  const counted = data.people.reduce((sum, person) => sum + (partySize(person) ?? 0), 0)
+
+  return (
+    <section className="panel">
+      <div className="panel-bar">
+        <h2>Guests by function</h2>
+        <a className="btn ghost tiny" href="#/general/guests">
+          Edit guest list
+        </a>
+      </div>
+      <div className="stats">
+        <div className="stat">
+          <b>{data.people.length}</b>
+          <span>Households</span>
+        </div>
+        <div className="stat">
+          <b>{data.people.reduce((sum, person) => sum + person.members.length, 0)}</b>
+          <span>Named people</span>
+        </div>
+        <div className="stat">
+          <b>{counted}</b>
+          <span>People counted</span>
+        </div>
+      </div>
+      <div className="search">
+        <input className="bare" placeholder="Filter by household, group, or a person's name" value={query} onChange={(event) => setQuery(event.target.value)} />
+      </div>
+      <label className="field">
+        <span>Show households attending</span>
+        <select className="bare" value={only} onChange={(event) => setOnly(event.target.value)}>
+          <option value="all">Every function</option>
+          {FUNCTION_NAV.map((fn) => (
+            <option key={fn.id} value={fn.id}>
+              {fn.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="table-scroll">
+        <table className="dash-table">
+          <thead>
+            <tr>
+              <th>Household</th>
+              <th>Group</th>
+              {FUNCTION_NAV.map((fn) => (
+                <th key={fn.id}>{fn.label}</th>
+              ))}
+              <th>Counted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((person) => (
+              <tr key={person.id}>
+                <td>{person.name}</td>
+                <td>{person.group}</td>
+                {FUNCTION_NAV.map((fn) => (
+                  <td key={fn.id}>{person.attendance[fn.id] ?? '—'}</td>
+                ))}
+                <td>{partySize(person) ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>All households</th>
+              <th>{data.people.length}</th>
+              {FUNCTION_NAV.map((fn) => {
+                const item = data.functions.find((row) => row.id === fn.id)
+                const list = sumAttendance(data.people, fn.id)
+                const planned = item ? plannedHeadcount(item, data.people) : list
+                return <th key={fn.id}>{item && item.headcountOverride != null ? `${planned} manual` : list}</th>
+              })}
+              <th>{counted}</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p className="hint">Showing {rows.length} households. A manual total replaces the list until it is cleared on that function.</p>
+    </section>
+  )
+}
+
+function NamesReport() {
+  const { data } = usePlanner()
+  const [query, setQuery] = useState('')
+  const named = data.people.flatMap((person) =>
+    person.members.map((member) => ({
+      member,
+      person,
+      room: data.rooms.find((room) => room.stays.some((stay) => stay.memberId === member.id)),
+    })),
+  )
+  const q = query.trim().toLowerCase()
+  const rows = named.filter((row) => `${row.member.name} ${row.person.name} ${row.person.group}`.toLowerCase().includes(q))
+  const waiting = data.people.filter((person) => (partySize(person) ?? 0) > 0 && person.members.length === 0)
+
+  return (
+    <section className="panel">
+      <div className="panel-bar">
+        <h2>Named people</h2>
+        <a className="btn ghost tiny" href="#/general/guests">
+          Edit guest list
+        </a>
+      </div>
+      <p className="note">
+        {named.length} people have names. {waiting.length} groups still only have a count, such as men, women, and children.
+      </p>
+      <div className="search">
+        <input className="bare" placeholder="Filter by person or household" value={query} onChange={(event) => setQuery(event.target.value)} />
+      </div>
+      {rows.length === 0 ? <div className="empty">No named people yet. Open a household and add each person.</div> : null}
+      <div className="table-scroll">
+        <table className="dash-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Who</th>
+              <th>Household</th>
+              <th>Group</th>
+              <th>Room</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.member.id}>
+                <td>{row.member.name}</td>
+                <td>{KIND_LABEL[row.member.kind]}</td>
+                <td>{row.person.name}</td>
+                <td>{row.person.group}</td>
+                <td>{row.room ? row.room.code || row.room.name : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+function RoomsReport() {
+  const { data } = usePlanner()
+  const assigned = data.rooms.reduce((sum, room) => sum + room.stays.length, 0)
+  return (
+    <section className="panel">
+      <div className="panel-bar">
+        <h2>Accommodation</h2>
+        <a className="btn ghost tiny" href="#/general/rooms">
+          Edit rooms
+        </a>
+      </div>
+      <p className="note">
+        {assigned} {assigned === 1 ? 'person is' : 'people are'} assigned across {data.rooms.length} rooms.
+      </p>
+      {data.rooms.map((room) => (
+        <article className="person-card" key={room.id}>
+          <div>
+            <h3>
+              {room.code ? `${room.code} · ` : ''}
+              {room.name || 'Untitled room'}
+            </h3>
+            {room.stays.length === 0 ? <div className="sub">No one assigned.</div> : null}
+            {room.stays.map((stay) => {
+              const person = data.people.find((row) => row.id === stay.personId)
+              const member = person?.members.find((row) => row.id === stay.memberId)
+              const dates = person ? stayDates(person, data) : []
+              const override = stay.from || stay.to
+              const when = override
+                ? `Staying ${stay.from ? formatDate(stay.from, true) : '…'} – ${stay.to ? formatDate(stay.to, true) : '…'}`
+                : dates.length
+                  ? dates.map((date) => formatDate(date, true)).join(' · ')
+                  : 'No function dates yet'
+              return (
+                <div className="sub" key={stayKey(stay)}>
+                  <strong>{member ? member.name : person?.name ?? 'Removed from the list'}</strong>
+                  {member ? ` · ${person?.name}` : stay.memberId ? '' : ' · household'}
+                  {' · '}
+                  {when}
+                </div>
+              )
+            })}
+          </div>
+        </article>
+      ))}
+    </section>
+  )
+}
+
+function ClothesReport() {
+  const { data } = usePlanner()
+  const counts = statusCounts(
+    data.kapda.map((row) => ({
+      id: row.id,
+      area: 'Clothes',
+      name: row.garment,
+      detail: '',
+      status: row.status,
+      href: '#/general/clothes',
+    })),
+  )
+  const garments = [...new Set(data.kapda.map((row) => row.garment || 'Other'))]
+  return (
+    <section className="panel">
+      <div className="panel-bar">
+        <h2>Clothes</h2>
+        <a className="btn ghost tiny" href="#/general/clothes">
+          Edit clothes
+        </a>
+      </div>
+      <div className="stats">
+        <div className="stat">
+          <b>{counts.done}</b>
+          <span>Done</span>
+        </div>
+        <div className="stat">
+          <b>{counts.progress}</b>
+          <span>In progress</span>
+        </div>
+        <div className="stat">
+          <b>{counts.open}</b>
+          <span>Not done</span>
+        </div>
+      </div>
+      {garments.map((name) => {
+        const rows = data.kapda.filter((row) => (row.garment || 'Other') === name)
+        const qty = rows.reduce((sum, row) => sum + (row.quantity ?? 0), 0)
+        return (
+          <p key={name} className="note">
+            {name}: {rows.length} rows, {qty} pieces
+          </p>
+        )
+      })}
+      <div className="table-scroll">
+        <table className="dash-table">
+          <thead>
+            <tr>
+              <th>Garment</th>
+              <th>For</th>
+              <th>Qty</th>
+              <th>Status</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.kapda.map((row) => (
+              <tr key={row.id}>
+                <td>{row.garment || '—'}</td>
+                <td>{row.personName || '—'}</td>
+                <td>{row.quantity ?? '—'}</td>
+                <td>
+                  <span className={`pill ${PILL[row.status]}`}>{STATUS_LABEL[row.status]}</span>
+                </td>
+                <td>{row.notes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+function FoodReport() {
+  const { data } = usePlanner()
+  return (
+    <>
+      <section className="panel">
+        <div className="panel-bar">
+          <h2>Menus</h2>
+          <a className="btn ghost tiny" href="#/general/food">
+            Edit food
+          </a>
+        </div>
+        <p className="note">
+          Cook booked {data.halwai.from ? formatDate(data.halwai.from) : 'from an open date'}
+          {data.halwai.to ? ` to ${formatDate(data.halwai.to)}` : ''}. {data.halwai.days.length} menu days.
+        </p>
+        {data.halwai.days.length === 0 ? <div className="empty">No menu days yet.</div> : null}
+        {data.halwai.days.map((day) => (
+          <article className="person-card" key={day.id}>
+            <div>
+              <h3>{day.date ? formatDate(day.date) : 'Date open'}</h3>
+              <div className="sub">{day.people == null ? 'People not set' : `${day.people} people`}</div>
+              <p>{day.menu || 'Menu not written yet.'}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+      <section className="panel">
+        <div className="panel-bar">
+          <h2>Snacks</h2>
+          <a className="btn ghost tiny" href="#/siddhant/prep">
+            Edit snacks
+          </a>
+        </div>
+        <div className="table-scroll">
+          <table className="dash-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.siddhant.snacks.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.name}</td>
+                  <td>{item.quantity || '—'}</td>
+                  <td>
+                    <span className={`pill ${PILL[item.status]}`}>{STATUS_LABEL[item.status]}</span>
+                  </td>
+                  <td>{item.notes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function TasksReport() {
+  const { data } = usePlanner()
+  const [filter, setFilter] = useState<'all' | TriStatus>('all')
+  const rows = taskRows(data).filter((row) => filter === 'all' || row.status === filter)
+  const counts = statusCounts(taskRows(data))
+  const areas = [...new Set(rows.map((row) => row.area))]
+  return (
+    <section className="panel">
+      <h2>Tasks and purchases</h2>
+      <div className="stats">
+        <div className="stat">
+          <b>{counts.done}</b>
+          <span>Done</span>
+        </div>
+        <div className="stat">
+          <b>{counts.progress}</b>
+          <span>In progress</span>
+        </div>
+        <div className="stat">
+          <b>{counts.open}</b>
+          <span>Not done</span>
+        </div>
+      </div>
+      <div className="chips">
+        {(['all', 'not-done', 'in-progress', 'done'] as const).map((value) => (
+          <button type="button" key={value} className={`chip ${filter === value ? 'on' : ''}`} onClick={() => setFilter(value)}>
+            {value === 'all' ? 'All' : STATUS_LABEL[value]}
+          </button>
+        ))}
+      </div>
+      {areas.map((area) => (
+        <div key={area}>
+          <h3>{area}</h3>
+          {rows
+            .filter((row) => row.area === area)
+            .map((row) => (
+              <div className="row" key={row.id}>
+                <div>
+                  <strong>{row.name}</strong>
+                  {row.detail ? <div className="sub">{row.detail}</div> : null}
+                </div>
+                <div className="row-actions">
+                  <span className={`pill ${PILL[row.status]}`}>{STATUS_LABEL[row.status]}</span>
+                  <a className="btn ghost tiny" href={row.href}>
+                    Edit
+                  </a>
+                </div>
+              </div>
+            ))}
+        </div>
+      ))}
+      {rows.length === 0 ? <div className="empty">Nothing in this status.</div> : null}
+    </section>
+  )
+}

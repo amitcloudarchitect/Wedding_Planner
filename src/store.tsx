@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { createSeed } from './seed'
+import { blankAttendance } from './format'
+import { blueFunction, createSeed } from './seed'
 import type { PlannerData } from './types'
 
 const KEY = 'aditi-shivesh-vivah-v1'
@@ -14,13 +15,44 @@ interface PlannerApi {
 
 const PlannerContext = createContext<PlannerApi | null>(null)
 
+export function normalize(input: PlannerData): PlannerData {
+  const data = input
+  if (!Array.isArray(data.functions)) return createSeed()
+  if (!Array.isArray(data.people)) return createSeed()
+  if (!data.functions.some((fn) => fn.id === 'blue')) {
+    const blue = blueFunction()
+    const lava = data.functions.findIndex((fn) => fn.id === 'lava')
+    if (lava >= 0) data.functions.splice(lava, 0, blue)
+    else data.functions.push(blue)
+  }
+  const shaadi = data.functions.find((fn) => fn.id === 'shaadi')
+  if (shaadi && shaadi.nameEnglish === 'Vivah') shaadi.nameEnglish = 'Shubh Vivah'
+  if (!Array.isArray(data.extraEvents)) data.extraEvents = []
+  if (!Array.isArray(data.sangeetPrep)) data.sangeetPrep = []
+  if (!Array.isArray(data.lavaPrep)) data.lavaPrep = []
+  if (!Array.isArray(data.bluePrep)) data.bluePrep = []
+  if (!Array.isArray(data.rooms)) data.rooms = []
+  for (const person of data.people) {
+    if (!Array.isArray(person.members)) person.members = []
+    if (!person.attendance || typeof person.attendance !== 'object') person.attendance = blankAttendance()
+    else if (!Object.prototype.hasOwnProperty.call(person.attendance, 'blue')) person.attendance.blue = null
+  }
+  for (const room of data.rooms) {
+    if (!Array.isArray(room.stays)) room.stays = []
+    for (const stay of room.stays) {
+      if (stay.memberId == null) stay.memberId = ''
+    }
+  }
+  return data
+}
+
 function load(): PlannerData {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return createSeed()
     const parsed = JSON.parse(raw) as PlannerData
     if (!parsed || !Array.isArray(parsed.people) || !Array.isArray(parsed.functions)) return createSeed()
-    return parsed
+    return normalize(parsed)
   } catch {
     return createSeed()
   }
@@ -46,10 +78,10 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       setData((current) => {
         const draft = structuredClone(current)
         recipe(draft)
-        return draft
+        return normalize(draft)
       })
     },
-    replace: (next) => setData(next),
+    replace: (next) => setData(normalize(structuredClone(next))),
     reset: () => setData(createSeed()),
   }
 

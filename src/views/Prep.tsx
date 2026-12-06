@@ -10,8 +10,8 @@ export function HalwaiPage() {
   return (
     <>
       <PageHeader
-        hindi="हलवाई"
-        english="Halwai"
+        hindi="खाना"
+        english="Food"
         lede="The guest sheet has no menu. Add the dates the cook is booked, what is served each day, and how many people that day is for."
       />
       <section className="panel">
@@ -85,35 +85,44 @@ function MenuSheet({ day, onClose, onSave }: { day: HalwaiDay; onClose: () => vo
   )
 }
 
-export function SamanPage() {
+export function SamanPage({ embedded = false }: { embedded?: boolean }) {
   const { data, update } = usePlanner()
   return (
     <>
-      <PageHeader
-        hindi="सामान"
-        english="Shaadi saman"
-        lede="Nothing was listed yet. Add each thing you need for the wedding, and mark it purchased or not."
-      />
+      {embedded ? null : (
+        <PageHeader
+          hindi="सामान"
+          english="Shaadi saman"
+          lede="Nothing was listed yet. Add each thing you need for the wedding, and mark it purchased or not."
+        />
+      )}
       <section className="panel">
+        {embedded ? <h2>Shaadi saman</h2> : null}
+        {embedded ? <p className="note">Nothing was listed yet. Add each thing you need for the wedding, and mark it purchased or not.</p> : null}
         <PurchaseList noun="items" items={data.saman} onChange={(saman) => update((draft) => (draft.saman = saman))} />
       </section>
     </>
   )
 }
 
-export function TentPage() {
+export function TentPage({ embedded = false }: { embedded?: boolean }) {
   const { data, update } = usePlanner()
   const [editing, setEditing] = useState<TentItem | null>(null)
   const tent = data.tent
   return (
     <>
-      <PageHeader
-        hindi="टेंट"
-        english="Tent and linen"
-        lede="Dates and counts were not in the notes or the guest sheet, so the boxes start empty. Chairs, bed sheets, pillows, and blankets are here, and you can add anything else you are counting."
-      />
+      {embedded ? null : (
+        <PageHeader
+          hindi="टेंट"
+          english="Tent and linen"
+          lede="Dates and counts were not in the notes or the guest sheet, so the boxes start empty. Chairs, bed sheets, pillows, and blankets are here, and you can add anything else you are counting."
+        />
+      )}
       <section className="panel">
-        <h2>Booking</h2>
+        <h2>{embedded ? 'Tent and linen' : 'Booking'}</h2>
+        {embedded ? (
+          <p className="note">Dates and counts start empty. Chairs, bed sheets, pillows, and blankets are here, and you can add anything else you are counting.</p>
+        ) : null}
         <div className="grid-2">
           <Field label="From" type="date" value={tent.from} onChange={(from) => update((draft) => (draft.tent.from = from))} />
           <Field label="To" type="date" value={tent.to} onChange={(to) => update((draft) => (draft.tent.to = to))} />
@@ -183,16 +192,20 @@ function TentSheet({ item, onClose, onSave }: { item: TentItem; onClose: () => v
   )
 }
 
-export function CardsPage() {
+export function CardsPage({ embedded = false }: { embedded?: boolean }) {
   const { data, update } = usePlanner()
   return (
     <>
-      <PageHeader
-        hindi="कार्ड"
-        english="Card design"
-        lede="The online card is done. The physical card design is not done yet. Change either status as the work moves."
-      />
+      {embedded ? null : (
+        <PageHeader
+          hindi="कार्ड"
+          english="Card design"
+          lede="The online card is done. The physical card design is not done yet. Change either status as the work moves."
+        />
+      )}
       <section className="panel">
+        {embedded ? <h2>Card design</h2> : null}
+        {embedded ? <p className="note">The online card is done. The physical card design is not done yet.</p> : null}
         <div className="grid-2">
           <label className="field">
             <span>Online card design</span>

@@ -1,12 +1,15 @@
 import { plannedHeadcount, sumAttendance } from '../derive'
+import { functionSlug } from '../routes'
 import { usePlanner } from '../store'
 import type { FunctionId, WeddingFunction } from '../types'
 import { Field, NumberField, PageHeader, StatusList, StatusSelect } from '../ui'
+import { InvitesPage } from './Invites'
+import { CardsPage, SamanPage, TentPage } from './Prep'
 
 const COPY: Record<FunctionId, { lede: string }> = {
   siddhant: { lede: '' },
   mehendi: {
-    lede: 'Mehendi is 20 February, from 3:00 PM, at Mallik Niwas. Purchase and decoration lists start empty.',
+    lede: 'Mehendi is 20 February, from 3:00 PM, at Mallik Niwas.',
   },
   haldi: {
     lede: 'Haldi is 20 February, from 10:00 AM, at Mallik Niwas. The guest sheet did not count haldi on its own.',
@@ -14,25 +17,74 @@ const COPY: Record<FunctionId, { lede: string }> = {
   sangeet: {
     lede: 'Sangeet is 21 February, from 2:00 PM, at Mallik Niwas.',
   },
+  blue: {
+    lede: 'The online card calls this Timeless in Blue and dates it 22 February 2027. Change the date if that is wrong. No separate venue was given. Dress is all shades of blue.',
+  },
   lava: {
     lede: 'Lava bhujai and kumram-bhor are 21 February at Mallik Niwas. The card did not give a time.',
   },
   shaadi: {
-    lede: 'The wedding is 22 February 2027 at The Golden Lotus. Dress is all shades of blue.',
+    lede: 'The marriage is 22 February 2027 at The Golden Lotus.',
   },
 }
 
-export function FunctionPage({ id }: { id: Exclude<FunctionId, 'siddhant'> }) {
+const PREP: Record<Exclude<FunctionId, 'siddhant'>, string> = {
+  mehendi: 'Purchase and decoration. Both lists start empty, and every row can be edited.',
+  haldi: 'Purchase and decoration. Both lists start empty, and every row can be edited.',
+  sangeet: 'Add what this evening still needs, then mark each task.',
+  blue: 'Add what Blue Day still needs. The dress code stays on the overview.',
+  lava: 'Add what lava bhujai still needs, then mark each task.',
+  shaadi: 'Invitations, the card, saman, and the tent. Each list can be added to, edited, and removed.',
+}
+
+export function PartNav({ slug, part }: { slug: string; part: 'overview' | 'prep' }) {
+  return (
+    <nav className="section-switch" aria-label="Section">
+      <a className={part === 'overview' ? 'on' : ''} href={`#/${slug}`}>
+        Overview
+      </a>
+      <a className={part === 'prep' ? 'on' : ''} href={`#/${slug}/prep`}>
+        Preparation
+      </a>
+    </nav>
+  )
+}
+
+export function FunctionPage({ id, part }: { id: Exclude<FunctionId, 'siddhant'>; part: 'overview' | 'prep' }) {
   const { data } = usePlanner()
   const fn = data.functions.find((item) => item.id === id)
   if (!fn) return null
   return (
     <>
-      <PageHeader hindi={fn.nameHindi} english={fn.nameEnglish} lede={COPY[id].lede} />
-      <FunctionEditor id={id} />
-      {id === 'mehendi' ? <EventLists purchaseKey="mehendiPurchase" decorKey="mehendiDecor" /> : null}
-      {id === 'haldi' ? <EventLists purchaseKey="haldiPurchase" decorKey="haldiDecor" /> : null}
-      {id === 'shaadi' ? <ShaadiExtras /> : null}
+      <PageHeader
+        hindi={part === 'overview' ? fn.nameHindi : 'तैयारी'}
+        english={part === 'overview' ? fn.nameEnglish : `${fn.nameEnglish} · Preparation`}
+        lede={part === 'overview' ? COPY[id].lede : PREP[id]}
+      />
+      <PartNav slug={functionSlug(id)} part={part} />
+      {part === 'overview' ? (
+        <>
+          <FunctionEditor id={id} />
+          {id === 'shaadi' ? <Evening /> : null}
+          {id === 'blue' ? <DressCode /> : null}
+        </>
+      ) : (
+        <>
+          {id === 'mehendi' ? <EventLists purchaseKey="mehendiPurchase" decorKey="mehendiDecor" /> : null}
+          {id === 'haldi' ? <EventLists purchaseKey="haldiPurchase" decorKey="haldiDecor" /> : null}
+          {id === 'shaadi' ? (
+            <>
+              <CardsPage embedded />
+              <InvitesPage embedded />
+              <SamanPage embedded />
+              <TentPage embedded />
+            </>
+          ) : null}
+          {id === 'sangeet' ? <PrepList field="sangeetPrep" title="Tasks" /> : null}
+          {id === 'lava' ? <PrepList field="lavaPrep" title="Tasks" /> : null}
+          {id === 'blue' ? <PrepList field="bluePrep" title="Tasks" /> : null}
+        </>
+      )}
     </>
   )
 }
@@ -86,9 +138,7 @@ export function FunctionEditor({ id }: { id: FunctionId }) {
           Guest sheet combined column for haldi / sangeet / kumram: {sheet}. It is dated 21 February and is not split across these three functions.
         </p>
       ) : null}
-      {id === 'mehendi' || id === 'haldi' ? (
-        <p className="note">Chagradhur on the guest sheet, also 20 February: {chagradhur}.</p>
-      ) : null}
+      {id === 'mehendi' || id === 'haldi' ? <p className="note">Chagradhur on the guest sheet, also 20 February: {chagradhur}.</p> : null}
     </section>
   )
 }
@@ -106,81 +156,93 @@ function EventLists({
       <section className="panel">
         <h2>Purchase</h2>
         <p className="note">Nothing was listed yet. Add each item and set its status.</p>
-        <StatusList
-          noun="purchase items"
-          items={data[purchaseKey]}
-          onChange={(items) => update((draft) => (draft[purchaseKey] = items))}
-        />
+        <StatusList noun="purchase items" items={data[purchaseKey]} onChange={(items) => update((draft) => (draft[purchaseKey] = items))} />
       </section>
       <section className="panel">
         <h2>Decoration</h2>
-        <StatusList
-          noun="decoration items"
-          showQuantity={false}
-          items={data[decorKey]}
-          onChange={(items) => update((draft) => (draft[decorKey] = items))}
-        />
+        <StatusList noun="decoration items" showQuantity={false} items={data[decorKey]} onChange={(items) => update((draft) => (draft[decorKey] = items))} />
       </section>
     </>
   )
 }
 
-function ShaadiExtras() {
+function PrepList({ field, title }: { field: 'sangeetPrep' | 'lavaPrep' | 'bluePrep'; title: string }) {
   const { data, update } = usePlanner()
   return (
-    <>
-      <section className="panel">
-        <div className="panel-bar">
-          <h2>The evening</h2>
-          <button
-            type="button"
-            className="btn tiny"
-            onClick={() =>
-              update((draft) => {
-                draft.schedule.push({ id: `sch-${Date.now()}`, label: '', time: '' })
-              })
-            }
-          >
-            Add a time
-          </button>
-        </div>
-        <Field label="Dress code" value={data.dressCode} onChange={(dressCode) => update((draft) => (draft.dressCode = dressCode))} />
-        {data.schedule.map((item) => (
-          <div className="row" key={item.id}>
-            <div className="grid-2 span-2">
-              <Field
-                label="Moment"
-                value={item.label}
-                onChange={(label) =>
-                  update((draft) => {
-                    const row = draft.schedule.find((entry) => entry.id === item.id)
-                    if (row) row.label = label
-                  })
-                }
-              />
-              <Field
-                label="Time"
-                value={item.time}
-                onChange={(time) =>
-                  update((draft) => {
-                    const row = draft.schedule.find((entry) => entry.id === item.id)
-                    if (row) row.time = time
-                  })
-                }
-              />
-            </div>
-            <div className="row-actions">
-              <button
-                type="button"
-                className="btn ghost tiny"
-                onClick={() => update((draft) => (draft.schedule = draft.schedule.filter((entry) => entry.id !== item.id)))}
-              >
-                Remove
-              </button>
-            </div>
+    <section className="panel">
+      <h2>{title}</h2>
+      <p className="note">Nothing was listed yet. Add each task and set its status.</p>
+      <StatusList noun="tasks" items={data[field]} onChange={(items) => update((draft) => (draft[field] = items))} />
+    </section>
+  )
+}
+
+function DressCode() {
+  const { data, update } = usePlanner()
+  return (
+    <section className="panel">
+      <h2>Dress</h2>
+      <Field label="Dress code" value={data.dressCode} onChange={(dressCode) => update((draft) => (draft.dressCode = dressCode))} />
+    </section>
+  )
+}
+
+function Evening() {
+  const { data, update } = usePlanner()
+  return (
+    <section className="panel">
+      <div className="panel-bar">
+        <h2>The evening</h2>
+        <button
+          type="button"
+          className="btn tiny"
+          onClick={() =>
+            update((draft) => {
+              draft.schedule.push({ id: `sch-${Date.now()}`, label: '', time: '' })
+            })
+          }
+        >
+          Add a time
+        </button>
+      </div>
+      <p className="note">
+        Dress code{data.dressCode ? `: ${data.dressCode}` : ' is not set'}. Edit it on <a href="#/blue">Blue Day</a>.
+      </p>
+      {data.schedule.map((item) => (
+        <div className="row" key={item.id}>
+          <div className="grid-2 span-2">
+            <Field
+              label="Moment"
+              value={item.label}
+              onChange={(label) =>
+                update((draft) => {
+                  const row = draft.schedule.find((entry) => entry.id === item.id)
+                  if (row) row.label = label
+                })
+              }
+            />
+            <Field
+              label="Time"
+              value={item.time}
+              onChange={(time) =>
+                update((draft) => {
+                  const row = draft.schedule.find((entry) => entry.id === item.id)
+                  if (row) row.time = time
+                })
+              }
+            />
           </div>
-        ))}
-      </section>
-    </>
+          <div className="row-actions">
+            <button
+              type="button"
+              className="btn ghost tiny"
+              onClick={() => update((draft) => (draft.schedule = draft.schedule.filter((entry) => entry.id !== item.id)))}
+            >
+              Remove
+            </button>
+          </div>
+        </div>
+      ))}
+    </section>
   )
 }

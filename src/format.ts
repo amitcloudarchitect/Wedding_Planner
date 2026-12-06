@@ -1,4 +1,4 @@
-import type { Person, TriStatus } from './types'
+import type { GuestKind, Person, RoomStay, TriStatus } from './types'
 
 const MONTHS = [
   'January',
@@ -70,11 +70,23 @@ export const ATTENDANCE_FIELDS: { id: string; label: string; short: string }[] =
   { id: 'mehendi', label: 'Mehendi', short: 'Mehendi' },
   { id: 'haldi', label: 'Haldi', short: 'Haldi' },
   { id: 'sangeet', label: 'Sangeet', short: 'Sangeet' },
+  { id: 'blue', label: 'Blue Day', short: 'Blue' },
   { id: 'lava', label: 'Lava Bhujai', short: 'Lava' },
   { id: 'sheetCombined', label: 'Haldi / Sangeet / Kumram (sheet)', short: 'Sheet 21 Feb' },
-  { id: 'shaadi', label: 'Vivah', short: 'Vivah' },
+  { id: 'shaadi', label: 'Shubh Vivah', short: 'Vivah' },
   { id: 'postVivah', label: 'Post Vivah', short: 'After vivah' },
 ]
+
+export const KIND_LABEL: Record<GuestKind, string> = {
+  man: 'Man',
+  woman: 'Woman',
+  boy: 'Boy',
+  girl: 'Girl',
+}
+
+export function stayKey(stay: Pick<RoomStay, 'personId' | 'memberId'>): string {
+  return stay.memberId ? stay.memberId : `house-${stay.personId}`
+}
 
 export function blankAttendance(): Record<string, number | null> {
   return Object.fromEntries(ATTENDANCE_FIELDS.map((field) => [field.id, null]))
