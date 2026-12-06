@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { createFoodMenu } from './data/food-menu'
 import { createRituals } from './data/rituals'
-import { brideSideCount } from './derive'
+import { brideSideCount, groupCounts } from './derive'
 import { blankAttendance } from './format'
 import { blueFunction, createSeed } from './seed'
 import type { GuestEstimate, PlannerData } from './types'
@@ -59,10 +59,13 @@ export function normalize(input: PlannerData): PlannerData {
     }
     if (!person.attendance || typeof person.attendance !== 'object') person.attendance = blankAttendance()
     else if (!Object.prototype.hasOwnProperty.call(person.attendance, 'blue')) person.attendance.blue = null
-    if (person.side !== 'bride') person.side = ''
-    for (const member of person.members) {
-      if (member.side !== 'bride' && member.side !== 'other') member.side = ''
-    }
+    person.side = ''
+    const counts = groupCounts(person.members)
+    person.adultMale = counts.adultMale
+    person.adultFemale = counts.adultFemale
+    person.boys = counts.boys
+    person.girls = counts.girls
+    for (const member of person.members) member.side = ''
   }
   if (!data.shaadiGuests) data.shaadiGuests = { brideSide: null, groomSide: null, estimatedGuests: null }
   if (!Array.isArray(data.rituals)) data.rituals = createRituals()

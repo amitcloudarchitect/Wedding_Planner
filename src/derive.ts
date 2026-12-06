@@ -16,26 +16,20 @@ export function comingCount(person: Person, key: string): number {
   return person.members.filter((member) => member.attending?.[key]).length
 }
 
-export function isBrideSide(household: Person, member?: GuestMember): boolean {
-  if (member?.side === 'bride') return true
-  if (member?.side === 'other') return false
-  return household.side === 'bride'
+export function groupCounts(members: GuestMember[]): { adultMale: number; adultFemale: number; boys: number; girls: number } {
+  const named = (members ?? []).filter((member) => member.name.trim())
+  return {
+    adultMale: named.filter((member) => member.kind === 'man').length,
+    adultFemale: named.filter((member) => member.kind === 'woman').length,
+    boys: named.filter((member) => member.kind === 'boy').length,
+    girls: named.filter((member) => member.kind === 'girl').length,
+  }
 }
 
 export function brideSideCount(people: Person[], functionId: string): number {
-  let total = 0
-  for (const household of people) {
-    const named = (household.members ?? []).filter((member) => member.name.trim())
-    const coming = named.filter((member) => member.attending?.[functionId])
-    if (coming.length) {
-      total += coming.filter((member) => isBrideSide(household, member)).length
-      continue
-    }
-    if (household.side !== 'bride') continue
-    const sheet = household.attendance?.[functionId]
-    if (typeof sheet === 'number') total += sheet
-  }
-  return total
+  void people
+  void functionId
+  return 0
 }
 
 export function groomSideCount(data: PlannerData, functionId: 'siddhant' | 'shaadi'): number | null {

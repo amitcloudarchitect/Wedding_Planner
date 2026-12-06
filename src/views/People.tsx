@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { plannedHeadcount, sumAttendance, syncKapda } from '../derive'
+import { groupCounts, plannedHeadcount, sumAttendance, syncKapda } from '../derive'
 import { ATTENDANCE_FIELDS, GARMENT_TYPES, KIND_LABEL, REMOVED_COLUMNS, blankAttendance, formatDate, partyLine, partySize, uid } from '../format'
 import { usePlanner } from '../store'
-import type { GuestKind, GuestMember, GuestSide, Person } from '../types'
+import type { GuestKind, GuestMember, Person } from '../types'
 import { GeneralNav } from './DayPlan'
 import { Field, NumberField, PageHeader, Sheet, YesNo } from '../ui'
 
@@ -24,9 +24,9 @@ export function PeoplePage() {
   }, [data.people, query, group])
 
   function save(person: Person) {
-    const members = person.members.map((member) => ({ ...member, name: member.name.trim() })).filter((member) => member.name)
+    const members = person.members.map((member) => ({ ...member, name: member.name.trim(), side: '' as const })).filter((member) => member.name)
     const ids = new Set(members.map((member) => member.id))
-    const next = { ...person, name: person.name.trim(), members }
+    const next = { ...person, name: person.name.trim(), side: '' as const, members, ...groupCounts(members) }
     update((draft) => {
       const index = draft.people.findIndex((row) => row.id === next.id)
       if (index >= 0) draft.people[index] = next
@@ -51,7 +51,7 @@ export function PeoplePage() {
       <PageHeader
         hindi="मेहमान"
         english="Guest list"
-        lede="Each household keeps its count of men, women, and children. Mark a household as bride’s side. That count is the bride’s side on Siddhant and Shubh Vivah. Function, clothes, and February travel dates stay on each person’s name."
+        lede="Men, women, boys, and girls in a group are counted from the people in that group. Function, clothes, and February travel dates stay on each person’s name."
       />
       <GeneralNav current="guests" />
 
@@ -128,8 +128,7 @@ export function PeoplePage() {
                 <h3>{person.name}</h3>
                 <div className="sub">
                   {person.group}
-                  {person.side === 'bride' ? ' · bride’s side' : ''}
-                  {size != null ? ` · ${size} people` : ''}
+                  {size ? ` · ${size} people` : ''}
                   {partyLine(person) ? ` · ${partyLine(person)}` : ''}
                   {person.mobile ? ` · ${person.mobile}` : ''}
                   {person.intimationByCall ? ' · intimation by call' : ''}
@@ -246,6 +245,15 @@ function FebruaryDate({ label, value, onChange }: { label: string; value: string
   )
 }
 
+function CountField({ label, value }: { label: string; value: number }) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <input className="counted" readOnly value={value} aria-label={label} />
+    </label>
+  )
+}
+
 function blankMember(): GuestMember {
   return { id: uid('member'), name: '', kind: 'man', side: '', arrival: '', departure: '', attending: {}, clothes: [] }
 }
@@ -291,6 +299,8 @@ function PersonSheet({
   onSave: (person: Person) => void
 }) {
   const [draft, setDraft] = useState(person)
+  const counts = groupCounts(draft.members)
+  const named = draft.members.filter((member) => member.name.trim())
   function setCount(key: keyof Person, value: number | null) {
     setDraft({ ...draft, [key]: value })
   }
@@ -303,14 +313,6 @@ function PersonSheet({
   return (
     <Sheet title={person.name ? person.name : 'New household'} onClose={onClose}>
       <Field label="Name" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
-      <label className="field">
-        <span>Side</span>
-        <select className="bare" value={draft.side || ''} onChange={(event) => setDraft({ ...draft, side: event.target.value as GuestSide })}>
-          <option value="">Not marked</option>
-          <option value="bride">Bride's side</option>
-        </select>
-        <small className="hint">Bride’s side households are added into the Siddhant and Shubh Vivah estimates.</small>
-      </label>
       <div className="grid-2">
         <label className="field">
           <span>Group</span>
@@ -328,16 +330,14 @@ function PersonSheet({
         Intimation by call
       </label>
       <div className="grid-2">
-        <NumberField label="Adult men" value={draft.adultMale} onChange={(adultMale) => setCount('adultMale', adultMale)} />
-        <NumberField label="Adult women" value={draft.adultFemale} onChange={(adultFemale) => setCount('adultFemale', adultFemale)} />
-        <NumberField label="Boys" value={draft.boys} onChange={(boys) => setCount('boys', boys)} />
-        <NumberField label="Girls" value={draft.girls} onChange={(girls) => setCount('girls', girls)} />
+        <CountField label="Adult men" value={counts.adultMale} />
+        <CountField label="Adult women" value={counts.adultFemale} />
+        <CountField label="Boys" value={counts.boys} />
+        <CountField label="Girls" value={counts.girls} />
       </div>
+      <p className="hint">Counted from the named people in this group. Two men means adult men is 2.</p>
       <h3>Each person in this group</h3>
-      <p className="hint">
-        {partyLine(draft) || 'No counts yet'}. {draft.members.length} named
-        {partySize(draft) != null ? ` of ${partySize(draft)} counted` : ''}. Named people can be chosen for a room.
-      </p>
+      <p className="hint">{named.length} named. Named people can be chosen for a room.</p>
       {draft.members.map((member) => (
         <div className="stay" key={member.id}>
           <div className="grid-2">

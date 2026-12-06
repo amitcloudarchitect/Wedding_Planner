@@ -301,6 +301,7 @@ a { color: var(--maroon); }
 }
 .field textarea { min-height: 84px; resize: vertical; }
 .field input[readonly] { background: #f3eadf; color: var(--ink, #3a2418); }
+.field input.counted { background: #e7e0d6; color: #8a7568; cursor: default; }
 .field input:focus, .field textarea:focus, .field select:focus, .search input:focus, .date-trigger:focus {
   outline: 2px solid var(--maroon);
   border-color: transparent;

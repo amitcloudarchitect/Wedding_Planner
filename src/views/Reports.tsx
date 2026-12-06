@@ -147,8 +147,6 @@ function NamesReport() {
   )
   const q = query.trim().toLowerCase()
   const rows = named.filter((row) => `${row.member.name} ${row.person.name} ${row.person.group}`.toLowerCase().includes(q))
-  const waiting = data.people.filter((person) => (partySize(person) ?? 0) > 0 && person.members.length === 0)
-
   return (
     <section className="panel">
       <div className="panel-bar">
@@ -157,9 +155,7 @@ function NamesReport() {
           Edit guest list
         </a>
       </div>
-      <p className="note">
-        {named.length} people have names. {waiting.length} groups still only have a count, such as men, women, and children.
-      </p>
+      <p className="note">{named.length} people have names. Men, women, boys, and girls in a group are counted from those names.</p>
       <div className="search">
         <input className="bare" placeholder="Filter by person or household" value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
