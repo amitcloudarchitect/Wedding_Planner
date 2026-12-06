@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createRituals } from './data/rituals'
 import { brideSideCount } from './derive'
 import { blankAttendance } from './format'
 import { blueFunction, createSeed } from './seed'
@@ -63,6 +64,17 @@ export function normalize(input: PlannerData): PlannerData {
     }
   }
   if (!data.shaadiGuests) data.shaadiGuests = { brideSide: null, groomSide: null, estimatedGuests: null }
+  if (!Array.isArray(data.rituals)) data.rituals = createRituals()
+  const functions = new Set(data.functions.map((fn) => fn.id))
+  for (const row of data.rituals) {
+    if (!row.id) row.id = `rit-${Date.now()}`
+    if (row.count == null) row.count = ''
+    if (!row.vidh) row.vidh = ''
+    if (!row.functionId || !functions.has(row.functionId)) row.functionId = 'shaadi'
+    if (typeof row.purchased !== 'boolean') row.purchased = false
+    if (row.notes == null) row.notes = ''
+    if (!row.name) row.name = ''
+  }
   syncEstimate(data.people, data.siddhant, 'siddhant')
   syncEstimate(data.people, data.shaadiGuests, 'shaadi')
   for (const room of data.rooms) {

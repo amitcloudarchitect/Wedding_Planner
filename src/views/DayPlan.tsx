@@ -46,13 +46,14 @@ export function DayPlan({ mode }: { mode: 'eat' | 'stay' | 'both' }) {
   )
 }
 
-export function GeneralNav({ current }: { current: 'overview' | 'food' | 'guests' | 'rooms' | 'clothes' }) {
+export function GeneralNav({ current }: { current: 'overview' | 'food' | 'guests' | 'rooms' | 'clothes' | 'rituals' }) {
   const items = [
     ['overview', 'Overview', '#/general'],
     ['food', 'Food', '#/general/food'],
     ['guests', 'Guest list', '#/general/guests'],
     ['rooms', 'Accommodation', '#/general/rooms'],
     ['clothes', 'Clothes', '#/general/clothes'],
+    ['rituals', 'Ritual materials', '#/general/rituals'],
   ] as const
   return (
     <nav className="section-switch" aria-label="General">

@@ -12,7 +12,7 @@ export function GeneralOverview() {
       <PageHeader
         hindi="सामान्य"
         english="General"
-        lede="Overview of the whole marriage. Preparation holds food, the guest list, accommodation, and clothes."
+        lede="Overview of the whole marriage. Preparation holds food, the guest list, accommodation, clothes, and the ritual materials."
       />
       <GeneralNav current="overview" />
       <section className="panel">

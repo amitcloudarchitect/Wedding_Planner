@@ -1,4 +1,5 @@
 import guests from './data/guests.json'
+import { createRituals } from './data/rituals'
 import type {
   KapdaItem,
   Person,
@@ -338,5 +339,6 @@ export function createSeed(): PlannerData {
     dressCode: 'All shades of blue (mandatory)',
     onlineCard: 'done',
     physicalCard: 'not-done',
+    rituals: createRituals(),
   }
 }

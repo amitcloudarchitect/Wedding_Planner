@@ -11,6 +11,7 @@ import { KapdaPage } from './views/Kapda'
 import { PeoplePage } from './views/People'
 import { HalwaiPage } from './views/Prep'
 import { ReportsPage } from './views/Reports'
+import { RitualsPage } from './views/Rituals'
 import { RoomsPage } from './views/Rooms'
 import { SiddhantPage } from './views/Siddhant'
 
@@ -62,6 +63,7 @@ function page(path: string) {
   if (route === 'general/guests') return <PeoplePage />
   if (route === 'general/rooms') return <RoomsPage />
   if (route === 'general/clothes') return <KapdaPage />
+  if (route === 'general/rituals') return <RitualsPage />
   const [slug, rest] = route.split('/')
   const id = BY_SLUG.get(slug ?? '')
   if (!id) return <Home />

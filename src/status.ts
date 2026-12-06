@@ -82,6 +82,18 @@ export function taskRows(data: PlannerData): TaskRow[] {
     { id: 'physical-card', area: 'Cards', name: 'Physical card design', detail: '', status: data.physicalCard, href: '#/vivah/prep' },
   )
 
+  for (const item of data.rituals ?? []) {
+    const fn = FUNCTION_NAV.find((entry) => entry.id === item.functionId)
+    rows.push({
+      id: item.id,
+      area: 'Ritual materials',
+      name: item.name || 'Untitled',
+      detail: [fn?.label, item.vidh, item.count ? `count ${item.count}` : '', item.notes].filter(Boolean).join(' · '),
+      status: item.purchased ? 'done' : 'not-done',
+      href: '#/general/rituals',
+    })
+  }
+
   for (const row of data.kapda) {
     rows.push({
       id: row.id,

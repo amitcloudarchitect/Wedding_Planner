@@ -31,6 +31,7 @@ const MENU: NavNode[] = [
           { id: 'guests', label: 'Guest list', href: '#/general/guests' },
           { id: 'rooms', label: 'Accommodation', href: '#/general/rooms' },
           { id: 'clothes', label: 'Clothes', href: '#/general/clothes' },
+          { id: 'rituals', label: 'Ritual materials', href: '#/general/rituals' },
         ],
       },
     ],

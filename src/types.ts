@@ -166,6 +166,16 @@ export interface ScheduleItem {
   time: string
 }
 
+export interface RitualItem {
+  id: string
+  name: string
+  count: string
+  vidh: string
+  functionId: FunctionId
+  purchased: boolean
+  notes: string
+}
+
 export interface PlannerData {
   couple: Couple
   functions: WeddingFunction[]
@@ -189,4 +199,5 @@ export interface PlannerData {
   dressCode: string
   onlineCard: TriStatus
   physicalCard: TriStatus
+  rituals: RitualItem[]
 }
