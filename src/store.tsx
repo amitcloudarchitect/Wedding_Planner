@@ -47,6 +47,7 @@ export function normalize(input: PlannerData): PlannerData {
   if (!Array.isArray(data.kapda)) data.kapda = []
   for (const row of data.kapda) {
     if (row.memberId == null) row.memberId = ''
+    row.given = row.given === true
   }
   for (const person of data.people) {
     if (!Array.isArray(person.members)) person.members = []
@@ -55,6 +56,7 @@ export function normalize(input: PlannerData): PlannerData {
       if (!Array.isArray(member.clothes)) member.clothes = []
       if (member.arrival == null) member.arrival = ''
       if (member.departure == null) member.departure = ''
+      member.arrived = member.arrived === true
     }
     if (!person.attendance || typeof person.attendance !== 'object') person.attendance = blankAttendance()
     else if (!Object.prototype.hasOwnProperty.call(person.attendance, 'blue')) person.attendance.blue = null

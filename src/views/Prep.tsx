@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { mealHeadcount } from '../derive'
+import { eatingSummary, mealHeadcount } from '../derive'
 import { formatDate, uid } from '../format'
 import { usePlanner } from '../store'
 import type { HalwaiDay, MenuMeal, TentItem } from '../types'
@@ -14,7 +14,7 @@ export function HalwaiPage() {
       <PageHeader
         hindi="खाना"
         english="Food"
-        lede="Menus are listed by date. Men, women, and kids for each date are the named guests whose arrival and departure cover that day and who are marked as coming. The dishes stay editable."
+        lede="Menus are listed by date. Men, women, and kids for each date are named guests marked arrived whose stay covers that day. If nobody has arrived, the count is 0. Who is expected stays on Function and does not fill these numbers. The dishes stay editable."
       />
       <GeneralNav current="food" />
       <DayPlan mode="eat" />
@@ -44,10 +44,7 @@ export function HalwaiPage() {
             <article className="person-card" key={day.id}>
               <div>
                 <h3>{day.date ? formatDate(day.date) : 'Date not set'}</h3>
-                <div className="sub">
-                  {count.men} men · {count.women} women · {count.kids} kids
-                  {total ? ` · ${total} eating` : ''}
-                </div>
+                <div className="sub">{eatingSummary(count)}{total ? ` · ${total} eating` : ''}</div>
                 {(day.meals ?? []).map((meal) => (
                   <p key={meal.id}>
                     <strong>{meal.meal || 'Meal'}</strong>
@@ -103,7 +100,7 @@ function MenuSheet({ day, onClose, onSave }: { day: HalwaiDay; onClose: () => vo
   return (
     <Sheet title="Menu day" onClose={onClose}>
       <Field label="Date" type="date" value={draft.date} onChange={(date) => setDraft({ ...draft, date })} />
-      <p className="hint">Headcount is not typed here. It follows the guest list for this date.</p>
+      <p className="hint">Headcount is not typed here. It counts people marked arrived whose stay covers this date. Nobody arrived means 0.</p>
       {draft.meals.map((meal) => (
         <div className="stay" key={meal.id}>
           <Field label="Meal" value={meal.meal} onChange={(name) => patchMeal(meal.id, { meal: name })} />

@@ -1,4 +1,4 @@
-import { mealHeadcount, presentGuests, presentOn, travelSpan } from '../derive'
+import { eatingSummary, mealHeadcount, presentGuests, presentOn, travelSpan } from '../derive'
 import { formatDate } from '../format'
 import { usePlanner } from '../store'
 
@@ -11,11 +11,14 @@ export function DayPlan({ mode }: { mode: 'eat' | 'stay' | 'both' }) {
   return (
     <section className="panel">
       <h2>{mode === 'eat' ? 'Who is eating' : mode === 'stay' ? 'Who is staying' : 'Days from arrival to departure'}</h2>
+      <p className="note">
+        Eating and occupied beds count named guests marked arrived whose stay covers that day. If nobody has arrived, the day shows 0. Function attendance is who is expected, and it is not this count.
+      </p>
       {dated.length === 0 ? (
         <p className="note">
           {mode === 'stay'
-            ? 'Add an arrival date and a departure date on each guest. Rooms follow those dates.'
-            : 'Add arrival and departure, and mark who comes. Meals count those people: men, women, and kids.'}
+            ? 'Add an arrival date and a departure date on each guest, then mark Arrived when they are here.'
+            : 'Add arrival and departure, then mark Arrived. Meals count those people: men, women, and kids.'}
         </p>
       ) : (
         <p className="note">
@@ -24,24 +27,15 @@ export function DayPlan({ mode }: { mode: 'eat' | 'stay' | 'both' }) {
         </p>
       )}
       {days.map((date) => {
-        const here = dated.filter((guest) => presentOn(guest, date))
+        const here = dated.filter((guest) => guest.arrived && presentOn(guest, date))
         const housed = here.filter((guest) => guest.room)
         const waiting = here.filter((guest) => !guest.room)
         return (
           <article className="person-card" key={date}>
             <div>
               <h3>{formatDate(date)}</h3>
-              {mode !== 'stay' ? (
-                <div className="sub">
-                  Eating: {eatingLine(data, date)}
-                </div>
-              ) : null}
-              {mode !== 'eat' ? (
-                <div className="sub">
-                  Staying: {housed.length === 0 ? 'no one assigned to a room' : housed.map((guest) => `${guest.name} · ${guest.room}`).join(', ')}
-                  {waiting.length ? `. Not in a room yet: ${waiting.map((guest) => guest.name).join(', ')}` : ''}
-                </div>
-              ) : null}
+              {mode !== 'stay' ? <div className="sub">Eating: {eatingSummary(mealHeadcount(data, date))}</div> : null}
+              {mode !== 'eat' ? <div className="sub">Staying: {stayingLine(housed, waiting)}</div> : null}
             </div>
           </article>
         )
@@ -50,9 +44,10 @@ export function DayPlan({ mode }: { mode: 'eat' | 'stay' | 'both' }) {
   )
 }
 
-function eatingLine(data: Parameters<typeof mealHeadcount>[0], date: string): string {
-  const count = mealHeadcount(data, date)
-  return `${count.men} men, ${count.women} women, ${count.kids} kids`
+function stayingLine(housed: { name: string; room: string }[], waiting: { name: string }[]): string {
+  if (housed.length === 0 && waiting.length === 0) return '0 occupied beds · nobody arrived for this day'
+  const occupied = housed.length === 0 ? '0 occupied beds' : housed.map((guest) => `${guest.name} · ${guest.room}`).join(', ')
+  return waiting.length === 0 ? occupied : `${occupied}. Not in a room yet: ${waiting.map((guest) => guest.name).join(', ')}`
 }
 
 export function GeneralNav({ current }: { current: 'overview' | 'food' | 'guests' | 'rooms' | 'clothes' | 'rituals' }) {

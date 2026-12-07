@@ -134,12 +134,27 @@ export function PeoplePage() {
                   {person.intimationByCall ? ' · intimation by call' : ''}
                 </div>
                 {person.members.map((member) => (
-                  <div className="sub" key={member.id}>
-                    {member.name || 'Unnamed'}
-                    {member.arrival || member.departure ? ` · ${member.arrival ? formatDate(member.arrival, true) : '…'} – ${member.departure ? formatDate(member.departure, true) : '…'}` : ''}
-                    {ATTENDANCE_FIELDS.filter((field) => member.attending?.[field.id]).length
-                      ? ` · ${ATTENDANCE_FIELDS.filter((field) => member.attending[field.id]).map((field) => field.short).join(', ')}`
-                      : ''}
+                  <div className="member-line" key={member.id}>
+                    <span>
+                      {member.name || 'Unnamed'}
+                      {member.arrival || member.departure ? ` · ${member.arrival ? formatDate(member.arrival, true) : '…'} – ${member.departure ? formatDate(member.departure, true) : '…'}` : ''}
+                      {ATTENDANCE_FIELDS.filter((field) => member.attending?.[field.id]).length
+                        ? ` · ${ATTENDANCE_FIELDS.filter((field) => member.attending[field.id]).map((field) => field.short).join(', ')}`
+                        : ''}
+                    </span>
+                    <button
+                      type="button"
+                      className={`pill ${member.arrived ? 'yes' : 'no'}`}
+                      onClick={() =>
+                        update((draft) => {
+                          const household = draft.people.find((row) => row.id === person.id)
+                          const named = household?.members.find((row) => row.id === member.id)
+                          if (named) named.arrived = !named.arrived
+                        })
+                      }
+                    >
+                      {member.arrived ? 'Arrived' : 'Not arrived'}
+                    </button>
                   </div>
                 ))}
               </div>
@@ -255,7 +270,7 @@ function CountField({ label, value }: { label: string; value: number }) {
 }
 
 function blankMember(): GuestMember {
-  return { id: uid('member'), name: '', kind: 'man', side: '', arrival: '', departure: '', attending: {}, clothes: [] }
+  return { id: uid('member'), name: '', kind: 'man', side: '', arrival: '', departure: '', attending: {}, arrived: false, clothes: [] }
 }
 
 function garmentOptions(member: GuestMember): string[] {
@@ -375,6 +390,11 @@ function PersonSheet({
             <FebruaryDate label="Arrival" value={member.arrival || ''} onChange={(arrival) => patchMember(member.id, { arrival })} />
             <FebruaryDate label="Departure" value={member.departure || ''} onChange={(departure) => patchMember(member.id, { departure })} />
           </div>
+          <div className="field">
+            <span>Arrived</span>
+            <YesNo value={member.arrived === true} onChange={(arrived) => patchMember(member.id, { arrived })} yes="Arrived" no="Not arrived" />
+            <small className="hint">Who is actually here. Function below is who is expected.</small>
+          </div>
           <h4>Function</h4>
           <div className="checks">
             <label className="checkline">
@@ -448,7 +468,7 @@ function PersonSheet({
         Save
       </button>
       <p className="hint">Saving adds a clothes row for each garment ticked on a named person.</p>
-      <p className="hint">Arrival and departure are what accommodation and food use for each day.</p>
+      <p className="hint">Food and occupied beds count people marked arrived whose stay covers that day. Function is who is expected, and it does not change those counts.</p>
     </Sheet>
   )
 }

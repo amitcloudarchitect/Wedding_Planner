@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { assignmentLabel, garmentChoices, uid } from '../format'
 import { usePlanner } from '../store'
 import type { KapdaItem, Person, TriStatus } from '../types'
-import { Field, NumberField, PageHeader, Sheet, StatusPill, StatusSelect } from '../ui'
+import { Field, NumberField, PageHeader, Sheet, StatusPill, StatusSelect, YesNo } from '../ui'
 import { GeneralNav } from './DayPlan'
 
 export function KapdaPage() {
@@ -32,7 +32,7 @@ export function KapdaPage() {
             type="button"
             className="btn tiny"
             onClick={() =>
-              setEditing({ id: uid('kapda'), personId: null, memberId: '', personName: '', garment: 'Saree', quantity: 1, status: 'not-done', notes: '' })
+              setEditing({ id: uid('kapda'), personId: null, memberId: '', personName: '', garment: 'Saree', quantity: 1, status: 'not-done', given: false, notes: '' })
             }
           >
             Add a garment
@@ -64,6 +64,18 @@ export function KapdaPage() {
               </div>
             </div>
             <div className="row-actions">
+              <button
+                type="button"
+                className={`pill ${row.given ? 'yes' : 'no'}`}
+                onClick={() =>
+                  update((draft) => {
+                    const item = draft.kapda.find((entry) => entry.id === row.id)
+                    if (item) item.given = !item.given
+                  })
+                }
+              >
+                {row.given ? 'Given' : 'Not given'}
+              </button>
               <StatusPill
                 value={row.status}
                 onChange={(next) =>
@@ -239,6 +251,10 @@ function KapdaSheet({
         </select>
         {family && family.members.length === 0 ? <small className="hint">Add each person’s name on the guest list, then choose them here.</small> : null}
       </label>
+      <div className="field">
+        <span>Given</span>
+        <YesNo value={draft.given === true} onChange={(given) => setDraft({ ...draft, given })} yes="Given" no="Not given" />
+      </div>
       <label className="field">
         <span>Purchase</span>
         <StatusSelect value={draft.status} onChange={(status) => setDraft({ ...draft, status })} />

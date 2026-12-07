@@ -14,7 +14,7 @@ export function RoomsPage() {
       <PageHeader
         hindi="ठहराव"
         english="Accommodation"
-        lede="Choose a family from the guest list, then the person’s name in that family. Who is staying each day follows that guest’s arrival and departure."
+        lede="Choose a family from the guest list, then the person’s name in that family. Occupied beds are named guests marked arrived whose stay covers that day. Until someone is marked arrived, occupied beds are 0."
       />
       <GeneralNav current="rooms" />
       <DayPlan mode="stay" />
@@ -42,6 +42,7 @@ export function RoomsPage() {
                     <strong>{member ? `${member.name} · ${person?.name}` : person?.name ?? 'Removed from the list'}</strong>
                     {' · '}
                     {travelLine(member)}
+                    {member ? (member.arrived ? ' · arrived' : ' · not arrived') : ''}
                   </div>
                 )
               })}

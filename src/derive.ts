@@ -77,6 +77,7 @@ export interface PresentGuest {
   family: string
   kind: GuestKind
   coming: boolean
+  arrived: boolean
   arrival: string
   departure: string
   room: string
@@ -106,6 +107,7 @@ export function presentGuests(data: PlannerData): PresentGuest[] {
         family: person.name,
         kind: member.kind,
         coming: Object.values(member.attending ?? {}).some(Boolean),
+        arrived: member.arrived === true,
         arrival: member.arrival || '',
         departure: member.departure || '',
         room: rooms.get(member.id) ?? '',
@@ -141,7 +143,7 @@ export function mealHeadcount(data: PlannerData, date: string): MealHeadcount {
   const counts: MealHeadcount = { men: 0, women: 0, kids: 0 }
   if (!date) return counts
   for (const guest of presentGuests(data)) {
-    if (!guest.coming || !presentOn(guest, date)) continue
+    if (!guest.arrived || !presentOn(guest, date)) continue
     if (guest.kind === 'man') counts.men += 1
     else if (guest.kind === 'woman') counts.women += 1
     else counts.kids += 1
@@ -154,6 +156,12 @@ export function presentOn(guest: PresentGuest, date: string): boolean {
   if (guest.arrival && date < guest.arrival) return false
   if (guest.departure && date > guest.departure) return false
   return true
+}
+
+export function eatingSummary(count: MealHeadcount): string {
+  const total = count.men + count.women + count.kids
+  const base = `${count.men} men, ${count.women} women, ${count.kids} kids`
+  return total === 0 ? `${base} · nobody arrived for this day` : base
 }
 
 export function syncKapda(people: Person[], kapda: KapdaItem[]): KapdaItem[] {
@@ -171,6 +179,7 @@ export function syncKapda(people: Person[], kapda: KapdaItem[]): KapdaItem[] {
             memberId: member.id,
             personName: member.name,
             garment,
+            given: existing.given === true,
           })
         } else {
           next.push({
@@ -181,6 +190,7 @@ export function syncKapda(people: Person[], kapda: KapdaItem[]): KapdaItem[] {
             garment,
             quantity: 1,
             status: 'not-done',
+            given: false,
             notes: '',
           })
         }

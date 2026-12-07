@@ -14,6 +14,7 @@ export interface GuestMember {
   arrival: string
   departure: string
   attending: Record<string, boolean>
+  arrived: boolean
   clothes: string[]
 }
 
@@ -113,6 +114,7 @@ export interface KapdaItem {
   garment: string
   quantity: number | null
   status: TriStatus
+  given: boolean
   notes: string
 }
 

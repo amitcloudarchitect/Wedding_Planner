@@ -389,6 +389,15 @@ a { color: var(--maroon); }
 }
 .row-main h3, .person-card h3 { margin: 0; font-size: 1.05rem; font-weight: 650; }
 .sub { color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
+.member-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-top: 6px;
+}
 .row-actions, .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .chips { margin-top: 8px; }
 

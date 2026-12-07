@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { comingCount, functionEstimate, mealHeadcount, plannedHeadcount, sumAttendance } from '../derive'
+import { comingCount, eatingSummary, functionEstimate, mealHeadcount, plannedHeadcount, sumAttendance } from '../derive'
 import { KIND_LABEL, STATUS_LABEL, assignmentLabel, formatDate, partySize, stayKey } from '../format'
 import { FUNCTION_NAV, REPORT_NAV } from '../routes'
 import { statusCounts, taskRows } from '../status'
@@ -173,6 +173,7 @@ function NamesReport() {
               <th>Name</th>
               <th>Who</th>
               <th>Household</th>
+              <th>Arrived</th>
               <th>Group</th>
               <th>Room</th>
             </tr>
@@ -183,6 +184,7 @@ function NamesReport() {
                 <td data-label="Name">{row.member.name}</td>
                 <td data-label="Who">{KIND_LABEL[row.member.kind]}</td>
                 <td data-label="Household">{row.person.name}</td>
+                <td data-label="Arrived">{row.member.arrived ? 'Arrived' : 'Not arrived'}</td>
                 <td data-label="Group">{row.person.group}</td>
                 <td data-label="Room">{row.room ? row.room.code || row.room.name : '—'}</td>
               </tr>
@@ -206,7 +208,7 @@ function RoomsReport() {
         </a>
       </div>
       <p className="note">
-        {assigned} {assigned === 1 ? 'person is' : 'people are'} assigned across {data.rooms.length} rooms.
+        {assigned} {assigned === 1 ? 'person is' : 'people are'} assigned across {data.rooms.length} rooms. A bed is occupied on a day only when that person is marked arrived and the stay covers the day. If nobody has arrived, occupied beds are 0.
       </p>
       {data.rooms.map((room) => (
         <article className="person-card" key={room.id}>
@@ -228,6 +230,7 @@ function RoomsReport() {
                   {member ? ` · ${person?.name}` : stay.memberId ? '' : ' · household'}
                   {' · '}
                   {when}
+                  {member ? (member.arrived ? ' · arrived' : ' · not arrived') : ''}
                 </div>
               )
             })}
@@ -294,6 +297,7 @@ function ClothesReport() {
               <th>Garment</th>
               <th>For</th>
               <th>Qty</th>
+              <th>Given</th>
               <th>Status</th>
               <th>Notes</th>
             </tr>
@@ -304,6 +308,7 @@ function ClothesReport() {
                 <td data-label="Garment">{row.garment || '—'}</td>
                 <td data-label="For">{clothesFor(data.people, row)}</td>
                 <td data-label="Qty">{row.quantity ?? '—'}</td>
+                <td data-label="Given">{row.given ? 'Given' : 'Not given'}</td>
                 <td data-label="Status">
                   <span className={`pill ${PILL[row.status]}`}>{STATUS_LABEL[row.status]}</span>
                 </td>
@@ -339,9 +344,7 @@ function FoodReport() {
             <article className="person-card" key={day.id}>
               <div>
                 <h3>{day.date ? formatDate(day.date) : 'Date open'}</h3>
-                <div className="sub">
-                  {count.men} men · {count.women} women · {count.kids} kids
-                </div>
+                <div className="sub">{eatingSummary(count)}</div>
                 {(day.meals ?? []).length === 0 ? <p>{day.menu || 'Menu not written yet.'}</p> : null}
                 {(day.meals ?? []).map((meal) => (
                   <p key={meal.id}>
