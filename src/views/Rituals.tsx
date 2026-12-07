@@ -98,7 +98,7 @@ export function RitualsPage() {
       <PageHeader
         hindi="विध सामग्री"
         english="Ritual materials"
-        lede="Each function folds, and each ritual inside it folds, so the item lists can be closed. Rituals can still be added, renamed, or removed. Items keep a quantity, which you can fill in even when the sheet left it blank, and whether it is purchased."
+        lede="Tap a function name to fold that function, and a ritual name to fold its items. Rituals can still be added, renamed, or removed. Items keep a quantity, which you can fill in even when the sheet left it blank, and whether it is purchased."
       />
       <GeneralNav current="rituals" />
       <section className="panel">
@@ -182,98 +182,102 @@ export function RitualsPage() {
         </div>
         {sections.length === 0 ? <div className="empty">Nothing in this filter. Add a ritual, or choose another function.</div> : null}
         {sections.map((entry, sectionIndex) => {
-          const itemCount = entry.groups.reduce((sum, row) => sum + row.items.length, 0)
+          const sectionOpen = openSections[entry.id] ?? sectionIndex === 0
           return (
-            <details
-              className="fold"
-              key={entry.id}
-              open={openSections[entry.id] ?? sectionIndex === 0}
-              onToggle={(event) => {
-                const open = event.currentTarget.open
-                setOpenSections((current) => (current[entry.id] === open ? current : { ...current, [entry.id]: open }))
-              }}
-            >
-              <summary>
-                <span>{entry.label}</span>
-                <span className="fold-meta">
-                  {entry.groups.length} {entry.groups.length === 1 ? 'ritual' : 'rituals'} · {itemCount} {itemCount === 1 ? 'item' : 'items'}
+            <div className="ritual-function" key={entry.id}>
+              <button
+                type="button"
+                className="fold-heading"
+                aria-expanded={sectionOpen}
+                onClick={() => setOpenSections((current) => ({ ...current, [entry.id]: !sectionOpen }))}
+              >
+                {entry.label}
+                <span className="fold-chev" aria-hidden="true">
+                  {sectionOpen ? '▾' : '▸'}
                 </span>
-              </summary>
-              {entry.groups.map(({ group, items }, groupIndex) => (
-                <details
-                  className="fold fold-ritual"
-                  key={group.id}
-                  open={openGroups[group.id] ?? (sectionIndex === 0 && groupIndex === 0)}
-                  onToggle={(event) => {
-                    const open = event.currentTarget.open
-                    setOpenGroups((current) => (current[group.id] === open ? current : { ...current, [group.id]: open }))
-                  }}
-                >
-                  <summary>
-                    <span>{group.name || 'Ritual not set'}</span>
-                    <span className="fold-meta">
-                      {items.length} {items.length === 1 ? 'item' : 'items'}
-                    </span>
-                  </summary>
-                  <div className="ritual-head">
-                    <div className="row-actions">
-                      <button type="button" className="btn ghost tiny" onClick={() => setEditingGroup(group)}>
-                        Rename
-                      </button>
-                      <button
-                        type="button"
-                        className="btn ghost tiny"
-                        onClick={() =>
-                          setEditing({
-                            id: uid('rit'),
-                            name: '',
-                            count: '',
-                            vidh: group.name,
-                            functionId: group.functionId,
-                            purchased: false,
-                            notes: '',
-                          })
-                        }
-                      >
-                        Add an item
-                      </button>
-                      <button type="button" className="btn ghost tiny" onClick={() => removeGroup(group)}>
-                        Remove ritual
-                      </button>
-                    </div>
-                  </div>
-                  {items.length === 0 ? <p className="hint">No items in this ritual yet.</p> : null}
-                  {items.map((item) => (
-                    <div className="row" key={item.id}>
-                      <div className="row-main">
-                        <h3>{item.name || 'Untitled'}</h3>
-                        <div className="sub">
-                          <span className="qty">{item.count.trim() || '—'}</span>
-                          Quantity{item.notes ? ` · ${item.notes}` : ''}
-                        </div>
-                      </div>
-                      <div className="row-actions">
-                        <button type="button" className={`pill ${item.purchased ? 'yes' : 'no'}`} onClick={() => save({ ...item, purchased: !item.purchased })}>
-                          {item.purchased ? 'Purchased' : 'Pending'}
-                        </button>
-                        <button type="button" className="btn ghost tiny" onClick={() => setEditing(item)}>
-                          Edit
-                        </button>
+              </button>
+              {sectionOpen
+                ? entry.groups.map(({ group, items }, groupIndex) => {
+                    const groupOpen = openGroups[group.id] ?? (sectionIndex === 0 && groupIndex === 0)
+                    return (
+                      <div key={group.id}>
                         <button
                           type="button"
-                          className="btn ghost tiny"
-                          onClick={() => {
-                            if (window.confirm(`Remove ${item.name || 'this item'}?`)) remove(item.id)
-                          }}
+                          className="fold-heading ritual"
+                          aria-expanded={groupOpen}
+                          onClick={() => setOpenGroups((current) => ({ ...current, [group.id]: !groupOpen }))}
                         >
-                          Remove
+                          {group.name || 'Ritual not set'}
+                          <span className="fold-chev" aria-hidden="true">
+                            {groupOpen ? '▾' : '▸'}
+                          </span>
                         </button>
+                        <div className="ritual-head">
+                          <div className="row-actions">
+                            <button type="button" className="btn ghost tiny" onClick={() => setEditingGroup(group)}>
+                              Rename
+                            </button>
+                            <button
+                              type="button"
+                              className="btn ghost tiny"
+                              onClick={() =>
+                                setEditing({
+                                  id: uid('rit'),
+                                  name: '',
+                                  count: '',
+                                  vidh: group.name,
+                                  functionId: group.functionId,
+                                  purchased: false,
+                                  notes: '',
+                                })
+                              }
+                            >
+                              Add an item
+                            </button>
+                            <button type="button" className="btn ghost tiny" onClick={() => removeGroup(group)}>
+                              Remove ritual
+                            </button>
+                          </div>
+                        </div>
+                        {groupOpen ? (
+                          items.length === 0 ? (
+                            <p className="hint">No items in this ritual yet.</p>
+                          ) : (
+                            items.map((item) => (
+                              <div className="row" key={item.id}>
+                                <div className="row-main">
+                                  <h3>{item.name || 'Untitled'}</h3>
+                                  <div className="sub">
+                                    <span className="qty">{item.count.trim() || '—'}</span>
+                                    Quantity{item.notes ? ` · ${item.notes}` : ''}
+                                  </div>
+                                </div>
+                                <div className="row-actions">
+                                  <button type="button" className={`pill ${item.purchased ? 'yes' : 'no'}`} onClick={() => save({ ...item, purchased: !item.purchased })}>
+                                    {item.purchased ? 'Purchased' : 'Pending'}
+                                  </button>
+                                  <button type="button" className="btn ghost tiny" onClick={() => setEditing(item)}>
+                                    Edit
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn ghost tiny"
+                                    onClick={() => {
+                                      if (window.confirm(`Remove ${item.name || 'this item'}?`)) remove(item.id)
+                                    }}
+                                  >
+                                    Remove
+                                  </button>
+                                </div>
+                              </div>
+                            ))
+                          )
+                        ) : null}
                       </div>
-                    </div>
-                  ))}
-                </details>
-              ))}
-            </details>
+                    )
+                  })
+                : null}
+            </div>
           )
         })}
       </section>

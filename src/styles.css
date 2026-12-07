@@ -279,53 +279,36 @@ a { color: var(--maroon); }
   margin: 0 0 6px;
 }
 .panel > .hint, .note { color: var(--muted); margin: 0 0 12px; }
-.fold {
-  border-top: 1px solid var(--line);
-  padding: 2px 0 8px;
-}
-.fold > summary {
-  display: flex;
-  flex-wrap: wrap;
+.ritual-function { border-top: 1px solid var(--line); padding-top: 4px; }
+.fold-heading {
+  display: inline-flex;
   align-items: center;
-  gap: 8px 12px;
+  gap: 8px;
+  width: 100%;
   min-height: 44px;
-  padding: 8px 0;
-  cursor: pointer;
-  list-style: none;
+  margin: 8px 0 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
   font-family: var(--serif);
   font-size: 1.45rem;
   font-weight: 600;
+  color: var(--ink);
 }
-.fold > summary::-webkit-details-marker { display: none; }
-.fold > summary::after {
-  content: "▸";
+.fold-heading.ritual {
+  margin: 10px 0 0;
+  font-size: 1.25rem;
   color: var(--maroon);
-  font-size: 0.95rem;
 }
-.fold[open] > summary::after { content: "▾"; }
-.fold-meta {
-  margin-left: auto;
-  font-family: var(--sans);
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-.fold-ritual {
-  margin-left: 8px;
-  border-top: 1px solid transparent;
-}
-.fold-ritual > summary {
-  font-size: 1.2rem;
-  color: var(--maroon);
-  font-weight: 600;
-}
+.fold-chev { color: var(--maroon); font-size: 0.85rem; line-height: 1; }
 .ritual-head {
   display: flex;
   justify-content: space-between;
   gap: 8px 12px;
   align-items: center;
   flex-wrap: wrap;
-  margin: 0 0 4px;
+  margin: 4px 0 4px;
 }
 .ritual-head h4 {
   margin: 0;
