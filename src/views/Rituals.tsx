@@ -91,14 +91,14 @@ export function RitualsPage() {
         items: visible.filter((row) => row.functionId === group.functionId && row.vidh === group.name),
       }))
       .filter((row) => bought === 'all' || row.items.length > 0),
-  })).filter((entry) => entry.groups.length)
+  }))
 
   return (
     <>
       <PageHeader
         hindi="विध सामग्री"
         english="Ritual materials"
-        lede="Tap a function name to fold that function, and a ritual name to fold its items. Rituals can still be added, renamed, or removed. Items keep a quantity, which you can fill in even when the sheet left it blank, and whether it is purchased."
+        lede="Every function is listed, including ones with no rituals yet. Tap a function name to fold that function, and a ritual name to fold its items. Rituals can still be added, renamed, or removed. Items keep a quantity, which you can fill in even when the sheet left it blank, and whether it is purchased."
       />
       <GeneralNav current="rituals" />
       <section className="panel">
@@ -196,7 +196,19 @@ export function RitualsPage() {
                   {sectionOpen ? '▾' : '▸'}
                 </span>
               </button>
-              {sectionOpen
+              {sectionOpen && entry.groups.length === 0 ? (
+                <>
+                  <p className="hint">No rituals yet.</p>
+                  <button
+                    type="button"
+                    className="btn ghost tiny"
+                    onClick={() => setEditingGroup({ id: uid('vidh'), name: '', functionId: entry.id })}
+                  >
+                    Add a ritual
+                  </button>
+                </>
+              ) : null}
+              {sectionOpen && entry.groups.length > 0
                 ? entry.groups.map(({ group, items }, groupIndex) => {
                     const groupOpen = openGroups[group.id] ?? (sectionIndex === 0 && groupIndex === 0)
                     return (
