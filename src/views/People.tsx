@@ -130,6 +130,7 @@ export function PeoplePage() {
                   {person.group}
                   {size ? ` · ${size} people` : ''}
                   {partyLine(person) ? ` · ${partyLine(person)}` : ''}
+                  {sheetCountLine(person) ? ` · ${sheetCountLine(person)}` : ''}
                   {person.mobile ? ` · ${person.mobile}` : ''}
                   {person.intimationByCall ? ' · intimation by call' : ''}
                 </div>
@@ -267,6 +268,14 @@ function CountField({ label, value }: { label: string; value: number }) {
       <input className="counted" readOnly value={value} aria-label={label} />
     </label>
   )
+}
+
+function sheetCountLine(person: Person): string {
+  if (person.members.some((member) => member.name.trim())) return ''
+  return ATTENDANCE_FIELDS.flatMap((field) => {
+    const value = person.attendance?.[field.id]
+    return typeof value === 'number' ? [`${field.short} ${value}`] : []
+  }).join(' · ')
 }
 
 function blankMember(): GuestMember {

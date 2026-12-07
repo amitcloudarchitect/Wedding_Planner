@@ -1,4 +1,4 @@
-import guests from './data/guests.json'
+import guestList from './data/guest-list-v3.json'
 import { createFoodMenu } from './data/food-menu'
 import { createRituals } from './data/rituals'
 import type {
@@ -8,7 +8,6 @@ import type {
   TrackedItem,
   WeddingFunction,
 } from './types'
-import { blankAttendance } from './format'
 
 /**
  * First-visit seed.
@@ -16,32 +15,11 @@ import { blankAttendance } from './format'
  * The ceremony venue is The Golden Lotus from the online card.
  * Mehendi, haldi, sangeet, and lava bhujai use Mallik Niwas, the card's
  * pre-wedding venue. Siddhant stays at Kalibari Temple, booking done.
- * Guests are the Ghar, Delhi Based, and Havibhouar sheets plus individual
- * MASTER rows. The three starred summary rows are not imported again.
+ * Guests are Wedding_Guest_Lists_v3.xlsx. Master_NoAccom_Cloth is one
+ * household per row, with the sheet counts and no clothes or rooms.
+ * Master_Accom_Cloth is a family, then each named person. That sheet
+ * marks no garment and assigns no room. February stay dates are 2027.
  */
-
-interface GuestRow {
-  id: string
-  name: string
-  group: string
-  mobile: string
-  intimationByCall: boolean
-  adultMale: number | null
-  adultFemale: number | null
-  boys: number | null
-  girls: number | null
-  preSiddhant: number | null
-  siddhant: number | null
-  postSiddhant: number | null
-  chagradhur: number | null
-  sheetCombined: number | null
-  shaadi: number | null
-  postVivah: number | null
-  bidai: number | null
-  saree: number | null
-  dhotiKurta: number | null
-  kurtaPyjama: number | null
-}
 
 const PREWEDDING =
   'Mallik Niwas, H. No 82, Bhupender Nagar, Dwarka Vihar, Kakrola Road, Najafgarh, New Delhi - 110043'
@@ -90,38 +68,7 @@ function fn(
 }
 
 export function createSeed(): PlannerData {
-  const people: Person[] = (guests as GuestRow[]).map((row) => {
-    const attendance = blankAttendance()
-    attendance.preSiddhant = row.preSiddhant
-    attendance.siddhant = row.siddhant
-    attendance.postSiddhant = row.postSiddhant
-    attendance.chagradhur = row.chagradhur
-    attendance.sheetCombined = row.sheetCombined
-    attendance.shaadi = row.shaadi
-    attendance.postVivah = row.postVivah
-    return {
-      id: row.id,
-      name: row.name,
-      group: row.group,
-      side: '',
-      mobile: row.mobile,
-      intimationByCall: row.intimationByCall,
-      adultMale: row.adultMale,
-      adultFemale: row.adultFemale,
-      boys: row.boys,
-      girls: row.girls,
-      attendance,
-      saree: row.saree,
-      dhotiKurta: row.dhotiKurta,
-      kurtaPyjama: row.kurtaPyjama,
-      bidai: row.bidai,
-      invited: false,
-      physicalInvite: 'not-done',
-      onlineInvite: 'not-done',
-      notes: '',
-      members: [],
-    }
-  })
+  const people = structuredClone(guestList) as Person[]
 
   const kapda: KapdaItem[] = []
 

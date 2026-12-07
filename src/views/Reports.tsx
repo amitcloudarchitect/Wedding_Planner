@@ -46,7 +46,7 @@ function GuestsReport() {
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
     return data.people.filter((person) => {
-      if (only !== 'all' && comingCount(person, only) === 0) return false
+      if (only !== 'all' && listedCount(person, only) === 0) return false
       if (!q) return true
       const names = person.members.map((member) => member.name).join(' ')
       return `${person.name} ${person.group} ${names}`.toLowerCase().includes(q)
@@ -109,7 +109,7 @@ function GuestsReport() {
                 <td data-label="Group">{person.group}</td>
                 {FUNCTION_NAV.map((fn) => (
                   <td key={fn.id} data-label={fn.label}>
-                    {comingCount(person, fn.id) || '—'}
+                    {listedCount(person, fn.id) || '—'}
                   </td>
                 ))}
                 <td data-label="Counted">{partySize(person) ?? '—'}</td>
@@ -136,9 +136,15 @@ function GuestsReport() {
           </tfoot>
         </table>
       </div>
-      <p className="hint">Showing {rows.length} households. A manual total replaces the list until it is cleared on that function.</p>
+      <p className="hint">Showing {rows.length} households. A household with no named people shows the count from the guest sheet. Siddhant and Shubh Vivah estimates still count named people marked as coming. A manual total replaces the list until it is cleared on that function.</p>
     </section>
   )
+}
+
+function listedCount(person: Person, key: string): number {
+  if (person.members.some((member) => member.name.trim())) return comingCount(person, key)
+  const sheet = person.attendance?.[key]
+  return typeof sheet === 'number' ? sheet : 0
 }
 
 function NamesReport() {
