@@ -17,6 +17,26 @@ const openpyxl = null
  */
 
 const ATTENDANCE = ['siddhant', 'chagradhur', 'mehendi', 'haldi', 'sangeet', 'blue', 'lava', 'shaadi']
+const FUNCTION_DATES = {
+  siddhant: '2027-02-03',
+  chagradhur: '2027-02-20',
+  mehendi: '2027-02-20',
+  haldi: '2027-02-20',
+  sangeet: '2027-02-21',
+  blue: '2027-02-22',
+  lava: '2027-02-21',
+  shaadi: '2027-02-22',
+}
+
+function attendingFor(arrival, departure, siddhantYes) {
+  if (!arrival || !departure) return { siddhant: siddhantYes }
+  const attending = {}
+  for (const id of ATTENDANCE) {
+    const date = FUNCTION_DATES[id]
+    attending[id] = Boolean(date) && arrival <= date && date <= departure
+  }
+  return attending
+}
 
 function blankAttendance() {
   return Object.fromEntries(ATTENDANCE.map((id) => [id, null]))
@@ -122,7 +142,7 @@ export async function importWorkbook(path) {
       side: '',
       arrival: isoDate(row['Arrival Date']),
       departure: isoDate(row['Departure Date']),
-      attending: { siddhant: yes(row['Sidhant (03-Feb)']) },
+      attending: attendingFor(isoDate(row['Arrival Date']), isoDate(row['Departure Date']), yes(row['Sidhant (03-Feb)'])),
       arrived: false,
       clothes: [],
     }

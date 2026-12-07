@@ -49,6 +49,21 @@ export function plannedHeadcount(fn: WeddingFunction, people: Person[], data?: P
   return sumAttendance(people, fn.id)
 }
 
+export function attendFromStay(
+  member: { arrival?: string; departure?: string; attending?: Record<string, boolean> },
+  dates: Record<string, string>,
+): Record<string, boolean> | null {
+  const arrival = (member.arrival || '').trim()
+  const departure = (member.departure || '').trim()
+  if (!arrival || !departure) return null
+  const attending = { ...(member.attending ?? {}) }
+  for (const [id, date] of Object.entries(dates)) {
+    if (!date) continue
+    attending[id] = arrival <= date && date <= departure
+  }
+  return attending
+}
+
 export function eventDate(data: PlannerData, key: string): string {
   const fn = data.functions.find((item) => item.id === key)
   if (fn) return fn.date

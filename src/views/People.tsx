@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { groupCounts, plannedHeadcount, sumAttendance, syncKapda } from '../derive'
+import { attendFromStay, eventDate, groupCounts, plannedHeadcount, sumAttendance, syncKapda } from '../derive'
 import { ATTENDANCE_FIELDS, GARMENT_TYPES, KIND_LABEL, REMOVED_COLUMNS, blankAttendance, formatDate, partyLine, partySize, uid } from '../format'
 import { usePlanner } from '../store'
 import type { GuestKind, GuestMember, Person } from '../types'
@@ -322,16 +322,24 @@ function PersonSheet({
   onClose: () => void
   onSave: (person: Person) => void
 }) {
+  const { data } = usePlanner()
   const [draft, setDraft] = useState(person)
   const counts = groupCounts(draft.members)
   const named = draft.members.filter((member) => member.name.trim())
+  const functionDates = Object.fromEntries(ATTENDANCE_FIELDS.map((field) => [field.id, eventDate(data, field.id)]))
   function setCount(key: keyof Person, value: number | null) {
     setDraft({ ...draft, [key]: value })
   }
   function patchMember(id: string, patch: Partial<GuestMember>) {
     setDraft({
       ...draft,
-      members: draft.members.map((row) => (row.id === id ? { ...row, ...patch } : row)),
+      members: draft.members.map((row) => {
+        if (row.id !== id) return row
+        const next = { ...row, ...patch }
+        if (!('arrival' in patch) && !('departure' in patch)) return next
+        const attending = attendFromStay(next, functionDates)
+        return attending ? { ...next, attending } : next
+      }),
     })
   }
   return (
@@ -405,6 +413,7 @@ function PersonSheet({
             <small className="hint">Who is actually here. Function below is who is expected.</small>
           </div>
           <h4>Function</h4>
+          <p className="hint">Filled from arrival and departure when both dates are set. Arrived stays separate.</p>
           <div className="checks">
             <label className="checkline">
               <input

@@ -2269,7 +2269,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2282,7 +2289,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2295,7 +2309,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2308,7 +2329,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2321,7 +2349,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2334,7 +2369,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2347,7 +2389,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2360,7 +2409,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2373,7 +2429,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2386,7 +2449,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2399,7 +2469,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2412,7 +2489,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2425,7 +2509,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2438,7 +2529,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2451,7 +2549,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2464,7 +2569,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2477,7 +2589,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2490,7 +2609,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2503,7 +2629,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2516,7 +2649,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2529,7 +2669,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2542,7 +2689,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2555,7 +2709,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2568,7 +2729,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2581,7 +2749,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2594,7 +2769,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2607,7 +2789,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2620,7 +2809,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2633,7 +2829,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2646,7 +2849,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2659,7 +2869,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2672,7 +2889,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2717,7 +2941,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2730,7 +2961,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2743,7 +2981,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2756,7 +3001,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2769,7 +3021,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2782,7 +3041,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2795,7 +3061,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2808,7 +3081,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2821,7 +3101,14 @@
         "arrival": "2027-02-22",
         "departure": "2027-02-23",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": false,
+          "blue": true,
+          "lava": false,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2834,7 +3121,14 @@
         "arrival": "2027-02-22",
         "departure": "2027-02-23",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": false,
+          "blue": true,
+          "lava": false,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2847,7 +3141,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2860,7 +3161,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2873,7 +3181,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2886,7 +3201,14 @@
         "arrival": "2027-02-19",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": true,
+          "mehendi": true,
+          "haldi": true,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2899,7 +3221,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2912,7 +3241,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2925,7 +3261,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2938,7 +3281,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2951,7 +3301,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2964,7 +3321,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2977,7 +3341,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -2990,7 +3361,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3035,7 +3413,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3048,7 +3433,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3061,7 +3453,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3074,7 +3473,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3087,7 +3493,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3100,7 +3513,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3113,7 +3533,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3126,7 +3553,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3139,7 +3573,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3152,7 +3593,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3165,7 +3613,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3178,7 +3633,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3191,7 +3653,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3204,7 +3673,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3249,7 +3725,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3262,7 +3745,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3275,7 +3765,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3288,7 +3785,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3301,7 +3805,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3314,7 +3825,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3327,7 +3845,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3340,7 +3865,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3353,7 +3885,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3366,7 +3905,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3379,7 +3925,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3392,7 +3945,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3405,7 +3965,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3418,7 +3985,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3431,7 +4005,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3444,7 +4025,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3457,7 +4045,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3470,7 +4065,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3483,7 +4085,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3496,7 +4105,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3509,7 +4125,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3522,7 +4145,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3535,7 +4165,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3548,7 +4185,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3561,7 +4205,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3574,7 +4225,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3587,7 +4245,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3600,7 +4265,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3613,7 +4285,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3626,7 +4305,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3639,7 +4325,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3652,7 +4345,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3665,7 +4365,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3678,7 +4385,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3691,7 +4405,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3704,7 +4425,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3717,7 +4445,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3730,7 +4465,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3743,7 +4485,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3756,7 +4505,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3801,7 +4557,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3814,7 +4577,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3827,7 +4597,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": false
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3840,7 +4617,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3853,7 +4637,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3866,7 +4657,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
@@ -3879,7 +4677,14 @@
         "arrival": "2027-02-21",
         "departure": "2027-02-24",
         "attending": {
-          "siddhant": true
+          "siddhant": false,
+          "chagradhur": false,
+          "mehendi": false,
+          "haldi": false,
+          "sangeet": true,
+          "blue": true,
+          "lava": true,
+          "shaadi": true
         },
         "arrived": false,
         "clothes": []
