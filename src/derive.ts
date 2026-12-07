@@ -12,6 +12,19 @@ export function sumAttendance(people: Person[], key: string): number {
   return people.reduce((sum, person) => sum + person.members.filter((member) => member.attending?.[key]).length, 0)
 }
 
+/** Counts on households that have no named people. Named guests are counted from their own attendance. */
+export function householdCount(people: Person[], key: string): number {
+  return people.reduce((sum, person) => {
+    if (person.members.some((member) => member.name.trim())) return sum
+    const value = person.attendance?.[key]
+    return sum + (typeof value === 'number' ? value : 0)
+  }, 0)
+}
+
+export function guestTotal(people: Person[], key: string): number {
+  return sumAttendance(people, key) + householdCount(people, key)
+}
+
 export function comingCount(person: Person, key: string): number {
   return person.members.filter((member) => member.attending?.[key]).length
 }
@@ -27,10 +40,11 @@ export function groupCounts(members: GuestMember[]): { adultMale: number; adultF
 }
 
 export function brideSideCount(people: Person[], functionId: string): number {
-  return people.reduce(
+  const named = people.reduce(
     (sum, person) => sum + person.members.filter((member) => member.name.trim() && member.attending?.[functionId]).length,
     0,
   )
+  return named + householdCount(people, functionId)
 }
 
 export function groomSideCount(data: PlannerData, functionId: 'siddhant' | 'shaadi'): number | null {
@@ -46,7 +60,7 @@ export function functionEstimate(data: PlannerData, functionId: 'siddhant' | 'sh
 export function plannedHeadcount(fn: WeddingFunction, people: Person[], data?: PlannerData): number {
   if (data && (fn.id === 'siddhant' || fn.id === 'shaadi')) return functionEstimate(data, fn.id)
   if (typeof fn.headcountOverride === 'number') return fn.headcountOverride
-  return sumAttendance(people, fn.id)
+  return guestTotal(people, fn.id)
 }
 
 export function attendFromStay(

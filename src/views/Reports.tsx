@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { comingCount, eatingSummary, functionEstimate, mealHeadcount, plannedHeadcount, sumAttendance } from '../derive'
+import { comingCount, eatingSummary, functionEstimate, guestTotal, mealHeadcount, plannedHeadcount } from '../derive'
 import { KIND_LABEL, STATUS_LABEL, assignmentLabel, formatDate, partySize, stayKey } from '../format'
 import { FUNCTION_NAV, REPORT_NAV } from '../routes'
 import { statusCounts, taskRows } from '../status'
@@ -122,7 +122,7 @@ function GuestsReport() {
               <th data-label="Group">{data.people.length}</th>
               {FUNCTION_NAV.map((fn) => {
                 const item = data.functions.find((row) => row.id === fn.id)
-                const list = sumAttendance(data.people, fn.id)
+                const list = guestTotal(data.people, fn.id)
                 if (fn.id === 'siddhant' || fn.id === 'shaadi') return <th key={fn.id} data-label={fn.label}>{functionEstimate(data, fn.id)}</th>
                 const planned = item ? plannedHeadcount(item, data.people, data) : list
                 return (
@@ -136,7 +136,7 @@ function GuestsReport() {
           </tfoot>
         </table>
       </div>
-      <p className="hint">Showing {rows.length} households. A household with no named people shows the count from the guest sheet. Siddhant and Shubh Vivah estimates still count named people marked as coming. A manual total replaces the list until it is cleared on that function.</p>
+      <p className="hint">Showing {rows.length} households. A household with no named people shows the count from the guest sheet. Siddhant and Shubh Vivah add those counts to named people marked as coming, then add groom’s side. Lava Bhujai adds the Kumram and Lava Bhujai counts the same way. A manual total replaces the list until it is cleared on that function.</p>
     </section>
   )
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { attendFromStay, eventDate, groupCounts, plannedHeadcount, sumAttendance, syncKapda } from '../derive'
+import { attendFromStay, eventDate, groupCounts, householdCount, plannedHeadcount, sumAttendance, syncKapda } from '../derive'
 import { ATTENDANCE_FIELDS, GARMENT_TYPES, KIND_LABEL, REMOVED_COLUMNS, blankAttendance, formatDate, partyLine, partySize, uid } from '../format'
 import { usePlanner } from '../store'
 import type { GuestKind, GuestMember, Person } from '../types'
@@ -59,14 +59,16 @@ export function PeoplePage() {
         <h2>Headcount</h2>
         <div className="stats">
           {data.functions.map((fn) => {
-            const fromList = sumAttendance(data.people, fn.id)
+            const named = sumAttendance(data.people, fn.id)
+            const sheet = householdCount(data.people, fn.id)
+            const fromList = named + sheet
             const estimate = fn.id === 'siddhant' || fn.id === 'shaadi'
             return (
               <div className="stat" key={fn.id}>
                 <b>{estimate ? plannedHeadcount(fn, data.people, data) : (fn.headcountOverride ?? fromList)}</b>
                 <span>
                   {fn.nameEnglish}
-                  {estimate ? ' · estimate' : fn.headcountOverride == null ? ` · named ${fromList}` : ' · manual'}
+                  {estimate ? ' · estimate' : fn.headcountOverride == null ? (sheet ? ' · list' : ` · named ${named}`) : ' · manual'}
                 </span>
               </div>
             )

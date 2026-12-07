@@ -96,7 +96,6 @@ export function FunctionEditor({ id }: { id: FunctionId }) {
   const fn = data.functions.find((item) => item.id === id)
   if (!fn) return null
   const derived = sumAttendance(data.people, id)
-  const sheet = sheetAttendance(data.people, 'sheetCombined')
   const chagradhur = sheetAttendance(data.people, 'chagradhur')
 
   function patch(recipe: (fn: WeddingFunction) => void) {
@@ -140,13 +139,13 @@ export function FunctionEditor({ id }: { id: FunctionId }) {
         <NumberField
           label="Manual headcount"
           value={fn.headcountOverride}
-          hint="Leave blank to count the named people marked as coming."
+          hint="Leave blank to count named people marked as coming, plus people-only household counts for this function."
           onChange={(headcountOverride) => patch((target) => (target.headcountOverride = headcountOverride))}
         />
       )}
-      {id === 'haldi' || id === 'sangeet' || id === 'lava' ? (
+      {id === 'lava' ? (
         <p className="note">
-          Guest sheet combined column for haldi / sangeet / kumram: {sheet}. It is dated 21 February and is not split across these three functions.
+          People-only households add their Kumram and Lava Bhujai count to this function. That column is not added to Chagradhur, Haldi, or Sangeet.
         </p>
       ) : null}
       {id === 'mehendi' || id === 'haldi' ? <p className="note">Chagradhur on the guest sheet, also 20 February: {chagradhur}.</p> : null}
