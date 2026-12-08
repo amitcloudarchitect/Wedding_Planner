@@ -531,6 +531,16 @@ a { color: var(--maroon); }
   padding: 10px 12px;
 }
 .picker button:hover { background: #fbf3ea; }
+.person-picks {
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 4px 10px;
+}
+.person-picks .checkline { margin: 0; min-height: 36px; }
+.person-picks input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--maroon); flex: 0 0 auto; }
 .stay {
   background: #fff;
   border: 1px solid var(--line);
@@ -741,7 +751,8 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
   .section-switch a { padding: 8px 14px; }
   .pill, .chip { display: inline-flex; align-items: center; padding: 8px 14px; }
   .checkline { min-height: 44px; align-items: center; }
-  .checkline input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--maroon); flex: 0 0 auto; }
+  .checkline input[type="checkbox"],
+  .person-picks input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--maroon); flex: 0 0 auto; }
   .month-cal-grid button { width: 100%; min-height: 44px; font-size: 1rem; }
   .sheet-back { padding: 0; align-items: end; }
   .sheet {

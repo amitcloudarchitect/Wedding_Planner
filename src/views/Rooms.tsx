@@ -14,7 +14,7 @@ export function RoomsPage() {
       <PageHeader
         hindi="ठहराव"
         english="Accommodation"
-        lede="Choose a group, then the person. Planned beds are people already assigned whose stay covers that day. Actual beds are those people marked Arrived. A room is not assigned unless you choose one."
+        lede="Choose a group, then tick the people for this room. Someone already in one room is left off Add someone on the other rooms. Planned beds are people already assigned whose stay covers that day. Actual beds are those people marked Arrived. A room is not assigned unless you choose one."
       />
       <GeneralNav current="rooms" />
       <DayPlan mode="stay" />
@@ -70,6 +70,7 @@ export function RoomsPage() {
         <RoomSheet
           room={editing}
           people={data.people}
+          rooms={data.rooms}
           onClose={() => setEditing(null)}
           onSave={(room) => {
             update((draft) => {
@@ -88,21 +89,30 @@ export function RoomsPage() {
 function RoomSheet({
   room,
   people,
+  rooms,
   onClose,
   onSave,
 }: {
   room: Room
   people: Person[]
+  rooms: Room[]
   onClose: () => void
   onSave: (room: Room) => void
 }) {
   const [draft, setDraft] = useState(room)
   const [group, setGroup] = useState('')
-  const [memberId, setMemberId] = useState('')
+  const [picked, setPicked] = useState<string[]>([])
   const groups = guestGroups(people)
   const inGroup = peopleInGroup(people, group)
   const taken = new Set(draft.stays.map((stay) => stay.memberId).filter(Boolean))
-  const nameChoices = inGroup.filter((row) => !taken.has(row.member.id))
+  const assignedElsewhere = new Set<string>()
+  for (const other of rooms) {
+    if (other.id === room.id) continue
+    for (const stay of other.stays) {
+      if (stay.memberId) assignedElsewhere.add(stay.memberId)
+    }
+  }
+  const nameChoices = inGroup.filter((row) => !taken.has(row.member.id) && !assignedElsewhere.has(row.member.id))
 
   function patchStay(key: string, patch: Partial<RoomStay>) {
     setDraft({
@@ -111,11 +121,18 @@ function RoomSheet({
     })
   }
 
+  function togglePerson(memberId: string) {
+    setPicked((current) => (current.includes(memberId) ? current.filter((id) => id !== memberId) : [...current, memberId]))
+  }
+
   function addStay() {
-    const chosen = inGroup.find((row) => row.member.id === memberId)
-    if (!chosen || taken.has(chosen.member.id)) return
-    setDraft({ ...draft, stays: [...draft.stays, { personId: chosen.personId, memberId: chosen.member.id, from: '', to: '' }] })
-    setMemberId('')
+    const chosen = nameChoices.filter((row) => picked.includes(row.member.id))
+    if (!chosen.length) return
+    setDraft({
+      ...draft,
+      stays: [...draft.stays, ...chosen.map((row) => ({ personId: row.personId, memberId: row.member.id, from: '', to: '' }))],
+    })
+    setPicked([])
   }
 
   function saveRoom() {
@@ -155,11 +172,13 @@ function RoomSheet({
                 <span>Name</span>
                 <select className="bare" value={stay.memberId} onChange={(event) => patchStay(key, { memberId: event.target.value })}>
                   <option value="">Choose a person</option>
-                  {person.members.map((row) => (
-                    <option key={row.id} value={row.id}>
-                      {row.name}
-                    </option>
-                  ))}
+                  {person.members
+                    .filter((row) => row.id === stay.memberId || (!assignedElsewhere.has(row.id) && !draft.stays.some((other) => other.memberId === row.id && stayKey(other) !== key)))
+                    .map((row) => (
+                      <option key={row.id} value={row.id}>
+                        {row.name}
+                      </option>
+                    ))}
                 </select>
               </label>
             ) : null}
@@ -178,7 +197,7 @@ function RoomSheet({
           value={group}
           onChange={(event) => {
             setGroup(event.target.value)
-            setMemberId('')
+            setPicked([])
           }}
         >
           <option value="">Choose a group</option>
@@ -189,19 +208,32 @@ function RoomSheet({
           ))}
         </select>
       </label>
-      <label className="field">
-        <span>Person</span>
-        <select className="bare" value={memberId} onChange={(event) => setMemberId(event.target.value)} disabled={!group}>
-          <option value="">{group ? (nameChoices.length ? 'Choose a person' : inGroup.length ? 'Everyone in this group is already in this room' : 'No named people in this group') : 'Choose a group first'}</option>
-          {nameChoices.map((row) => (
-            <option key={row.member.id} value={row.member.id}>
-              {row.member.name}
-            </option>
-          ))}
-        </select>
+      <div className="field">
+        <span>People</span>
+        {!group ? <small className="hint">Choose a group first.</small> : null}
         {group && inGroup.length === 0 ? <small className="hint">This group has no named people on the guest list.</small> : null}
-      </label>
-      <button type="button" className="btn ghost tiny" disabled={!memberId} onClick={addStay}>
+        {group && inGroup.length > 0 && nameChoices.length === 0 ? (
+          <small className="hint">
+            {inGroup.some((row) => assignedElsewhere.has(row.member.id))
+              ? 'Everyone in this group already has a room.'
+              : 'Everyone in this group is already in this room.'}
+          </small>
+        ) : null}
+        {nameChoices.length > 0 ? (
+          <div className="person-picks" role="group" aria-label="People in this group">
+            {nameChoices.map((row) => (
+              <label className="checkline" key={row.member.id}>
+                <input type="checkbox" checked={picked.includes(row.member.id)} onChange={() => togglePerson(row.member.id)} />
+                <span>{row.member.name}</span>
+              </label>
+            ))}
+          </div>
+        ) : null}
+        {group && inGroup.some((row) => assignedElsewhere.has(row.member.id)) ? (
+          <small className="hint">People already in another room are not listed. Remove them from that room to choose them again.</small>
+        ) : null}
+      </div>
+      <button type="button" className="btn ghost tiny" disabled={picked.length === 0} onClick={addStay}>
         Add to this room
       </button>
       <div className="btn-row">
