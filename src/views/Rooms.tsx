@@ -14,7 +14,7 @@ export function RoomsPage() {
       <PageHeader
         hindi="ठहराव"
         english="Accommodation"
-        lede="Choose a family from the guest list, then the person’s name in that family. Occupied beds are named guests marked arrived whose stay covers that day. Until someone is marked arrived, occupied beds are 0."
+        lede="Choose a family from the guest list, then the person’s name. Planned beds are people already assigned whose stay covers that day. Actual beds are those people marked Arrived. A room is not assigned unless you choose one."
       />
       <GeneralNav current="rooms" />
       <DayPlan mode="stay" />

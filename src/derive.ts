@@ -168,16 +168,22 @@ export function travelSpan(guests: PresentGuest[]): string[] {
   return eachDate(starts[0] || ends[0] || '', ends[ends.length - 1] || starts[starts.length - 1] || '')
 }
 
-export function mealHeadcount(data: PlannerData, date: string): MealHeadcount {
+export function mealHeadcount(data: PlannerData, date: string, arrivedOnly = true): MealHeadcount {
   const counts: MealHeadcount = { men: 0, women: 0, kids: 0 }
   if (!date) return counts
   for (const guest of presentGuests(data)) {
-    if (!guest.arrived || !presentOn(guest, date)) continue
+    if (!presentOn(guest, date)) continue
+    if (arrivedOnly && !guest.arrived) continue
     if (guest.kind === 'man') counts.men += 1
     else if (guest.kind === 'woman') counts.women += 1
     else counts.kids += 1
   }
   return counts
+}
+
+export function assignedGuests(data: PlannerData, date: string, arrivedOnly = false): PresentGuest[] {
+  if (!date) return []
+  return presentGuests(data).filter((guest) => guest.room && presentOn(guest, date) && (!arrivedOnly || guest.arrived))
 }
 
 export function presentOn(guest: PresentGuest, date: string): boolean {
@@ -188,9 +194,13 @@ export function presentOn(guest: PresentGuest, date: string): boolean {
 }
 
 export function eatingSummary(count: MealHeadcount): string {
-  const total = count.men + count.women + count.kids
-  const base = `${count.men} men, ${count.women} women, ${count.kids} kids`
-  return total === 0 ? `${base} · nobody arrived for this day` : base
+  return `${count.men} men, ${count.women} women, ${count.kids} kids`
+}
+
+export function bedSummary(guests: PresentGuest[]): string {
+  if (guests.length === 0) return '0 occupied beds'
+  const beds = guests.length === 1 ? '1 occupied bed' : `${guests.length} occupied beds`
+  return `${beds} · ${guests.map((guest) => `${guest.name} · ${guest.room}`).join(', ')}`
 }
 
 export function syncKapda(people: Person[], kapda: KapdaItem[]): KapdaItem[] {

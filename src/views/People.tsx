@@ -488,7 +488,7 @@ function PersonSheet({
         Save
       </button>
       <p className="hint">Saving adds a clothes row for each garment ticked on a named person.</p>
-      <p className="hint">Food and occupied beds count people marked arrived whose stay covers that day. Function is who is expected, and it does not change those counts.</p>
+      <p className="hint">Planned food and beds follow arrival and departure. Actual counts only people marked Arrived. Function is who is expected, and it does not change those counts.</p>
     </Sheet>
   )
 }

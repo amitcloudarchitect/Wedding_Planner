@@ -214,7 +214,7 @@ function RoomsReport() {
         </a>
       </div>
       <p className="note">
-        {assigned} {assigned === 1 ? 'person is' : 'people are'} assigned across {data.rooms.length} rooms. A bed is occupied on a day only when that person is marked arrived and the stay covers the day. If nobody has arrived, occupied beds are 0.
+        {assigned} {assigned === 1 ? 'person is' : 'people are'} assigned across {data.rooms.length} rooms. Planned beds are people already assigned whose stay covers that day. Actual beds are those people marked Arrived. If nobody has arrived, actual occupied beds are 0.
       </p>
       {data.rooms.map((room) => (
         <article className="person-card" key={room.id}>
@@ -345,12 +345,14 @@ function FoodReport() {
         </p>
         {data.halwai.days.length === 0 ? <div className="empty">No menu days yet.</div> : null}
         {data.halwai.days.map((day) => {
-          const count = mealHeadcount(data, day.date)
+          const planned = mealHeadcount(data, day.date, false)
+          const actual = mealHeadcount(data, day.date, true)
           return (
             <article className="person-card" key={day.id}>
               <div>
                 <h3>{day.date ? formatDate(day.date) : 'Date open'}</h3>
-                <div className="sub">{eatingSummary(count)}</div>
+                <div className="sub">Planned: {eatingSummary(planned)}</div>
+                <div className="sub">Actual: {eatingSummary(actual)}</div>
                 {(day.meals ?? []).length === 0 ? <p>{day.menu || 'Menu not written yet.'}</p> : null}
                 {(day.meals ?? []).map((meal) => (
                   <p key={meal.id}>

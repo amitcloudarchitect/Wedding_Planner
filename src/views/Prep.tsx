@@ -14,7 +14,7 @@ export function HalwaiPage() {
       <PageHeader
         hindi="खाना"
         english="Food"
-        lede="Menus are listed by date. Men, women, and kids for each date are named guests marked arrived whose stay covers that day. If nobody has arrived, the count is 0. Who is expected stays on Function and does not fill these numbers. The dishes stay editable."
+        lede="Menus stay as written. Planned is named guests whose stay covers that day, counted as men, women, and kids. Actual is only those marked Arrived. Function attendance does not fill these numbers."
       />
       <GeneralNav current="food" />
       <DayPlan mode="eat" />
@@ -38,13 +38,14 @@ export function HalwaiPage() {
         </div>
         {data.halwai.days.length === 0 ? <div className="empty">No menu days yet.</div> : null}
         {data.halwai.days.map((day) => {
-          const count = mealHeadcount(data, day.date)
-          const total = count.men + count.women + count.kids
+          const planned = mealHeadcount(data, day.date, false)
+          const actual = mealHeadcount(data, day.date, true)
           return (
             <article className="person-card" key={day.id}>
               <div>
                 <h3>{day.date ? formatDate(day.date) : 'Date not set'}</h3>
-                <div className="sub">{eatingSummary(count)}{total ? ` · ${total} eating` : ''}</div>
+                <div className="sub">Planned: {eatingSummary(planned)}</div>
+                <div className="sub">Actual: {eatingSummary(actual)}</div>
                 {(day.meals ?? []).map((meal) => (
                   <p key={meal.id}>
                     <strong>{meal.meal || 'Meal'}</strong>
@@ -100,7 +101,7 @@ function MenuSheet({ day, onClose, onSave }: { day: HalwaiDay; onClose: () => vo
   return (
     <Sheet title="Menu day" onClose={onClose}>
       <Field label="Date" type="date" value={draft.date} onChange={(date) => setDraft({ ...draft, date })} />
-      <p className="hint">Headcount is not typed here. It counts people marked arrived whose stay covers this date. Nobody arrived means 0.</p>
+      <p className="hint">Headcount is not typed here. Planned follows arrival and departure. Actual counts people marked Arrived.</p>
       {draft.meals.map((meal) => (
         <div className="stay" key={meal.id}>
           <Field label="Meal" value={meal.meal} onChange={(name) => patchMeal(meal.id, { meal: name })} />
