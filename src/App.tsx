@@ -34,6 +34,8 @@ function Shell() {
   useEffect(() => {
     window.scrollTo(0, 0)
     setOpen(false)
+    const current = document.querySelector('.section-switch a.on')
+    if (current instanceof HTMLElement) current.scrollIntoView({ inline: 'nearest', block: 'nearest' })
   }, [route])
 
   useEffect(() => {
