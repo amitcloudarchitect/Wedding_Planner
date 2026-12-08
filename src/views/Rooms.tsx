@@ -116,14 +116,15 @@ function RoomsEditor() {
 
 function RoomDashboard() {
   const { data } = usePlanner()
+  const [openRows, setOpenRows] = useState<Record<string, boolean>>({})
   const assigned = new Set<string>()
   for (const room of data.rooms) {
     for (const stay of room.stays) {
       if (stay.memberId) assigned.add(stay.memberId)
     }
   }
-  const counts = new Map<string, { planned: number; pending: number }>()
-  for (const group of guestGroups(data.people)) counts.set(group, { planned: 0, pending: 0 })
+  const counts = new Map<string, { planned: DashPerson[]; pending: DashPerson[] }>()
+  for (const group of guestGroups(data.people)) counts.set(group, { planned: [], pending: [] })
   const seen = new Set<string>()
   for (const person of data.people) {
     const group = person.group.trim() || 'No group'
@@ -131,41 +132,102 @@ function RoomDashboard() {
       if (!member.name.trim() || seen.has(member.id)) continue
       if (!member.arrival && !member.departure) continue
       seen.add(member.id)
-      const row = counts.get(group) ?? { planned: 0, pending: 0 }
-      if (assigned.has(member.id)) row.planned += 1
-      else row.pending += 1
+      const row = counts.get(group) ?? { planned: [], pending: [] }
+      const entry = { id: member.id, label: `${member.name} · ${person.name}` }
+      if (assigned.has(member.id)) row.planned.push(entry)
+      else row.pending.push(entry)
       counts.set(group, row)
     }
   }
-  const groups = [...counts.entries()].filter(([, row]) => row.planned > 0 || row.pending > 0)
-  const planned = groups.reduce((sum, [, row]) => sum + row.planned, 0)
-  const pending = groups.reduce((sum, [, row]) => sum + row.pending, 0)
+  const groups = [...counts.entries()].filter(([, row]) => row.planned.length > 0 || row.pending.length > 0)
+  for (const [, row] of groups) {
+    row.planned.sort((a, b) => a.label.localeCompare(b.label))
+    row.pending.sort((a, b) => a.label.localeCompare(b.label))
+  }
+  const total = {
+    planned: groups.flatMap(([, row]) => row.planned),
+    pending: groups.flatMap(([, row]) => row.pending),
+  }
   return (
     <section className="panel">
       <h2>Who has a room</h2>
       <div className="room-dash">
         {groups.map(([name, row]) => (
-          <div className="room-dash-row" key={name}>
-            <span className="room-dash-name">{name}</span>
-            <span className="room-dash-count">
-              <b>{row.planned}</b> planned
-            </span>
-            <span className="room-dash-count">
-              <b>{row.pending}</b> pending
-            </span>
-          </div>
+          <DashRow
+            key={name}
+            name={name}
+            planned={row.planned}
+            pending={row.pending}
+            open={openRows[name] === true}
+            onToggle={() => setOpenRows((current) => ({ ...current, [name]: !current[name] }))}
+          />
         ))}
-        <div className="room-dash-row total">
-          <span className="room-dash-name">Total</span>
-          <span className="room-dash-count">
-            <b>{planned}</b> planned
-          </span>
-          <span className="room-dash-count">
-            <b>{pending}</b> pending
-          </span>
-        </div>
+        <DashRow
+          name="Total"
+          planned={total.planned}
+          pending={total.pending}
+          total
+          open={openRows.Total === true}
+          onToggle={() => setOpenRows((current) => ({ ...current, Total: !current.Total }))}
+        />
       </div>
     </section>
+  )
+}
+
+interface DashPerson {
+  id: string
+  label: string
+}
+
+function DashRow({
+  name,
+  planned,
+  pending,
+  open,
+  total = false,
+  onToggle,
+}: {
+  name: string
+  planned: DashPerson[]
+  pending: DashPerson[]
+  open: boolean
+  total?: boolean
+  onToggle: () => void
+}) {
+  return (
+    <div className={total ? 'room-dash-block total' : 'room-dash-block'}>
+      <button type="button" className="room-dash-row" aria-expanded={open} onClick={onToggle}>
+        <span className="room-dash-name">{name}</span>
+        <span className="room-dash-count">
+          <b>{planned.length}</b> planned
+        </span>
+        <span className="room-dash-count">
+          <b>{pending.length}</b> pending
+        </span>
+        <span className="fold-chev" aria-hidden="true">
+          {open ? '▾' : '▸'}
+        </span>
+      </button>
+      {open ? (
+        <div className="room-people">
+          <div className="sub">Has a room</div>
+          {planned.length === 0 ? <div className="stay-person">None</div> : null}
+          {planned.map((person) => (
+            <div className="stay-person" key={person.id}>
+              {person.label}
+            </div>
+          ))}
+          <div className="sub">Pending</div>
+          {pending.length === 0 ? <div className="stay-person">None</div> : null}
+          {pending.map((person) => (
+            <div className="stay-person" key={person.id}>
+              {person.label}
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
   )
 }
 
