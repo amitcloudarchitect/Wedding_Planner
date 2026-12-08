@@ -1,23 +1,25 @@
 import { useState } from 'react'
+import { assignedGuests, presentGuests, travelSpan } from '../derive'
 import { KIND_LABEL, formatDate, guestGroups, peopleInGroup, stayKey, uid } from '../format'
 import { usePlanner } from '../store'
 import type { Person, Room, RoomStay } from '../types'
 import { Field, PageHeader, Sheet } from '../ui'
-import { DayPlan, GeneralNav } from './DayPlan'
+import { GeneralNav } from './DayPlan'
 
 export function RoomsPage() {
   const { data, update } = usePlanner()
   const [editing, setEditing] = useState<Room | null>(null)
+  const [openRooms, setOpenRooms] = useState<Record<string, boolean>>({})
 
   return (
     <>
       <PageHeader
         hindi="ठहराव"
         english="Accommodation"
-        lede="Choose a group, then tick the people for this room. Someone already in one room is left off Add someone on the other rooms. Planned beds are people already assigned whose stay covers that day. Actual beds are those people marked Arrived. A room is not assigned unless you choose one."
+        lede="Open a date, then a room, to see who is staying. Choose a group and tick the people for one room. Someone already in another room is left off that list. Planned beds follow the stay. Actual beds count only people marked Arrived."
       />
       <GeneralNav current="rooms" />
-      <DayPlan mode="stay" />
+      <StayDays />
       <section className="panel">
         <div className="panel-bar">
           <h2>{data.rooms.length} rooms</h2>
@@ -25,46 +27,59 @@ export function RoomsPage() {
             Add a room
           </button>
         </div>
-        {data.rooms.map((room) => (
-          <article className="person-card" key={room.id}>
-            <div>
-              <h3>
-                {room.code ? `${room.code} · ` : ''}
-                {room.name || 'Untitled room'}
-              </h3>
-              {room.notes ? <div className="sub">{room.notes}</div> : null}
-              {room.stays.length === 0 ? <div className="sub">No one assigned yet.</div> : null}
-              {room.stays.map((stay) => {
-                const person = data.people.find((row) => row.id === stay.personId)
-                const member = person?.members.find((row) => row.id === stay.memberId)
-                return (
-                  <div className="sub" key={stayKey(stay)}>
-                    <strong>{member ? `${member.name} · ${person?.name}` : person?.name ?? 'Removed from the list'}</strong>
-                    {' · '}
-                    {travelLine(member)}
-                    {member ? (member.arrived ? ' · arrived' : ' · not arrived') : ''}
-                  </div>
-                )
-              })}
-            </div>
-            <div className="row-actions">
-              <button type="button" className="btn ghost tiny" onClick={() => setEditing(structuredClone(room))}>
-                Edit
-              </button>
-              <button
-                type="button"
-                className="btn ghost tiny"
-                onClick={() => {
-                  if (window.confirm(`Remove ${room.name || room.code}?`)) {
-                    update((draft) => (draft.rooms = draft.rooms.filter((row) => row.id !== room.id)))
-                  }
-                }}
-              >
-                Remove
-              </button>
-            </div>
-          </article>
-        ))}
+        {data.rooms.map((room) => {
+          const open = openRooms[room.id] === true
+          return (
+            <article className="room-block" key={room.id}>
+              <div className="room-row">
+                <button type="button" className="fold-heading room" aria-expanded={open} onClick={() => setOpenRooms((current) => ({ ...current, [room.id]: !open }))}>
+                  <span>
+                    {roomLabel(room)}
+                    <span className="fold-meta">{room.stays.length === 0 ? 'Empty' : room.stays.length === 1 ? '1 person' : `${room.stays.length} people`}</span>
+                  </span>
+                  <span className="fold-chev" aria-hidden="true">
+                    {open ? '▾' : '▸'}
+                  </span>
+                </button>
+                <div className="row-actions">
+                  <button type="button" className="btn ghost tiny" onClick={() => setEditing(structuredClone(room))}>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn ghost tiny"
+                    onClick={() => {
+                      if (window.confirm(`Remove ${room.name || room.code}?`)) {
+                        update((draft) => (draft.rooms = draft.rooms.filter((row) => row.id !== room.id)))
+                      }
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+              {open ? (
+                <div className="room-people">
+                  {room.notes ? <div className="sub">{room.notes}</div> : null}
+                  {room.stays.length === 0 ? <div className="sub">No one assigned yet.</div> : null}
+                  {room.stays.map((stay) => {
+                    const person = data.people.find((row) => row.id === stay.personId)
+                    const member = person?.members.find((row) => row.id === stay.memberId)
+                    return (
+                      <div className="stay-person" key={stayKey(stay)}>
+                        <strong>{member ? `${member.name} · ${person?.name}` : person?.name ?? 'Removed from the list'}</strong>
+                        <div className="sub">
+                          {travelLine(member)}
+                          {member ? (member.arrived ? ' · arrived' : ' · not arrived') : ''}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : null}
+            </article>
+          )
+        })}
       </section>
       {editing ? (
         <RoomSheet
@@ -84,6 +99,121 @@ export function RoomsPage() {
       ) : null}
     </>
   )
+}
+
+function StayDays() {
+  const { data } = usePlanner()
+  const guests = presentGuests(data)
+  const dated = guests.filter((guest) => guest.arrival || guest.departure)
+  const days = travelSpan(guests)
+  const [openDates, setOpenDates] = useState<Record<string, boolean>>({})
+  const [openRooms, setOpenRooms] = useState<Record<string, boolean>>({})
+
+  return (
+    <section className="panel">
+      <h2>Who is staying</h2>
+      <p className="note">Planned follows arrival and departure. Actual counts only people marked Arrived. Occupied beds are people who already have a room.</p>
+      {dated.length === 0 ? (
+        <p className="note">Add an arrival date and a departure date on each guest, then mark Arrived when they are here.</p>
+      ) : (
+        <p className="note">
+          {dated.length} {dated.length === 1 ? 'guest has' : 'guests have'} travel dates
+          {guests.length > dated.length ? `. ${guests.length - dated.length} named ${guests.length - dated.length === 1 ? 'person still needs' : 'people still need'} dates.` : '.'}
+        </p>
+      )}
+      {days.map((date, index) => {
+        const open = openDates[date] ?? index === 0
+        const planned = assignedGuests(data, date, false)
+        const actual = assignedGuests(data, date, true)
+        return (
+          <div className="fold-block" key={date}>
+            <button
+              type="button"
+              className="fold-heading"
+              aria-expanded={open}
+              onClick={() => setOpenDates((current) => ({ ...current, [date]: !open }))}
+            >
+              <span>{formatDate(date)}</span>
+              <span className="fold-side">
+                <span className="fold-meta">
+                  {planned.length} planned · {actual.length} actual
+                </span>
+                <span className="fold-chev" aria-hidden="true">
+                  {open ? '▾' : '▸'}
+                </span>
+              </span>
+            </button>
+            {open ? (
+              <div className="fold-body">
+                <div className="sub">Planned: {bedCount(planned.length)}</div>
+                <div className="sub">Actual: {bedCount(actual.length)}</div>
+                {data.rooms.map((room) => {
+                  const key = `${date}:${room.id}`
+                  const roomOpen = openRooms[key] === true
+                  const staying = room.stays.filter((stay) => coversDate(data.people, stay, date))
+                  return (
+                    <div key={room.id}>
+                      <button
+                        type="button"
+                        className="fold-heading room"
+                        aria-expanded={roomOpen}
+                        onClick={() => setOpenRooms((current) => ({ ...current, [key]: !roomOpen }))}
+                      >
+                        <span>
+                          {roomLabel(room)}
+                          <span className="fold-meta">{staying.length === 1 ? '1 person' : `${staying.length} people`}</span>
+                        </span>
+                        <span className="fold-chev" aria-hidden="true">
+                          {roomOpen ? '▾' : '▸'}
+                        </span>
+                      </button>
+                      {roomOpen ? (
+                        <div className="room-people">
+                          {staying.length === 0 ? <div className="sub">No one in this room that day.</div> : null}
+                          {staying.map((stay) => {
+                            const person = data.people.find((row) => row.id === stay.personId)
+                            const member = person?.members.find((row) => row.id === stay.memberId)
+                            return (
+                              <div className="stay-person" key={stayKey(stay)}>
+                                <strong>{member ? `${member.name} · ${person?.name}` : person?.name ?? 'Removed from the list'}</strong>
+                                <div className="sub">
+                                  {travelLine(member)}
+                                  {member ? (member.arrived ? ' · arrived' : ' · not arrived') : ''}
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      ) : null}
+                    </div>
+                  )
+                })}
+              </div>
+            ) : null}
+          </div>
+        )
+      })}
+    </section>
+  )
+}
+
+function coversDate(people: Person[], stay: RoomStay, date: string): boolean {
+  const person = people.find((row) => row.id === stay.personId)
+  const member = person?.members.find((row) => row.id === stay.memberId)
+  if (!member || (!member.arrival && !member.departure)) return false
+  if (member.arrival && date < member.arrival) return false
+  if (member.departure && date > member.departure) return false
+  return true
+}
+
+function bedCount(count: number): string {
+  if (count === 0) return '0 occupied beds'
+  if (count === 1) return '1 occupied bed'
+  return `${count} occupied beds`
+}
+
+function roomLabel(room: Room): string {
+  return `${room.code ? `${room.code} · ` : ''}${room.name || 'Untitled room'}`
 }
 
 function RoomSheet({
