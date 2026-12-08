@@ -1,4 +1,4 @@
-import type { GuestKind, Person, RoomStay, TriStatus } from './types'
+import type { GuestKind, GuestMember, Person, RoomStay, TriStatus } from './types'
 
 const MONTHS = [
   'January',
@@ -95,6 +95,38 @@ export function garmentChoices(used: string[], current = ''): string[] {
     if (trimmed && !choices.includes(trimmed)) choices.push(trimmed)
   }
   return choices
+}
+
+export function guestGroups(people: Person[]): string[] {
+  const named: string[] = []
+  const rest: string[] = []
+  const namedSeen = new Set<string>()
+  const seen = new Set<string>()
+  for (const person of people) {
+    const group = person.group.trim()
+    if (!group) continue
+    if (person.members.some((member) => member.name.trim()) && !namedSeen.has(group)) {
+      namedSeen.add(group)
+      named.push(group)
+    }
+    if (!seen.has(group)) {
+      seen.add(group)
+      rest.push(group)
+    }
+  }
+  return [...named, ...rest.filter((group) => !namedSeen.has(group))]
+}
+
+export function peopleInGroup(people: Person[], group: string): { personId: string; member: GuestMember }[] {
+  const rows: { personId: string; member: GuestMember }[] = []
+  for (const person of people) {
+    if (person.group.trim() !== group) continue
+    for (const member of person.members) {
+      if (!member.name.trim()) continue
+      rows.push({ personId: person.id, member })
+    }
+  }
+  return rows.sort((a, b) => a.member.name.localeCompare(b.member.name))
 }
 
 export function assignmentLabel(people: Person[], personId: string | null, memberId: string, fallbackName = ''): { family: string; person: string } {

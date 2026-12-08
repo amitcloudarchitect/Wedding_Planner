@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KIND_LABEL, formatDate, stayKey, uid } from '../format'
+import { KIND_LABEL, formatDate, guestGroups, peopleInGroup, stayKey, uid } from '../format'
 import { usePlanner } from '../store'
 import type { Person, Room, RoomStay } from '../types'
 import { Field, PageHeader, Sheet } from '../ui'
@@ -14,7 +14,7 @@ export function RoomsPage() {
       <PageHeader
         hindi="ठहराव"
         english="Accommodation"
-        lede="Choose a family from the guest list, then the person’s name. Planned beds are people already assigned whose stay covers that day. Actual beds are those people marked Arrived. A room is not assigned unless you choose one."
+        lede="Choose a group, then the person. Planned beds are people already assigned whose stay covers that day. Actual beds are those people marked Arrived. A room is not assigned unless you choose one."
       />
       <GeneralNav current="rooms" />
       <DayPlan mode="stay" />
@@ -97,12 +97,12 @@ function RoomSheet({
   onSave: (room: Room) => void
 }) {
   const [draft, setDraft] = useState(room)
-  const [familyId, setFamilyId] = useState('')
+  const [group, setGroup] = useState('')
   const [memberId, setMemberId] = useState('')
-  const families = [...people].sort((a, b) => a.name.localeCompare(b.name))
-  const family = families.find((person) => person.id === familyId)
+  const groups = guestGroups(people)
+  const inGroup = peopleInGroup(people, group)
   const taken = new Set(draft.stays.map((stay) => stay.memberId).filter(Boolean))
-  const nameChoices = (family?.members ?? []).filter((member) => !taken.has(member.id))
+  const nameChoices = inGroup.filter((row) => !taken.has(row.member.id))
 
   function patchStay(key: string, patch: Partial<RoomStay>) {
     setDraft({
@@ -112,9 +112,9 @@ function RoomSheet({
   }
 
   function addStay() {
-    if (!family || !memberId) return
-    if (!family.members.some((member) => member.id === memberId)) return
-    setDraft({ ...draft, stays: [...draft.stays, { personId: family.id, memberId, from: '', to: '' }] })
+    const chosen = inGroup.find((row) => row.member.id === memberId)
+    if (!chosen || taken.has(chosen.member.id)) return
+    setDraft({ ...draft, stays: [...draft.stays, { personId: chosen.personId, memberId: chosen.member.id, from: '', to: '' }] })
     setMemberId('')
   }
 
@@ -172,34 +172,34 @@ function RoomSheet({
       })}
       <h3>Add someone</h3>
       <label className="field">
-        <span>Family Name</span>
+        <span>Group</span>
         <select
           className="bare"
-          value={familyId}
+          value={group}
           onChange={(event) => {
-            setFamilyId(event.target.value)
+            setGroup(event.target.value)
             setMemberId('')
           }}
         >
-          <option value="">Choose a family</option>
-          {families.map((person) => (
-            <option key={person.id} value={person.id}>
-              {person.name}
+          <option value="">Choose a group</option>
+          {groups.map((name) => (
+            <option key={name} value={name}>
+              {name}
             </option>
           ))}
         </select>
       </label>
       <label className="field">
-        <span>Name</span>
-        <select className="bare" value={memberId} onChange={(event) => setMemberId(event.target.value)} disabled={!family}>
-          <option value="">{family ? (nameChoices.length ? 'Choose a person' : family.members.length ? 'Everyone named here is already in this room' : 'No names in this family yet') : 'Choose a family first'}</option>
-          {nameChoices.map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.name}
+        <span>Person</span>
+        <select className="bare" value={memberId} onChange={(event) => setMemberId(event.target.value)} disabled={!group}>
+          <option value="">{group ? (nameChoices.length ? 'Choose a person' : inGroup.length ? 'Everyone in this group is already in this room' : 'No named people in this group') : 'Choose a group first'}</option>
+          {nameChoices.map((row) => (
+            <option key={row.member.id} value={row.member.id}>
+              {row.member.name}
             </option>
           ))}
         </select>
-        {family && family.members.length === 0 ? <small className="hint">Add each person’s name on the guest list. The room uses those names, not only the family.</small> : null}
+        {group && inGroup.length === 0 ? <small className="hint">This group has no named people on the guest list.</small> : null}
       </label>
       <button type="button" className="btn ghost tiny" disabled={!memberId} onClick={addStay}>
         Add to this room

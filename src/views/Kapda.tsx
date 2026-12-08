@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { assignmentLabel, garmentChoices, uid } from '../format'
+import { assignmentLabel, garmentChoices, guestGroups, peopleInGroup, uid } from '../format'
 import { usePlanner } from '../store'
 import type { KapdaItem, Person, TriStatus } from '../types'
 import { Field, NumberField, PageHeader, Sheet, StatusPill, StatusSelect, YesNo } from '../ui'
@@ -116,7 +116,7 @@ export function KapdaPage() {
           onClose={() => setEditing(null)}
           onSave={(item) => {
             if (!item.personId || !item.memberId) {
-              window.alert('Choose the person’s name. Clothes are kept for named people.')
+              window.alert('Choose a person. Clothes are kept for named people.')
               return
             }
             update((draft) => {
@@ -163,24 +163,26 @@ function KapdaSheet({
   const [draft, setDraft] = useState(item)
   const [addingType, setAddingType] = useState(false)
   const [newType, setNewType] = useState('')
-  const families = [...people].sort((a, b) => a.name.localeCompare(b.name))
-  const family = families.find((person) => person.id === draft.personId)
+  const [group, setGroup] = useState(people.find((person) => person.id === item.personId)?.group.trim() ?? '')
+  const groups = guestGroups(people)
+  const inGroup = peopleInGroup(people, group)
   const garments = garmentChoices(usedGarments, draft.garment)
 
-  function chooseFamily(personId: string) {
-    const next = families.find((person) => person.id === personId)
-    const member = next?.members.find((row) => row.id === draft.memberId)
-    setDraft({
-      ...draft,
-      personId: personId || null,
-      memberId: member?.id ?? '',
-      personName: member?.name ?? '',
-    })
+  function chooseGroup(next: string) {
+    setGroup(next)
+    const still = peopleInGroup(people, next).some((row) => row.member.id === draft.memberId)
+    if (still) return
+    setDraft({ ...draft, personId: null, memberId: '', personName: '' })
   }
 
   function choosePerson(memberId: string) {
-    const member = family?.members.find((row) => row.id === memberId)
-    setDraft({ ...draft, memberId, personName: member?.name ?? '' })
+    const row = inGroup.find((entry) => entry.member.id === memberId)
+    setDraft({
+      ...draft,
+      personId: row?.personId ?? null,
+      memberId,
+      personName: row?.member.name ?? '',
+    })
   }
 
   function useNewType() {
@@ -229,27 +231,27 @@ function KapdaSheet({
       ) : null}
       <NumberField label="Quantity" value={draft.quantity} onChange={(quantity) => setDraft({ ...draft, quantity })} />
       <label className="field">
-        <span>Family Name</span>
-        <select className="bare" value={draft.personId ?? ''} onChange={(event) => chooseFamily(event.target.value)}>
-          <option value="">Choose a family</option>
-          {families.map((person) => (
-            <option key={person.id} value={person.id}>
-              {person.name}
+        <span>Group</span>
+        <select className="bare" value={group} onChange={(event) => chooseGroup(event.target.value)}>
+          <option value="">Choose a group</option>
+          {groups.map((name) => (
+            <option key={name} value={name}>
+              {name}
             </option>
           ))}
         </select>
       </label>
       <label className="field">
-        <span>Name on the row</span>
-        <select className="bare" value={draft.memberId} onChange={(event) => choosePerson(event.target.value)} disabled={!family}>
-          <option value="">{family ? (family.members.length ? 'Choose a person' : 'No names in this family yet') : 'Choose a family first'}</option>
-          {family?.members.map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.name}
+        <span>Person</span>
+        <select className="bare" value={draft.memberId} onChange={(event) => choosePerson(event.target.value)} disabled={!group}>
+          <option value="">{group ? (inGroup.length ? 'Choose a person' : 'No named people in this group') : 'Choose a group first'}</option>
+          {inGroup.map((row) => (
+            <option key={row.member.id} value={row.member.id}>
+              {row.member.name}
             </option>
           ))}
         </select>
-        {family && family.members.length === 0 ? <small className="hint">Add each person’s name on the guest list, then choose them here.</small> : null}
+        {group && inGroup.length === 0 ? <small className="hint">This group has no named people on the guest list.</small> : null}
       </label>
       <div className="field">
         <span>Given</span>
