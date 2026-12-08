@@ -17,6 +17,7 @@ function RoomsOverview() {
       <PageHeader hindi="ठहराव" english="Accommodation" />
       <GeneralNav current="rooms" />
       <SectionTabs base="general/rooms" part="overview" />
+      <RoomDashboard />
       <StayDays />
     </>
   )
@@ -110,6 +111,61 @@ function RoomsEditor() {
         />
       ) : null}
     </>
+  )
+}
+
+function RoomDashboard() {
+  const { data } = usePlanner()
+  const assigned = new Set<string>()
+  for (const room of data.rooms) {
+    for (const stay of room.stays) {
+      if (stay.memberId) assigned.add(stay.memberId)
+    }
+  }
+  const counts = new Map<string, { planned: number; pending: number }>()
+  for (const group of guestGroups(data.people)) counts.set(group, { planned: 0, pending: 0 })
+  const seen = new Set<string>()
+  for (const person of data.people) {
+    const group = person.group.trim() || 'No group'
+    for (const member of person.members) {
+      if (!member.name.trim() || seen.has(member.id)) continue
+      if (!member.arrival && !member.departure) continue
+      seen.add(member.id)
+      const row = counts.get(group) ?? { planned: 0, pending: 0 }
+      if (assigned.has(member.id)) row.planned += 1
+      else row.pending += 1
+      counts.set(group, row)
+    }
+  }
+  const groups = [...counts.entries()].filter(([, row]) => row.planned > 0 || row.pending > 0)
+  const planned = groups.reduce((sum, [, row]) => sum + row.planned, 0)
+  const pending = groups.reduce((sum, [, row]) => sum + row.pending, 0)
+  return (
+    <section className="panel">
+      <h2>Who has a room</h2>
+      <div className="room-dash">
+        {groups.map(([name, row]) => (
+          <div className="room-dash-row" key={name}>
+            <span className="room-dash-name">{name}</span>
+            <span className="room-dash-count">
+              <b>{row.planned}</b> planned
+            </span>
+            <span className="room-dash-count">
+              <b>{row.pending}</b> pending
+            </span>
+          </div>
+        ))}
+        <div className="room-dash-row total">
+          <span className="room-dash-name">Total</span>
+          <span className="room-dash-count">
+            <b>{planned}</b> planned
+          </span>
+          <span className="room-dash-count">
+            <b>{pending}</b> pending
+          </span>
+        </div>
+      </div>
+    </section>
   )
 }
 
