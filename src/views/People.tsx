@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { attendFromStay, eventDate, groupCounts, householdCount, plannedHeadcount, sumAttendance, syncKapda } from '../derive'
-import { ATTENDANCE_FIELDS, GARMENT_TYPES, KIND_LABEL, REMOVED_COLUMNS, blankAttendance, formatDate, partyLine, partySize, uid } from '../format'
+import { ATTENDANCE_FIELDS, GARMENT_TYPES, KIND_LABEL, REMOVED_COLUMNS, blankAttendance, formatDate, guestGroups, partyLine, partySize, uid } from '../format'
 import { usePlanner } from '../store'
 import type { GuestKind, GuestMember, Person } from '../types'
 import { GeneralNav, SectionTabs } from './DayPlan'
@@ -14,24 +14,27 @@ export function PeoplePage({ part }: { part: 'overview' | 'prep' }) {
 function GuestOverview() {
   const { data } = usePlanner()
   const [openDates, setOpenDates] = useState<Record<string, boolean>>({})
-  const byDate = new Map<string, { arriving: string[]; leaving: string[] }>()
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
+  const byDate = new Map<string, { arriving: GuestMove[]; leaving: GuestMove[] }>()
   for (const person of data.people) {
+    const group = person.group.trim() || 'No group'
     for (const member of person.members) {
       if (!member.name.trim()) continue
-      const label = `${member.name} · ${person.name}`
+      const move = { id: member.id, label: `${member.name} · ${person.name}`, group }
       if (member.arrival) {
         const row = byDate.get(member.arrival) ?? { arriving: [], leaving: [] }
-        row.arriving.push(label)
+        row.arriving.push(move)
         byDate.set(member.arrival, row)
       }
       if (member.departure) {
         const row = byDate.get(member.departure) ?? { arriving: [], leaving: [] }
-        row.leaving.push(label)
+        row.leaving.push(move)
         byDate.set(member.departure, row)
       }
     }
   }
   const dates = [...byDate.keys()].sort()
+  const groupOrder = guestGroups(data.people)
   return (
     <>
       <PageHeader hindi="मेहमान" english="Guest list" />
@@ -43,6 +46,7 @@ function GuestOverview() {
         {dates.map((date, index) => {
           const open = openDates[date] ?? index === 0
           const row = byDate.get(date)!
+          const groups = groupsOnDate(groupOrder, row)
           return (
             <div className="fold-block" key={date}>
               <button type="button" className="fold-heading" aria-expanded={open} onClick={() => setOpenDates((current) => ({ ...current, [date]: !open }))}>
@@ -58,10 +62,39 @@ function GuestOverview() {
               </button>
               {open ? (
                 <div className="fold-body">
-                  <div className="sub">Arriving</div>
-                  {row.arriving.length === 0 ? <div className="sub">No one arrives this day.</div> : row.arriving.map((name, index) => <div className="stay-person" key={`in-${date}-${index}`}>{name}</div>)}
-                  <div className="sub">Leaving</div>
-                  {row.leaving.length === 0 ? <div className="sub">No one leaves this day.</div> : row.leaving.map((name, index) => <div className="stay-person" key={`out-${date}-${index}`}>{name}</div>)}
+                  {groups.map((group, groupIndex) => {
+                    const key = `${date}:${group}`
+                    const groupOpen = openGroups[key] ?? groupIndex === 0
+                    const arriving = row.arriving.filter((move) => move.group === group)
+                    const leaving = row.leaving.filter((move) => move.group === group)
+                    return (
+                      <div className="fold-block" key={group}>
+                        <button type="button" className="fold-heading room" aria-expanded={groupOpen} onClick={() => setOpenGroups((current) => ({ ...current, [key]: !groupOpen }))}>
+                          <span>
+                            {group}
+                            <span className="fold-meta">
+                              {arriving.length} arriving · {leaving.length} leaving
+                            </span>
+                          </span>
+                          <span className="fold-chev" aria-hidden="true">
+                            {groupOpen ? '▾' : '▸'}
+                          </span>
+                        </button>
+                        {groupOpen ? (
+                          <div className="room-people">
+                            {arriving.length > 0 ? <div className="sub">Arriving</div> : null}
+                            {arriving.map((move) => (
+                              <div className="stay-person" key={`in-${move.id}`}>{move.label}</div>
+                            ))}
+                            {leaving.length > 0 ? <div className="sub">Leaving</div> : null}
+                            {leaving.map((move) => (
+                              <div className="stay-person" key={`out-${move.id}`}>{move.label}</div>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    )
+                  })}
                 </div>
               ) : null}
             </div>
@@ -70,6 +103,19 @@ function GuestOverview() {
       </section>
     </>
   )
+}
+
+interface GuestMove {
+  id: string
+  label: string
+  group: string
+}
+
+function groupsOnDate(order: string[], row: { arriving: GuestMove[]; leaving: GuestMove[] }): string[] {
+  const present = new Set([...row.arriving, ...row.leaving].map((move) => move.group))
+  const known = order.filter((group) => present.has(group))
+  const extra = [...present].filter((group) => !order.includes(group))
+  return [...known, ...extra]
 }
 
 function GuestEditor() {

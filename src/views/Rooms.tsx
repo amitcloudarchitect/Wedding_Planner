@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { assignedGuests, presentGuests, travelSpan } from '../derive'
+import { presentGuests, travelSpan } from '../derive'
 import { KIND_LABEL, formatDate, guestGroups, peopleInGroup, stayKey, uid } from '../format'
 import { usePlanner } from '../store'
 import type { Person, Room, RoomStay } from '../types'
@@ -125,8 +125,15 @@ function StayDays() {
       {days.length === 0 ? <p className="note">No stay dates yet.</p> : null}
       {days.map((date, index) => {
         const open = openDates[date] ?? index === 0
-        const planned = assignedGuests(data, date, false)
-        const actual = assignedGuests(data, date, true)
+        const rooms = data.rooms.map((room) => ({
+          room,
+          staying: room.stays.filter((stay) => coversDate(data.people, stay, date)),
+        }))
+        const planned = rooms.reduce((sum, row) => sum + row.staying.length, 0)
+        const actual = rooms.reduce(
+          (sum, row) => sum + row.staying.filter((stay) => memberFor(data.people, stay)?.arrived === true).length,
+          0,
+        )
         return (
           <div className="fold-block" key={date}>
             <button
@@ -138,7 +145,7 @@ function StayDays() {
               <span>{formatDate(date)}</span>
               <span className="fold-side">
                 <span className="fold-meta">
-                  {planned.length} planned · {actual.length} actual
+                  {planned} planned · {actual} actual
                 </span>
                 <span className="fold-chev" aria-hidden="true">
                   {open ? '▾' : '▸'}
@@ -147,12 +154,11 @@ function StayDays() {
             </button>
             {open ? (
               <div className="fold-body">
-                <div className="sub">Planned: {bedCount(planned.length)}</div>
-                <div className="sub">Actual: {bedCount(actual.length)}</div>
-                {data.rooms.map((room) => {
+                <div className="sub">Planned: {bedCount(planned)}</div>
+                <div className="sub">Actual: {bedCount(actual)}</div>
+                {rooms.map(({ room, staying }) => {
                   const key = `${date}:${room.id}`
                   const roomOpen = openRooms[key] === true
-                  const staying = room.stays.filter((stay) => coversDate(data.people, stay, date))
                   return (
                     <div key={room.id}>
                       <button
@@ -174,7 +180,7 @@ function StayDays() {
                           {staying.length === 0 ? <div className="sub">No one in this room that day.</div> : null}
                           {staying.map((stay) => {
                             const person = data.people.find((row) => row.id === stay.personId)
-                            const member = person?.members.find((row) => row.id === stay.memberId)
+                            const member = memberFor(data.people, stay)
                             return (
                               <div className="stay-person" key={stayKey(stay)}>
                                 <strong>{member ? `${member.name} · ${person?.name}` : person?.name ?? 'Removed from the list'}</strong>
@@ -199,9 +205,13 @@ function StayDays() {
   )
 }
 
-function coversDate(people: Person[], stay: RoomStay, date: string): boolean {
+function memberFor(people: Person[], stay: RoomStay) {
   const person = people.find((row) => row.id === stay.personId)
-  const member = person?.members.find((row) => row.id === stay.memberId)
+  return person?.members.find((row) => row.id === stay.memberId)
+}
+
+function coversDate(people: Person[], stay: RoomStay, date: string): boolean {
+  const member = memberFor(people, stay)
   if (!member || (!member.arrival && !member.departure)) return false
   if (member.arrival && date < member.arrival) return false
   if (member.departure && date > member.departure) return false
