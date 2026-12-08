@@ -24,14 +24,43 @@ const MENU: NavNode[] = [
     children: [
       { id: 'general-overview', label: 'Overview', href: '#/general' },
       {
-        id: 'general-prep',
-        label: 'Preparation',
+        id: 'food',
+        label: 'Food',
         children: [
-          { id: 'food', label: 'Food', href: '#/general/food' },
-          { id: 'guests', label: 'Guest list', href: '#/general/guests' },
-          { id: 'rooms', label: 'Accommodation', href: '#/general/rooms' },
-          { id: 'clothes', label: 'Clothes', href: '#/general/clothes' },
-          { id: 'rituals', label: 'Ritual materials', href: '#/general/rituals' },
+          { id: 'food-overview', label: 'Overview', href: '#/general/food' },
+          { id: 'food-prep', label: 'Preparation', href: '#/general/food/prep' },
+        ],
+      },
+      {
+        id: 'guests',
+        label: 'Guest list',
+        children: [
+          { id: 'guests-overview', label: 'Overview', href: '#/general/guests' },
+          { id: 'guests-prep', label: 'Preparation', href: '#/general/guests/prep' },
+        ],
+      },
+      {
+        id: 'rooms',
+        label: 'Accommodation',
+        children: [
+          { id: 'rooms-overview', label: 'Overview', href: '#/general/rooms' },
+          { id: 'rooms-prep', label: 'Preparation', href: '#/general/rooms/prep' },
+        ],
+      },
+      {
+        id: 'clothes',
+        label: 'Clothes',
+        children: [
+          { id: 'clothes-overview', label: 'Overview', href: '#/general/clothes' },
+          { id: 'clothes-prep', label: 'Preparation', href: '#/general/clothes/prep' },
+        ],
+      },
+      {
+        id: 'rituals',
+        label: 'Ritual materials',
+        children: [
+          { id: 'rituals-overview', label: 'Overview', href: '#/general/rituals' },
+          { id: 'rituals-prep', label: 'Preparation', href: '#/general/rituals/prep' },
         ],
       },
     ],

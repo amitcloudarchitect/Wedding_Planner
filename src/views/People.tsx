@@ -3,10 +3,76 @@ import { attendFromStay, eventDate, groupCounts, householdCount, plannedHeadcoun
 import { ATTENDANCE_FIELDS, GARMENT_TYPES, KIND_LABEL, REMOVED_COLUMNS, blankAttendance, formatDate, partyLine, partySize, uid } from '../format'
 import { usePlanner } from '../store'
 import type { GuestKind, GuestMember, Person } from '../types'
-import { GeneralNav } from './DayPlan'
+import { GeneralNav, SectionTabs } from './DayPlan'
 import { Field, NumberField, PageHeader, Sheet, YesNo } from '../ui'
 
-export function PeoplePage() {
+export function PeoplePage({ part }: { part: 'overview' | 'prep' }) {
+  if (part === 'overview') return <GuestOverview />
+  return <GuestEditor />
+}
+
+function GuestOverview() {
+  const { data } = usePlanner()
+  const [openDates, setOpenDates] = useState<Record<string, boolean>>({})
+  const byDate = new Map<string, { arriving: string[]; leaving: string[] }>()
+  for (const person of data.people) {
+    for (const member of person.members) {
+      if (!member.name.trim()) continue
+      const label = `${member.name} · ${person.name}`
+      if (member.arrival) {
+        const row = byDate.get(member.arrival) ?? { arriving: [], leaving: [] }
+        row.arriving.push(label)
+        byDate.set(member.arrival, row)
+      }
+      if (member.departure) {
+        const row = byDate.get(member.departure) ?? { arriving: [], leaving: [] }
+        row.leaving.push(label)
+        byDate.set(member.departure, row)
+      }
+    }
+  }
+  const dates = [...byDate.keys()].sort()
+  return (
+    <>
+      <PageHeader hindi="मेहमान" english="Guest list" />
+      <GeneralNav current="guests" />
+      <SectionTabs base="general/guests" part="overview" />
+      <section className="panel">
+        <h2>Arrivals and departures</h2>
+        {dates.length === 0 ? <p className="note">No arrival or departure dates yet.</p> : null}
+        {dates.map((date, index) => {
+          const open = openDates[date] ?? index === 0
+          const row = byDate.get(date)!
+          return (
+            <div className="fold-block" key={date}>
+              <button type="button" className="fold-heading" aria-expanded={open} onClick={() => setOpenDates((current) => ({ ...current, [date]: !open }))}>
+                <span>{formatDate(date)}</span>
+                <span className="fold-side">
+                  <span className="fold-meta">
+                    {row.arriving.length} arriving · {row.leaving.length} leaving
+                  </span>
+                  <span className="fold-chev" aria-hidden="true">
+                    {open ? '▾' : '▸'}
+                  </span>
+                </span>
+              </button>
+              {open ? (
+                <div className="fold-body">
+                  <div className="sub">Arriving</div>
+                  {row.arriving.length === 0 ? <div className="sub">No one arrives this day.</div> : row.arriving.map((name, index) => <div className="stay-person" key={`in-${date}-${index}`}>{name}</div>)}
+                  <div className="sub">Leaving</div>
+                  {row.leaving.length === 0 ? <div className="sub">No one leaves this day.</div> : row.leaving.map((name, index) => <div className="stay-person" key={`out-${date}-${index}`}>{name}</div>)}
+                </div>
+              ) : null}
+            </div>
+          )
+        })}
+      </section>
+    </>
+  )
+}
+
+function GuestEditor() {
   const { data, update } = usePlanner()
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState('All')
@@ -48,12 +114,9 @@ export function PeoplePage() {
 
   return (
     <>
-      <PageHeader
-        hindi="मेहमान"
-        english="Guest list"
-        lede="Men, women, boys, and girls in a group are counted from the people in that group. Function, clothes, and February travel dates stay on each person’s name."
-      />
+      <PageHeader hindi="मेहमान" english="Guest list · Preparation" />
       <GeneralNav current="guests" />
+      <SectionTabs base="general/guests" part="prep" />
 
       <section className="panel">
         <h2>Headcount</h2>

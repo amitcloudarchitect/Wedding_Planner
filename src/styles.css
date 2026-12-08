@@ -689,6 +689,20 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
   background: #fff;
 }
 .section-switch a.on { background: var(--maroon); color: #fff8f2; border-color: var(--maroon); }
+.part-switch {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 14px;
+}
+.part-switch a {
+  text-decoration: none;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  padding: 8px 14px;
+  color: var(--ink);
+  background: #fff;
+}
+.part-switch a.on { background: var(--maroon); color: #fff8f2; border-color: var(--maroon); }
 .table-scroll { overflow-x: auto; }
 .dash-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 .dash-table th, .dash-table td {
@@ -806,10 +820,10 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
   .row, .person-card { grid-template-columns: minmax(0, 1fr); }
   .row > *, .person-card > *, .panel, .sub, .lede, h1, h2, h3, p { min-width: 0; }
   .row-actions { width: 100%; }
-  .btn, .btn.tiny, a.btn, .pill, .chip, .section-switch a, .footer button, .textish, .picker button, .yesno button {
+  .btn, .btn.tiny, a.btn, .pill, .chip, .section-switch a, .part-switch a, .footer button, .textish, .picker button, .yesno button {
     min-height: 44px;
   }
-  .btn, .btn.tiny, a.btn, .section-switch a {
+  .btn, .btn.tiny, a.btn, .section-switch a, .part-switch a {
     display: inline-flex;
     align-items: center;
     justify-content: center;

@@ -1,23 +1,73 @@
 import { useState } from 'react'
-import { eatingSummary, mealHeadcount } from '../derive'
+import { eatingSummary, mealHeadcount, presentGuests, travelSpan } from '../derive'
 import { formatDate, uid } from '../format'
 import { usePlanner } from '../store'
 import type { HalwaiDay, MenuMeal, TentItem } from '../types'
 import { Field, NumberField, PageHeader, PurchaseList, Sheet, StatusSelect } from '../ui'
-import { DayPlan, GeneralNav } from './DayPlan'
+import { GeneralNav, SectionTabs } from './DayPlan'
 
-export function HalwaiPage() {
+export function HalwaiPage({ part }: { part: 'overview' | 'prep' }) {
+  if (part === 'overview') return <FoodOverview />
+  return <FoodEditor />
+}
+
+function FoodOverview() {
+  const { data } = usePlanner()
+  const [openDates, setOpenDates] = useState<Record<string, boolean>>({})
+  const days = foodDays(data.halwai.days.map((day) => day.date), travelSpan(presentGuests(data)))
+  return (
+    <>
+      <PageHeader hindi="खाना" english="Food" />
+      <GeneralNav current="food" />
+      <SectionTabs base="general/food" part="overview" />
+      <section className="panel">
+        <h2>Who is eating</h2>
+        {days.length === 0 ? <p className="note">No days yet.</p> : null}
+        {days.map((date, index) => {
+          const open = openDates[date] ?? index === 0
+          const menu = data.halwai.days.find((day) => day.date === date)
+          return (
+            <div className="fold-block" key={date}>
+              <button type="button" className="fold-heading" aria-expanded={open} onClick={() => setOpenDates((current) => ({ ...current, [date]: !open }))}>
+                <span>{formatDate(date)}</span>
+                <span className="fold-side">
+                  <span className="fold-chev" aria-hidden="true">
+                    {open ? '▾' : '▸'}
+                  </span>
+                </span>
+              </button>
+              {open ? (
+                <div className="fold-body">
+                  <div className="sub">Planned: {eatingSummary(mealHeadcount(data, date, false))}</div>
+                  <div className="sub">Actual: {eatingSummary(mealHeadcount(data, date, true))}</div>
+                  {(menu?.meals ?? []).map((meal) => (
+                    <p key={meal.id}>
+                      <strong>{meal.meal || 'Meal'}</strong>
+                      {meal.items.length ? ` — ${meal.items.join(', ')}` : ''}
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          )
+        })}
+      </section>
+    </>
+  )
+}
+
+function foodDays(menuDates: string[], travelDates: string[]): string[] {
+  return [...new Set([...menuDates, ...travelDates].filter(Boolean))].sort()
+}
+
+function FoodEditor() {
   const { data, update } = usePlanner()
   const [editing, setEditing] = useState<HalwaiDay | null>(null)
   return (
     <>
-      <PageHeader
-        hindi="खाना"
-        english="Food"
-        lede="Menus stay as written. Planned is named guests whose stay covers that day, counted as men, women, and kids. Actual is only those marked Arrived. Function attendance does not fill these numbers."
-      />
+      <PageHeader hindi="खाना" english="Food · Preparation" />
       <GeneralNav current="food" />
-      <DayPlan mode="eat" />
+      <SectionTabs base="general/food" part="prep" />
       <section className="panel">
         <h2>Booking</h2>
         <div className="grid-2">
@@ -38,14 +88,10 @@ export function HalwaiPage() {
         </div>
         {data.halwai.days.length === 0 ? <div className="empty">No menu days yet.</div> : null}
         {data.halwai.days.map((day) => {
-          const planned = mealHeadcount(data, day.date, false)
-          const actual = mealHeadcount(data, day.date, true)
           return (
             <article className="person-card" key={day.id}>
               <div>
                 <h3>{day.date ? formatDate(day.date) : 'Date not set'}</h3>
-                <div className="sub">Planned: {eatingSummary(planned)}</div>
-                <div className="sub">Actual: {eatingSummary(actual)}</div>
                 {(day.meals ?? []).map((meal) => (
                   <p key={meal.id}>
                     <strong>{meal.meal || 'Meal'}</strong>
@@ -101,7 +147,6 @@ function MenuSheet({ day, onClose, onSave }: { day: HalwaiDay; onClose: () => vo
   return (
     <Sheet title="Menu day" onClose={onClose}>
       <Field label="Date" type="date" value={draft.date} onChange={(date) => setDraft({ ...draft, date })} />
-      <p className="hint">Headcount is not typed here. Planned follows arrival and departure. Actual counts people marked Arrived.</p>
       {draft.meals.map((meal) => (
         <div className="stay" key={meal.id}>
           <Field label="Meal" value={meal.meal} onChange={(name) => patchMeal(meal.id, { meal: name })} />

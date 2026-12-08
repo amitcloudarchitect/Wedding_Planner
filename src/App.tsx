@@ -72,11 +72,11 @@ function page(path: string) {
     return <ReportsPage section={route.split('/')[1] ?? 'guests'} />
   }
   if (route === 'general') return <GeneralOverview />
-  if (route === 'general/food') return <HalwaiPage />
-  if (route === 'general/guests') return <PeoplePage />
-  if (route === 'general/rooms') return <RoomsPage />
-  if (route === 'general/clothes') return <KapdaPage />
-  if (route === 'general/rituals') return <RitualsPage />
+  if (route === 'general/food' || route === 'general/food/prep') return <HalwaiPage part={route.endsWith('/prep') ? 'prep' : 'overview'} />
+  if (route === 'general/guests' || route === 'general/guests/prep') return <PeoplePage part={route.endsWith('/prep') ? 'prep' : 'overview'} />
+  if (route === 'general/rooms' || route === 'general/rooms/prep') return <RoomsPage part={route.endsWith('/prep') ? 'prep' : 'overview'} />
+  if (route === 'general/clothes' || route === 'general/clothes/prep') return <KapdaPage part={route.endsWith('/prep') ? 'prep' : 'overview'} />
+  if (route === 'general/rituals' || route === 'general/rituals/prep') return <RitualsPage part={route.endsWith('/prep') ? 'prep' : 'overview'} />
   const [slug, rest] = route.split('/')
   const id = BY_SLUG.get(slug ?? '')
   if (!id) return <Home />

@@ -3,9 +3,50 @@ import { assignmentLabel, garmentChoices, guestGroups, peopleInGroup, uid } from
 import { usePlanner } from '../store'
 import type { KapdaItem, Person, TriStatus } from '../types'
 import { Field, NumberField, PageHeader, Sheet, StatusPill, StatusSelect, YesNo } from '../ui'
-import { GeneralNav } from './DayPlan'
+import { GeneralNav, SectionTabs } from './DayPlan'
 
-export function KapdaPage() {
+export function KapdaPage({ part }: { part: 'overview' | 'prep' }) {
+  if (part === 'overview') return <ClothesOverview />
+  return <ClothesEditor />
+}
+
+function ClothesOverview() {
+  const { data } = usePlanner()
+  const given = data.kapda.filter((row) => row.given)
+  const waiting = data.kapda.filter((row) => !row.given)
+  return (
+    <>
+      <PageHeader hindi="कपड़ा" english="Clothes" />
+      <GeneralNav current="clothes" />
+      <SectionTabs base="general/clothes" part="overview" />
+      <section className="panel">
+        <h2>Given and not given</h2>
+        <GarmentList title={`Given · ${given.length}`} rows={given} people={data.people} />
+        <GarmentList title={`Not given · ${waiting.length}`} rows={waiting} people={data.people} />
+      </section>
+    </>
+  )
+}
+
+function GarmentList({ title, rows, people }: { title: string; rows: KapdaItem[]; people: Person[] }) {
+  return (
+    <div className="fold-block">
+      <h3>{title}</h3>
+      {rows.length === 0 ? <p className="note">None.</p> : null}
+      {rows.map((row) => (
+        <div className="stay-person" key={row.id}>
+          <strong>
+            {row.garment || 'Garment'}
+            {row.quantity != null ? ` × ${row.quantity}` : ''}
+          </strong>
+          <div className="sub">{clothesLine(people, row)}</div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function ClothesEditor() {
   const { data, update } = usePlanner()
   const [editing, setEditing] = useState<KapdaItem | null>(null)
   const [garment, setGarment] = useState('All')
@@ -19,12 +60,9 @@ export function KapdaPage() {
 
   return (
     <>
-      <PageHeader
-        hindi="कपड़ा"
-        english="Clothes"
-        lede="Clothes lists only the garments ticked on a named person. A family count from the sheet, such as saree × 2, is not a row."
-      />
+      <PageHeader hindi="कपड़ा" english="Clothes · Preparation" />
       <GeneralNav current="clothes" />
+      <SectionTabs base="general/clothes" part="prep" />
       <section className="panel">
         <div className="panel-bar">
           <h2>{openCount} still to buy</h2>

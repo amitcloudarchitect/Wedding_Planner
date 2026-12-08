@@ -4,22 +4,34 @@ import { KIND_LABEL, formatDate, guestGroups, peopleInGroup, stayKey, uid } from
 import { usePlanner } from '../store'
 import type { Person, Room, RoomStay } from '../types'
 import { Field, PageHeader, Sheet } from '../ui'
-import { GeneralNav } from './DayPlan'
+import { GeneralNav, SectionTabs } from './DayPlan'
 
-export function RoomsPage() {
+export function RoomsPage({ part }: { part: 'overview' | 'prep' }) {
+  if (part === 'overview') return <RoomsOverview />
+  return <RoomsEditor />
+}
+
+function RoomsOverview() {
+  return (
+    <>
+      <PageHeader hindi="ठहराव" english="Accommodation" />
+      <GeneralNav current="rooms" />
+      <SectionTabs base="general/rooms" part="overview" />
+      <StayDays />
+    </>
+  )
+}
+
+function RoomsEditor() {
   const { data, update } = usePlanner()
   const [editing, setEditing] = useState<Room | null>(null)
   const [openRooms, setOpenRooms] = useState<Record<string, boolean>>({})
 
   return (
     <>
-      <PageHeader
-        hindi="ठहराव"
-        english="Accommodation"
-        lede="Open a date, then a room, to see who is staying. Choose a group and tick the people for one room. Someone already in another room is left off that list. Planned beds follow the stay. Actual beds count only people marked Arrived."
-      />
+      <PageHeader hindi="ठहराव" english="Accommodation · Preparation" />
       <GeneralNav current="rooms" />
-      <StayDays />
+      <SectionTabs base="general/rooms" part="prep" />
       <section className="panel">
         <div className="panel-bar">
           <h2>{data.rooms.length} rooms</h2>
@@ -103,24 +115,14 @@ export function RoomsPage() {
 
 function StayDays() {
   const { data } = usePlanner()
-  const guests = presentGuests(data)
-  const dated = guests.filter((guest) => guest.arrival || guest.departure)
-  const days = travelSpan(guests)
+  const days = travelSpan(presentGuests(data))
   const [openDates, setOpenDates] = useState<Record<string, boolean>>({})
   const [openRooms, setOpenRooms] = useState<Record<string, boolean>>({})
 
   return (
     <section className="panel">
       <h2>Who is staying</h2>
-      <p className="note">Planned follows arrival and departure. Actual counts only people marked Arrived. Occupied beds are people who already have a room.</p>
-      {dated.length === 0 ? (
-        <p className="note">Add an arrival date and a departure date on each guest, then mark Arrived when they are here.</p>
-      ) : (
-        <p className="note">
-          {dated.length} {dated.length === 1 ? 'guest has' : 'guests have'} travel dates
-          {guests.length > dated.length ? `. ${guests.length - dated.length} named ${guests.length - dated.length === 1 ? 'person still needs' : 'people still need'} dates.` : '.'}
-        </p>
-      )}
+      {days.length === 0 ? <p className="note">No stay dates yet.</p> : null}
       {days.map((date, index) => {
         const open = openDates[date] ?? index === 0
         const planned = assignedGuests(data, date, false)

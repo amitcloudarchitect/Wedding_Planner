@@ -3,12 +3,68 @@ import { FUNCTION_NAV } from '../routes'
 import { usePlanner } from '../store'
 import type { FunctionId, RitualGroup, RitualItem } from '../types'
 import { Field, PageHeader, Sheet, YesNo } from '../ui'
-import { GeneralNav } from './DayPlan'
+import { GeneralNav, SectionTabs } from './DayPlan'
 import { uid } from '../format'
 
 const FUNCTIONS = FUNCTION_NAV
 
-export function RitualsPage() {
+export function RitualsPage({ part }: { part: 'overview' | 'prep' }) {
+  if (part === 'overview') return <RitualOverview />
+  return <RitualEditor />
+}
+
+function RitualOverview() {
+  const { data } = usePlanner()
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({})
+  return (
+    <>
+      <PageHeader hindi="विध सामग्री" english="Ritual materials" />
+      <GeneralNav current="rituals" />
+      <SectionTabs base="general/rituals" part="overview" />
+      <section className="panel">
+        <h2>Purchased and pending</h2>
+        {FUNCTIONS.map((entry, index) => {
+          const rows = data.rituals.filter((row) => row.functionId === entry.id)
+          const purchased = rows.filter((row) => row.purchased)
+          const pending = rows.filter((row) => !row.purchased)
+          const open = openSections[entry.id] ?? index === 0
+          return (
+            <div className="fold-block" key={entry.id}>
+              <button type="button" className="fold-heading" aria-expanded={open} onClick={() => setOpenSections((current) => ({ ...current, [entry.id]: !open }))}>
+                <span>{entry.label}</span>
+                <span className="fold-side">
+                  <span className="fold-meta">
+                    {purchased.length} purchased · {pending.length} pending
+                  </span>
+                  <span className="fold-chev" aria-hidden="true">
+                    {open ? '▾' : '▸'}
+                  </span>
+                </span>
+              </button>
+              {open ? (
+                <div className="fold-body">
+                  {rows.length === 0 ? <p className="note">No rituals yet.</p> : null}
+                  {rows.map((item) => (
+                    <div className="stay-person" key={item.id}>
+                      <strong>{item.name || 'Untitled'}</strong>
+                      <div className="sub">
+                        {item.vidh ? `${item.vidh} · ` : ''}
+                        {item.count.trim() ? `Qty ${item.count.trim()} · ` : ''}
+                        {item.purchased ? 'Purchased' : 'Pending'}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          )
+        })}
+      </section>
+    </>
+  )
+}
+
+function RitualEditor() {
   const { data, update } = usePlanner()
   const [fn, setFn] = useState<'all' | FunctionId>('all')
   const [vidh, setVidh] = useState('All')
@@ -95,28 +151,10 @@ export function RitualsPage() {
 
   return (
     <>
-      <PageHeader
-        hindi="विध सामग्री"
-        english="Ritual materials"
-        lede="Every function is listed, including ones with no rituals yet. Tap a function name to fold that function, and a ritual name to fold its items. Rituals can still be added, renamed, or removed. Items keep a quantity, which you can fill in even when the sheet left it blank, and whether it is purchased."
-      />
+      <PageHeader hindi="विध सामग्री" english="Ritual materials · Preparation" />
       <GeneralNav current="rituals" />
+      <SectionTabs base="general/rituals" part="prep" />
       <section className="panel">
-        <h2>Purchased and pending</h2>
-        <div className="stats">
-          {FUNCTIONS.map((entry) => {
-            const rows = data.rituals.filter((row) => row.functionId === entry.id)
-            const purchased = rows.filter((row) => row.purchased).length
-            const pending = rows.length - purchased
-            return (
-              <div className="stat" key={entry.id}>
-                <span>{entry.label}</span>
-                <b>{purchased} purchased</b>
-                <span>{pending} pending</span>
-              </div>
-            )
-          })}
-        </div>
         <div className="grid-3">
           <label className="field">
             <span>Function</span>
