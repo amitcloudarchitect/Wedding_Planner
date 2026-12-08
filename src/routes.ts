@@ -7,7 +7,7 @@ export const FUNCTION_NAV: { id: FunctionId; slug: string; label: string }[] = [
   { id: 'haldi', slug: 'haldi', label: 'Haldi' },
   { id: 'sangeet', slug: 'sangeet', label: 'Sangeet' },
   { id: 'blue', slug: 'blue', label: 'Blue Day' },
-  { id: 'lava', slug: 'lava', label: 'Lava Bhujai' },
+  { id: 'lava', slug: 'lava', label: 'Lava bhujai & Kumram' },
 ]
 
 export const REPORT_NAV: { id: string; label: string }[] = [

@@ -102,6 +102,7 @@ async function askGemini(messages, plan) {
     'If the JSON does not contain the fact, say that the saved plan does not say.',
     'Do not invent names, dates, venues, counts, menus, or rituals.',
     'Keep Hindi text as it is written in the plan.',
+    'The function id lava is named Lava bhujai & Kumram. It is one function on 21 February 2027, not a separate Kumram function.',
     'Answer in the language of the question, in a few plain sentences, without markdown.',
     '',
     'Saved plan:',

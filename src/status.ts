@@ -64,7 +64,7 @@ export function taskRows(data: PlannerData): TaskRow[] {
   pushTracked('Haldi decoration', data.haldiDecor, '#/haldi/prep')
   pushTracked('Sangeet preparation', data.sangeetPrep, '#/sangeet/prep')
   pushTracked('Blue Day preparation', data.bluePrep, '#/blue/prep')
-  pushTracked('Lava Bhujai preparation', data.lavaPrep, '#/lava/prep')
+  pushTracked('Lava bhujai & Kumram preparation', data.lavaPrep, '#/lava/prep')
 
   for (const item of data.saman) {
     rows.push({

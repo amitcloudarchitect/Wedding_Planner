@@ -71,7 +71,7 @@ export const ATTENDANCE_FIELDS: { id: string; label: string; short: string }[] =
   { id: 'haldi', label: 'Haldi', short: 'Haldi' },
   { id: 'sangeet', label: 'Sangeet', short: 'Sangeet' },
   { id: 'blue', label: 'Blue Day', short: 'Blue' },
-  { id: 'lava', label: 'Lava Bhujai', short: 'Lava' },
+  { id: 'lava', label: 'Lava bhujai & Kumram', short: 'Lava bhujai & Kumram' },
   { id: 'shaadi', label: 'Shubh Vivah', short: 'Vivah' },
 ]
 

@@ -136,7 +136,7 @@ function GuestsReport() {
           </tfoot>
         </table>
       </div>
-      <p className="hint">Showing {rows.length} households. A household with no named people shows the count from the guest sheet. Siddhant and Shubh Vivah add those counts to named people marked as coming, then add groom’s side. Lava Bhujai adds the Kumram and Lava Bhujai counts the same way. A manual total replaces the list until it is cleared on that function.</p>
+      <p className="hint">Showing {rows.length} households. A household with no named people shows the count from the guest sheet. Siddhant and Shubh Vivah add those counts to named people marked as coming, then add groom’s side. Lava bhujai & Kumram adds those sheet counts the same way. A manual total replaces the list until it is cleared on that function.</p>
     </section>
   )
 }

@@ -31,6 +31,8 @@ export function normalize(input: PlannerData): PlannerData {
   }
   const shaadi = data.functions.find((fn) => fn.id === 'shaadi')
   if (shaadi && shaadi.nameEnglish === 'Vivah') shaadi.nameEnglish = 'Shubh Vivah'
+  const lavaFn = data.functions.find((fn) => fn.id === 'lava')
+  if (lavaFn && lavaFn.nameEnglish === 'Lava Bhujai') lavaFn.nameEnglish = 'Lava bhujai & Kumram'
   const blue = data.functions.find((fn) => fn.id === 'blue')
   if (blue) {
     if (!blue.date) blue.date = '2027-02-22'

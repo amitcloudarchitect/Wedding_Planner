@@ -150,7 +150,7 @@ export function createSeed(): PlannerData {
       fn(
         'lava',
         'लावा-भुजाई',
-        'Lava Bhujai',
+        'Lava bhujai & Kumram',
         '2027-02-21',
         '',
         PREWEDDING,

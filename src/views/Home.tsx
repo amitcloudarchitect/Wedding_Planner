@@ -82,7 +82,7 @@ export function Home() {
             </tbody>
           </table>
         </div>
-        <p className="note">Siddhant and Shubh Vivah show estimated guests: bride’s side is named guests marked as coming plus the people-only household counts, plus the groom’s side you type. Lava Bhujai adds the people-only Kumram and Lava Bhujai counts to the named people. Other functions count named people marked as coming.</p>
+        <p className="note">Siddhant and Shubh Vivah show estimated guests: bride’s side is named guests marked as coming plus the people-only household counts, plus the groom’s side you type. Lava bhujai & Kumram adds the people-only sheet counts to the named people. Other functions count named people marked as coming.</p>
       </section>
 
       <section className="panel">

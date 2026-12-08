@@ -22,7 +22,7 @@ const COPY: Record<FunctionId, { lede: string }> = {
     lede: 'Blue Day is the morning of the shaadi day, 22 February 2027. The blue dress code belongs here. The card did not name a separate venue.',
   },
   lava: {
-    lede: 'Lava bhujai and kumram-bhor are 21 February at Mallik Niwas. The card did not give a time.',
+    lede: 'Lava bhujai & Kumram is 21 February at Mallik Niwas. The card did not give a time.',
   },
   shaadi: {
     lede: 'The marriage is 22 February 2027 at The Golden Lotus.',
@@ -34,7 +34,7 @@ const PREP: Record<Exclude<FunctionId, 'siddhant'>, string> = {
   haldi: 'Purchase and decoration. Both lists start empty, and every row can be edited.',
   sangeet: 'Add what this evening still needs, then mark each task.',
   blue: 'Add what Blue Day still needs. The dress code stays on the overview.',
-  lava: 'Add what lava bhujai still needs, then mark each task.',
+  lava: 'Add what Lava bhujai & Kumram still needs, then mark each task.',
   shaadi: 'Invitations, the card, saman, and the tent. Each list can be added to, edited, and removed.',
 }
 
@@ -145,7 +145,7 @@ export function FunctionEditor({ id }: { id: FunctionId }) {
       )}
       {id === 'lava' ? (
         <p className="note">
-          People-only households add their Kumram and Lava Bhujai count to this function. That column is not added to Chagradhur, Haldi, or Sangeet.
+          People-only households add their Lava bhujai & Kumram sheet count to this function. That count is not added to Chagradhur, Haldi, or Sangeet.
         </p>
       ) : null}
       {id === 'mehendi' || id === 'haldi' ? <p className="note">Chagradhur on the guest sheet, also 20 February: {chagradhur}.</p> : null}
