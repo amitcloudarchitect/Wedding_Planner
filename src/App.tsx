@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react'
+import { Menu } from './Menu'
+import { canonicalPath, cleanPath, FUNCTION_NAV } from './routes'
+import { PlannerProvider } from './store'
+import type { FunctionId } from './types'
+import { useRoute } from './ui'
+import { AskWidget } from './views/Ask'
+import { FunctionPage } from './views/FunctionPage'
+import { GeneralOverview } from './views/General'
+import { Home } from './views/Home'
+import { KapdaPage } from './views/Kapda'
+import { PeoplePage } from './views/People'
+import { HalwaiPage } from './views/Prep'
+import { ReportsPage } from './views/Reports'
+import { RitualsPage } from './views/Rituals'
+import { RoomsPage } from './views/Rooms'
+import { SiddhantPage } from './views/Siddhant'
+
+const BY_SLUG = new Map(FUNCTION_NAV.map((item) => [item.slug, item.id]))
+
+export function App() {
+  return (
+    <PlannerProvider>
+      <Shell />
+    </PlannerProvider>
+  )
+}
+
+function Shell() {
+  const route = useRoute()
+  const path = canonicalPath(route)
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    setOpen(false)
+    const current = document.querySelector('.section-switch a.on')
+    if (current instanceof HTMLElement) current.scrollIntoView({ inline: 'nearest', block: 'nearest' })
+  }, [route])
+
+  useEffect(() => {
+    if (!open) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [open])
+
+  return (
+    <div className="app">
+      <div className="topband" />
+      <aside className={`sidebar ${open ? 'open' : ''}`}>
+        <Menu path={path} onNavigate={() => setOpen(false)} />
+      </aside>
+      <button type="button" className={`scrim ${open ? 'open' : ''}`} aria-label="Close menu" onClick={() => setOpen(false)} />
+      <main className="wrap">
+        <button type="button" className="btn tiny menu-toggle" onClick={() => setOpen(true)}>
+          Menu
+        </button>
+        {page(path)}
+      </main>
+      <AskWidget />
+    </div>
+  )
+}
+
+function page(path: string) {
+  const route = cleanPath(path)
+  if (!route) return <Home />
+  if (route === 'reports' || route.startsWith('reports/')) {
+    return <ReportsPage section={route.split('/')[1] ?? 'guests'} />
+  }
+  if (route === 'general') return <GeneralOverview />
+  if (route === 'general/food' || route === 'general/food/prep') return <HalwaiPage part={route.endsWith('/prep') ? 'prep' : 'overview'} />
+  if (route === 'general/guests' || route === 'general/guests/prep') return <PeoplePage part={route.endsWith('/prep') ? 'prep' : 'overview'} />
+  if (route === 'general/rooms' || route === 'general/rooms/prep') return <RoomsPage part={route.endsWith('/prep') ? 'prep' : 'overview'} />
+  if (route === 'general/clothes' || route === 'general/clothes/prep') return <KapdaPage part={route.endsWith('/prep') ? 'prep' : 'overview'} />
+  if (route === 'general/rituals' || route === 'general/rituals/prep') return <RitualsPage part={route.endsWith('/prep') ? 'prep' : 'overview'} />
+  const [slug, rest] = route.split('/')
+  const id = BY_SLUG.get(slug ?? '')
+  if (!id) return <Home />
+  const part = rest === 'prep' ? 'prep' : 'overview'
+  if (id === 'siddhant') return <SiddhantPage part={part} />
+  return <FunctionPage id={id as Exclude<FunctionId, 'siddhant'>} part={part} />
+}

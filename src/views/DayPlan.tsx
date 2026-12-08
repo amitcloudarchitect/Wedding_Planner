@@ -1,0 +1,32 @@
+export function SectionTabs({ base, part }: { base: string; part: 'overview' | 'prep' }) {
+  return (
+    <nav className="part-switch" aria-label="Overview or preparation">
+      <a className={part === 'overview' ? 'on' : ''} href={`#/${base}`}>
+        Overview
+      </a>
+      <a className={part === 'prep' ? 'on' : ''} href={`#/${base}/prep`}>
+        Preparation
+      </a>
+    </nav>
+  )
+}
+
+export function GeneralNav({ current }: { current: 'overview' | 'food' | 'guests' | 'rooms' | 'clothes' | 'rituals' }) {
+  const items = [
+    ['overview', 'Overview', '#/general'],
+    ['food', 'Food', '#/general/food'],
+    ['guests', 'Guest list', '#/general/guests'],
+    ['rooms', 'Accommodation', '#/general/rooms'],
+    ['clothes', 'Clothes', '#/general/clothes'],
+    ['rituals', 'Ritual materials', '#/general/rituals'],
+  ] as const
+  return (
+    <nav className="section-switch" aria-label="General">
+      {items.map(([id, label, href]) => (
+        <a key={id} className={current === id ? 'on' : ''} href={href}>
+          {label}
+        </a>
+      ))}
+    </nav>
+  )
+}
