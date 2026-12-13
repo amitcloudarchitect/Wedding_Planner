@@ -5,7 +5,7 @@ export function SectionTabs({ base, part }: { base: string; part: 'overview' | '
         Overview
       </a>
       <a className={part === 'prep' ? 'on' : ''} href={`#/${base}/prep`}>
-        Preparation
+        Manage
       </a>
     </nav>
   )
@@ -23,7 +23,7 @@ export function GeneralNav({ current }: { current: 'overview' | 'activities' | '
     ['rituals', 'Ritual materials', '#/general/rituals'],
   ] as const
   return (
-    <nav className="section-switch" aria-label="General">
+    <nav className="section-switch" aria-label="Preparation">
       {items.map(([id, label, href]) => (
         <a key={id} className={current === id ? 'on' : ''} href={href}>
           {label}

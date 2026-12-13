@@ -1,3 +1,4 @@
+import { FUNCTION_NAV } from '../routes'
 import { useState } from 'react'
 import { usePlanner } from '../store'
 import type { Couple } from '../types'
@@ -21,10 +22,16 @@ export function GeneralOverview() {
 
   return (
     <>
-      <PageHeader hindi="सामान्य" english="General" />
+      <PageHeader hindi="तैयारी" english="Preparation" />
       <GeneralNav current="overview" />
       <section className="panel">
-        <h2>The plan</h2>
+        <h2>Function checklists</h2>
+        <div className="checklist-links">
+          {FUNCTION_NAV.map(fn => <a className="btn ghost" key={fn.id} href={`#/${fn.slug}/prep`}>{fn.label}</a>)}
+        </div>
+      </section>
+      <section className="panel">
+        <h2>Shared planning</h2>
         <ul className="open-list">
           {SECTIONS.map(([label, href]) => (
             <li key={href}>

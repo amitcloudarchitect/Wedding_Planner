@@ -54,7 +54,7 @@ function Shell() {
     <div className="app">
       <div className="topband" />
       <aside className={`sidebar ${open ? 'open' : ''}`}>
-        <Menu path={path} onNavigate={() => setOpen(false)} />
+        <Menu key={path} path={path} onNavigate={() => setOpen(false)} />
       </aside>
       <button type="button" className={`scrim ${open ? 'open' : ''}`} aria-label="Close menu" onClick={() => setOpen(false)} />
       <main className="wrap">

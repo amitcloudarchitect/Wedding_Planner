@@ -1,7 +1,7 @@
 import { VenueLink } from '../VenueLink'
 import { formatDate } from '../format'
 import { plannedHeadcount, sheetAttendance, sumAttendance } from '../derive'
-import { functionSlug } from '../routes'
+import { FUNCTION_NAV, functionSlug } from '../routes'
 import { usePlanner } from '../store'
 import type { FunctionId, WeddingFunction } from '../types'
 import { Field, NumberField, PageHeader, StatusList, StatusSelect } from '../ui'
@@ -20,13 +20,12 @@ const PREP: Record<Exclude<FunctionId, 'siddhant'>, string> = {
 
 export function PartNav({ slug, part }: { slug: string; part: 'overview' | 'prep' }) {
   return (
-    <nav className="section-switch" aria-label="Section">
-      <a className={part === 'overview' ? 'on' : ''} href={`#/${slug}`}>
-        Overview
-      </a>
-      <a className={part === 'prep' ? 'on' : ''} href={`#/${slug}/prep`}>
-        Preparation
-      </a>
+    <nav className="section-switch" aria-label={part === 'prep' ? 'Function checklists' : 'Functions'}>
+      {part === 'prep' && <a href="#/general">All preparation</a>}
+      {FUNCTION_NAV.map(fn => (
+        <a key={fn.id} className={slug === fn.slug ? 'on' : ''}
+          href={`#/${fn.slug}${part === 'prep' ? '/prep' : ''}`}>{fn.label}</a>
+      ))}
     </nav>
   )
 }

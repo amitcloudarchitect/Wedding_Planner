@@ -11,19 +11,17 @@ interface NavNode {
 const MENU: NavNode[] = [
   { id: 'home', label: 'Home', href: '#/' },
   { id: 'day', label: 'Day at a glance', href: '#/day' },
-  ...FUNCTION_NAV.map((fn) => ({
-    id: fn.id,
-    label: fn.label,
-    children: [
-      { id: `${fn.id}-overview`, label: 'Overview', href: `#/${fn.slug}` },
-      { id: `${fn.id}-prep`, label: 'Preparation', href: `#/${fn.slug}/prep` },
-    ],
-  })),
+  {
+    id: 'functions',
+    label: 'Functions',
+    children: FUNCTION_NAV.map(fn => ({ id: fn.id, label: fn.label, href: `#/${fn.slug}` })),
+  },
   {
     id: 'general',
-    label: 'General',
+    label: 'Preparation',
     children: [
       { id: 'general-overview', label: 'Overview', href: '#/general' },
+      ...FUNCTION_NAV.map(fn => ({ id: fn.id + '-prep', label: fn.label, href: `#/${fn.slug}/prep` })),
       { id: 'activities', label: 'Activities & owners', href: '#/general/activities' },
       { id: 'groom', label: 'Groom purchases', href: '#/general/groom' },
       {
@@ -31,7 +29,7 @@ const MENU: NavNode[] = [
         label: 'Food',
         children: [
           { id: 'food-overview', label: 'Overview', href: '#/general/food' },
-          { id: 'food-prep', label: 'Preparation', href: '#/general/food/prep' },
+          { id: 'food-prep', label: 'Manage', href: '#/general/food/prep' },
         ],
       },
       {
@@ -39,7 +37,7 @@ const MENU: NavNode[] = [
         label: 'Guest list',
         children: [
           { id: 'guests-overview', label: 'Overview', href: '#/general/guests' },
-          { id: 'guests-prep', label: 'Preparation', href: '#/general/guests/prep' },
+          { id: 'guests-prep', label: 'Manage', href: '#/general/guests/prep' },
         ],
       },
       {
@@ -47,7 +45,7 @@ const MENU: NavNode[] = [
         label: 'Accommodation',
         children: [
           { id: 'rooms-overview', label: 'Overview', href: '#/general/rooms' },
-          { id: 'rooms-prep', label: 'Preparation', href: '#/general/rooms/prep' },
+          { id: 'rooms-prep', label: 'Manage', href: '#/general/rooms/prep' },
         ],
       },
       {
@@ -55,7 +53,7 @@ const MENU: NavNode[] = [
         label: 'Clothes',
         children: [
           { id: 'clothes-overview', label: 'Overview', href: '#/general/clothes' },
-          { id: 'clothes-prep', label: 'Preparation', href: '#/general/clothes/prep' },
+          { id: 'clothes-prep', label: 'Manage', href: '#/general/clothes/prep' },
         ],
       },
       {
@@ -63,7 +61,7 @@ const MENU: NavNode[] = [
         label: 'Ritual materials',
         children: [
           { id: 'rituals-overview', label: 'Overview', href: '#/general/rituals' },
-          { id: 'rituals-prep', label: 'Preparation', href: '#/general/rituals/prep' },
+          { id: 'rituals-prep', label: 'Manage', href: '#/general/rituals/prep' },
         ],
       },
     ],
@@ -125,7 +123,7 @@ function NavList({
     <ul className={nested ? 'nav-sub' : 'nav-root'}>
       {items.map((item) => {
         const auto = branchActive(item, path)
-        const open = auto || manual[item.id] === true
+        const open = manual[item.id] ?? auto
         if (item.children) {
           return (
             <li key={item.id}>

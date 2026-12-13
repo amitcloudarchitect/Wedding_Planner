@@ -26,7 +26,7 @@ export function Home() {
   const open = openNotes(data)
 
   return (
-    <>
+    <div className="home-dashboard">
       <header className="dash-hero">
         <img className="home-logo" src="/home-logo.png" alt="Aditi and Shivesh" />
         <p className="eyebrow">Shubh vivah</p>
@@ -42,14 +42,15 @@ export function Home() {
       <Ornament />
       <details className="panel home-fold" open>
         <summary>Preparation status</summary>
-        <div className="panel-bar">
-          <a className="btn ghost tiny" href="#/reports/tasks">Full report</a>
-        </div>
         <div className="prep-grid">
           <ProgressCard label="Tasks & purchases" counts={other} href="#/reports/tasks" />
           <ProgressCard label="Clothes" counts={clothes} href="#/general/clothes" />
           <ProgressCard label="Accommodation" href="#/general/rooms/prep" lodging
             counts={{ done: assigned + crew.assigned, progress: 0, open: needsBed.length - assigned + crew.pending }} />
+        </div>
+        <div className="home-actions">
+          <a href="#/general">Preparation overview</a>
+          <a href="#/reports/tasks">Full task report →</a>
         </div>
       </details>
       <Daily />
@@ -178,7 +179,7 @@ export function Home() {
         </button>
       </div>
 
-    </>
+    </div>
   )
 }
 

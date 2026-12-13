@@ -1181,3 +1181,31 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
 .gl-occasion {margin-top:12px;color:var(--maroon)}
 .gl-occasion strong {font:700 1.6rem var(--serif)}
 .gl-head input {margin-right:0}
+
+.checklist-links,.home-actions {display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.home-actions {justify-content:space-between;align-items:center;font-weight:600;margin-bottom:0}
+.home-dashboard .dash-hero {padding-top:12px}
+.home-dashboard .home-logo {width:clamp(84px,10vw,118px);margin-bottom:8px;mix-blend-mode:multiply}
+.home-dashboard .couple-hi {font-size:clamp(1.8rem,4vw,2.85rem);color:#711c32}
+.home-dashboard .couple-en {font-size:clamp(1.7rem,3.3vw,2.4rem);margin:0;color:#553844}
+.home-dashboard .hero-date {margin:6px 0;font-size:clamp(1.85rem,3.6vw,2.65rem)}
+.home-dashboard .hero-city a {color:#17665e;font-weight:600}
+.home-dashboard .home-fold > summary {font-size:clamp(1.36rem,2vw,1.65rem);font-weight:700}
+.home-dashboard .prep-card {background:linear-gradient(165deg,var(--tint),#fff 90%);--tint:#fbe8e9;--accent:#851f3b;border-color:var(--tint);font-variant-numeric:tabular-nums}
+.home-dashboard .prep-card:nth-child(2) {--tint:#f1eaf9;--accent:#694382}
+.home-dashboard .prep-card:nth-child(3) {--tint:#def3ed;--accent:#12685e}
+.home-dashboard .prep-card:is(:hover,:focus-visible) {border-color:var(--accent)}
+.home-dashboard .prep-card strong {font-size:1.06rem;line-height:1.2;align-items:center}
+.home-dashboard .prep-ring b {background:white;font-size:1.6rem}
+.home-dashboard .prep-card small {color:#594d49;font-size:.93rem;line-height:1.35}
+@media(min-width:761px){
+.home-dashboard .prep-grid {grid-template-rows:auto auto auto;row-gap:14px}
+.home-dashboard .prep-card {grid-row:span 3;grid-template-rows:subgrid;padding:16px 12px}
+.home-dashboard .prep-card strong {justify-content:center;position:relative;padding:0 14px;text-align:center}
+.home-dashboard .prep-card svg {position:absolute;right:0}
+.home-dashboard .prep-card div:last-child {font-size:1.08rem}
+}
+@media(max-width:760px){
+.home-dashboard .prep-ring b {font-size:1.12rem}
+.home-actions {font-size:.92rem}
+}
