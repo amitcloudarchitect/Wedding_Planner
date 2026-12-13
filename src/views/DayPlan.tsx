@@ -15,7 +15,7 @@ export function GeneralNav({ current }: { current: 'overview' | 'activities' | '
   const items = [
     ['overview', 'Overview', '#/general'],
     ['activities', 'Activities & owners', '#/general/activities'],
-    ['groom', 'Groom purchases', '#/general/groom'],
+    ['groom', 'Gifts for the Groom', '#/general/groom'],
     ['food', 'Food', '#/general/food'],
     ['guests', 'Guest list', '#/general/guests'],
     ['rooms', 'Accommodation', '#/general/rooms'],

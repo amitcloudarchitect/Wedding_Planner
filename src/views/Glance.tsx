@@ -96,8 +96,8 @@ export function Glance() {
         {date === wedding && data.schedule.map(s => <div key={s.id}>{s.time} · {s.label}</div>)}
       </section>
       <section className="panel"><h2>Activities &amp; owners</h2>
-        {scheduled.length ? scheduled.map(action) : <p>No dated activities or groom purchases.</p>}
-        <p><a href="#/general/activities">Manage activities</a> · <a href="#/general/groom">Groom purchases</a></p>
+        {scheduled.length ? scheduled.map(action) : <p>No dated activities or gifts for the groom.</p>}
+        <p><a href="#/general/activities">Manage activities</a> · <a href="#/general/groom">Gifts for the Groom</a></p>
         {undated.length > 0 && <details><summary>Undated open items ({undated.length})</summary>{undated.map(action)}</details>}
       </section>
     </div>

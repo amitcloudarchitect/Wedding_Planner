@@ -23,7 +23,7 @@ const MENU: NavNode[] = [
       { id: 'general-overview', label: 'Overview', href: '#/general' },
       ...FUNCTION_NAV.map(fn => ({ id: fn.id + '-prep', label: fn.label, href: `#/${fn.slug}/prep` })),
       { id: 'activities', label: 'Activities & owners', href: '#/general/activities' },
-      { id: 'groom', label: 'Groom purchases', href: '#/general/groom' },
+      { id: 'groom', label: 'Gifts for the Groom', href: '#/general/groom' },
       {
         id: 'food',
         label: 'Food',

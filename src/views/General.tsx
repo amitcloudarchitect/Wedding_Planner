@@ -7,7 +7,7 @@ import { GeneralNav } from './DayPlan'
 
 const SECTIONS = [
   ['Activities & owners', '#/general/activities'],
-  ['Groom purchases', '#/general/groom'],
+  ['Gifts for the Groom', '#/general/groom'],
   ['Food', '#/general/food'],
   ['Guest list', '#/general/guests'],
   ['Accommodation', '#/general/rooms'],

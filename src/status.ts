@@ -33,7 +33,7 @@ export function taskRows(data: PlannerData): TaskRow[] {
   }
   for (const row of data.groomItems ?? []) {
     const stage = row.status === 'done' ? 'Given' : row.status === 'in-progress' ? 'Purchased · Not given' : 'To purchase'
-    rows.push({ ...row, area: 'Groom purchases', detail: [stage, row.owner ? `Owner: ${row.owner}` : 'Unassigned', row.notes].filter(Boolean).join(' · '), href: `#/general/groom?edit=${encodeURIComponent(row.id)}` })
+    rows.push({ ...row, area: 'Gifts for the Groom', detail: [stage, row.owner ? `Owner: ${row.owner}` : 'Unassigned', row.notes].filter(Boolean).join(' · '), href: `#/general/groom?edit=${encodeURIComponent(row.id)}` })
   }
   const pushTracked = (area: string, items: TrackedItem[] | undefined, href: string) => {
     for (const item of items ?? []) {
@@ -169,7 +169,7 @@ export function openNotes(data: PlannerData): OpenNote[] {
   const rest: TaskRow[] = []
   for (const row of taskRows(data)) {
     if (row.status === 'done' || row.area === 'Clothes' || row.id.startsWith('venue-')) continue
-    if (row.area === 'Activities' || row.area === 'Groom purchases') {
+    if (row.area === 'Activities' || row.area === 'Gifts for the Groom') {
       const stage = row.area === 'Activities' ? STATUS_LABEL[row.status] + ' · ' : ''
       notes.push({ id: row.id, text: row.name, detail: [row.area, stage + row.detail].join(' · '), href: row.href })
     } else {

@@ -10,7 +10,7 @@ export function Planning({ groom, entry }: { groom: boolean; entry?: string }) {
   const key = groom ? 'groomItems' : 'activities'
   const rows = data[key] ?? []
   const [draft, setDraft] = useState<PlanEntry | null>(() => rows.find((row) => encodeURIComponent(row.id) === entry) ?? null)
-  const title = groom ? 'Groom purchases' : 'Activities & owners'
+  const title = groom ? 'Gifts for the Groom' : 'Activities & owners'
   const noun = groom ? 'item' : 'activity'
   const done = rows.filter((row) => row.status === 'done').length
   const bought = rows.filter((row) => row.status !== 'not-done').length
