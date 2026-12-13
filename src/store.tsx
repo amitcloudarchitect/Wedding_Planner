@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { spaceUses } from './spaces'
 import { createFoodMenu } from './data/food-menu'
 import { createRituals } from './data/rituals'
 import { brideSideCount, groupCounts, syncKapda } from './derive'
@@ -46,6 +47,7 @@ export function normalize(input: PlannerData): PlannerData {
   if (!Array.isArray(data.lavaPrep)) data.lavaPrep = []
   if (!Array.isArray(data.bluePrep)) data.bluePrep = []
   if (!Array.isArray(data.rooms)) data.rooms = []
+  data.spaceUses = spaceUses(data)
   if (!Array.isArray(data.kapda)) data.kapda = []
   for (const row of data.kapda) {
     if (row.memberId == null) row.memberId = ''

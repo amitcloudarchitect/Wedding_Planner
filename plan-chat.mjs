@@ -103,7 +103,7 @@ async function askGemini(messages, plan) {
     'Do not invent names, dates, venues, counts, menus, or rituals.',
     'Keep Hindi text as it is written in the plan.',
     'The function id lava is named Lava bhujai & Kumram. It is one function on 21 February 2027, not a separate Kumram function.',
-    'Planned food for a day is named guests whose arrival and departure cover that day, as men, women, and kids. Actual food is only those marked arrived. Guests with accommodationRequired set to false need no room and must be excluded from pending and occupied bed counts. Missing means true. This does not affect meals or attendance. Planned occupied beds are named guests who already have a room and whose stay covers that day. Actual occupied beds are those people marked arrived. Do not invent room assignments.',
+    'Group size is named members plus the larger of householdSize or highest attendance for each unnamed household. Flag missing counts. Daily guests are the union of named attendees and guests present including departure day, plus each unnamed household maximum for that day and groom side for that day, at least the largest event count. Never add overlapping functions. Meals follow headcountSource. Actuals require arrived. Beds exclude departure night and accommodationRequired false. A spaceUses reservation blocks that room on its inclusive dates. Count affected assignments as needing a move. Do not invent assignments.',
     'Answer in the language of the question, in a few plain sentences, without markdown.',
     '',
     'Saved plan:',

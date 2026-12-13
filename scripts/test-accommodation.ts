@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { createSeed } from '../src/seed'
 import { normalize } from '../src/store'
-import { assignRoom, assignedGuests, mealHeadcount } from '../src/derive'
+import { dailyPlan, householdSize, mealPlan, assignRoom, assignedGuests, mealHeadcount } from '../src/derive'
 
 const date = '2027-02-20'
 const plan = createSeed()
@@ -42,3 +42,24 @@ saved.people[0].members[0].accommodationRequired = false
 normalize(saved)
 assignRoom(saved, 'A', 'second')
 assert.equal(saved.rooms[1].stays.length, 0)
+
+const household = { ...group, id: 'family', members: [], attendance: { mehendi: 4, haldi: 3 } }
+assert.equal(householdSize(household), 4)
+saved.people.push(household)
+for (const fn of saved.functions) {
+  if (fn.id === 'mehendi' || fn.id === 'haldi') fn.date = date
+}
+const firstDay = dailyPlan(saved, date)
+assert.equal(firstDay.total, 6)
+assert.equal(firstDay.beds, 1)
+assert.equal(firstDay.assigned, 1)
+assert.equal(mealPlan(firstDay, { meal: 'Lunch', headcountSource: 'travel' }), 2)
+assert.equal(mealPlan(firstDay, { meal: 'Lunch', headcountSource: 'daily' }), 6)
+saved.spaceUses = [{ id: 'test', roomId: 'room', space: 'room', purpose: 'Store', from: '2027-02-21', to: '' }]
+assert.equal(dailyPlan(saved, date).assigned, 1)
+assert.equal(dailyPlan(saved, '2027-02-21').assigned, 0)
+assert.equal(dailyPlan(saved, '2027-02-22').beds, 0)
+assert.equal(dailyPlan(saved, '2027-02-22').present, 2)
+assignRoom(saved, 'B', 'second')
+assignRoom(saved, 'B', 'room')
+assert.equal(saved.rooms[1].stays.length, 1)

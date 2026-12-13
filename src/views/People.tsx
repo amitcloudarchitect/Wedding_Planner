@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { attendFromStay, eventDate, householdCount, plannedHeadcount, sumAttendance } from '../derive'
+import { Daily } from './Daily'
+import { householdSize, attendFromStay, eventDate, householdCount, plannedHeadcount, sumAttendance } from '../derive'
 import { ATTENDANCE_FIELDS, GARMENT_TYPES, KIND_LABEL, REMOVED_COLUMNS, blankAttendance, formatDate, guestGroups, uid } from '../format'
 import { usePlanner } from '../store'
 import type { GuestKind, GuestMember, Person } from '../types'
@@ -40,6 +41,7 @@ function GuestOverview() {
       <PageHeader hindi="मेहमान" english="Guest list" />
       <GeneralNav current="guests" />
       <SectionTabs base="general/guests" part="overview" />
+      <Daily expanded />
       <section className="panel">
         <h2>Arrivals and departures</h2>
         {dates.length === 0 ? <p className="note">No arrival or departure dates yet.</p> : null}
@@ -127,6 +129,7 @@ type GuestEdit = {
 function GuestEditor() {
   const { data, update } = usePlanner()
   const [query, setQuery] = useState('')
+  const [missing, setMissing] = useState(false)
   const [expanded, setExpanded] = useState('')
   const [collapsedResults, setCollapsedResults] = useState<string[]>([])
   const [editing, setEditing] = useState<GuestEdit | null>(null)
@@ -165,6 +168,7 @@ function GuestEditor() {
         else draft.people.push(next)
       }
     })
+    if (editing.mode !== 'record') setMissing(false)
     setExpanded(group)
     setQuery('')
     setEditing(null)
@@ -192,6 +196,7 @@ function GuestEditor() {
     const container = records.find((row) => row.name.trim() === group)
     const entries: { person: Person; member?: GuestMember }[] = []
     for (const person of records) {
+      if (missing && (person.householdSize != null || householdSize(person))) continue
       const showAll = matches(group) || matches(person.mobile) || matches(person.name)
       if (!person.members.length && person.name.trim() !== group && showAll) entries.push({ person })
       for (const member of person.members) {
@@ -199,7 +204,7 @@ function GuestEditor() {
       }
     }
     return { group, container, entries }
-  }).filter(({ group, entries }) => matches(group) || entries.length)
+  }).filter(({ group, entries }) => (!missing && matches(group)) || entries.length)
 
   return (
     <>
@@ -256,23 +261,34 @@ function GuestEditor() {
 
       <section className="panel">
         <h2>Groups</h2>
+        <p className="hint">People include individual guests and each household’s largest function count or recorded size, whichever is higher. Missing household counts are shown separately. Function totals may differ.</p>
         <div className="search">
           <input className="bare" type="search" placeholder="Search by group, person or phone" value={query} onChange={(event) => { setQuery(event.target.value); setCollapsedResults([]) }} />
         </div>
+        <label className="checkline">
+          <input type="checkbox" checked={missing} onChange={(event) => { setMissing(event.target.checked); setCollapsedResults([]) }} />
+          Only households missing a count
+        </label>
         {!sections.length && <p className="hint">No matching guests or groups.</p>}
         {sections.map(({ group, container, entries }) => {
-          const open = q ? !collapsedResults.includes(group) : expanded === group
+          const count = entries.reduce((sum, row) => sum + (row.member ? 1 : householdSize(row.person)), 0)
+          const unknown = entries.filter((row) => !row.member && !householdSize(row.person) && row.person.householdSize == null).length
+          const open = q || missing ? !collapsedResults.includes(group) : expanded === group
           return (
             <section key={group} className="guest-group">
               <button type="button" className="fold-heading" aria-expanded={open}
                 onClick={() => {
-                  if (q) setCollapsedResults(open ? [...collapsedResults, group] : collapsedResults.filter((item) => item !== group))
+                  if (q || missing) setCollapsedResults(open ? [...collapsedResults, group] : collapsedResults.filter((item) => item !== group))
                   else setExpanded(open ? '' : group)
                 }}>
                 <span>{group}</span>
-                <span className="fold-side"><span className="fold-meta">{entries.length} {entries.length === 1 ? 'name' : 'names'}</span>{open ? '▾' : '▸'}</span>
+                <span className="fold-side"><span className="fold-meta">{count} {count === 1 ? 'person' : 'people'}{unknown > 0 && ` · ${unknown} unknown`}</span>{open ? '▾' : '▸'}</span>
               </button>
               {open && <>
+                <p className="hint">{entries.length} entries · {ATTENDANCE_FIELDS.map((field) => {
+                  const total = entries.reduce((sum, row) => sum + (row.member ? Number(!!row.member.attending[field.id]) : row.person.attendance[field.id] ?? 0), 0)
+                  return total ? field.short + ' ' + total : ''
+                }).filter(Boolean).join(' · ')}</p>
                 {entries.map(({ person, member }) => {
                   const name = member?.name ?? person.name
                   const dates = member && [member.arrival, member.departure].filter(Boolean).map((date) => formatDate(date, true)).join(' – ')
@@ -286,7 +302,7 @@ function GuestEditor() {
                             {[KIND_LABEL[member.kind], dates, member.accommodationRequired === false && 'No accommodation needed'].filter(Boolean).join(' · ')}
                             {!!events?.length && <div>{events.join(', ')}</div>}
                           </div>
-                        ) : <div className="sub">{[person.mobile, sheetCountLine(person)].filter(Boolean).join(' · ')}</div>}
+                        ) : <div className="sub">{[householdSize(person) || person.householdSize === 0 ? 'Household · ' + householdSize(person) : 'Count pending', person.mobile, sheetCountLine(person)].filter(Boolean).join(' · ')}</div>}
                       </div>
                       <div className="guest-tools">
                         {member && <button type="button" className={`pill ${member.arrived ? 'yes' : 'no'}`} onClick={() =>
@@ -497,6 +513,9 @@ function PersonSheet({
         Intimation by call
       </label>
       {mode === 'record' && <>
+        <NumberField label="Household size" value={draft.householdSize ?? null}
+          hint="Leave blank to use the highest function count. Enter the total if different people attend different events."
+          onChange={(householdSize) => setDraft({ ...draft, householdSize })} />
         <h3>Guests per function</h3>
         <div className="grid-2">
           {ATTENDANCE_FIELDS.map(({ id, short }) => (

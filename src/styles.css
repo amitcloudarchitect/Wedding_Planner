@@ -1128,3 +1128,26 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
 .room-current, .room-notice { color: #205e56; font-weight: 600; }
 .room-notice { background: #e6f1e9; padding: 10px 14px; border-radius: 10px; }
 .room-work > .hint { margin: 14px 0 6px; }
+
+.daily-row { border-bottom: 1px solid var(--line); }
+.daily-row summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  align-items: center;
+  cursor: pointer;
+  padding: 13px 0;
+  gap: 6px;
+  color: var(--maroon);
+}
+.daily-row summary::-webkit-details-marker { display: none; }
+.daily-row summary::after { content: '+'; }
+.daily-row[open] summary::after { content: '−'; }
+.daily-row summary span:nth-child(3) { color: #205e56; }
+.daily-body { background: var(--cream-deep); padding: 12px; line-height: 1.6; border-radius: 10px; margin-bottom: 12px; }
+.daily-row + .hint { margin-top: 14px; }
+.conflict { color: var(--maroon); font-weight: 600; }
+.guest-group .fold-meta { white-space: normal; }
+@media (max-width: 540px) {
+  .guest-group .fold-heading { flex-wrap: wrap; }
+  .guest-group .fold-side { max-width: 100%; }
+}

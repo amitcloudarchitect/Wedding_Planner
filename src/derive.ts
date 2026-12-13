@@ -1,3 +1,4 @@
+import { reservation, useOn } from './spaces'
 import type { GuestKind, GuestMember, KapdaItem, Person, PlannerData, WeddingFunction } from './types'
 import { uid } from './format'
 
@@ -111,6 +112,7 @@ export interface PresentGuest {
   departure: string
   accommodationRequired: boolean
   room: string
+  conflict: boolean
 }
 
 export interface MealHeadcount {
@@ -121,8 +123,10 @@ export interface MealHeadcount {
 
 export function presentGuests(data: PlannerData): PresentGuest[] {
   const rooms = new Map<string, string>()
+  const roomIds = new Map<string, string>()
   for (const room of data.rooms) {
     for (const stay of room.stays) {
+      if (stay.memberId) roomIds.set(stay.memberId, room.id)
       if (stay.memberId) rooms.set(stay.memberId, room.code || room.name || 'Room')
     }
   }
@@ -141,6 +145,7 @@ export function presentGuests(data: PlannerData): PresentGuest[] {
         arrival: member.arrival || '',
         departure: member.departure || '',
         accommodationRequired: member.accommodationRequired !== false,
+        conflict: !!reservation(data, roomIds.get(member.id) ?? '', member),
         room: member.accommodationRequired === false ? '' : rooms.get(member.id) ?? '',
       })
     }
@@ -185,7 +190,9 @@ export function mealHeadcount(data: PlannerData, date: string, arrivedOnly = tru
 
 export function assignedGuests(data: PlannerData, date: string, arrivedOnly = false): PresentGuest[] {
   if (!date) return []
-  return presentGuests(data).filter((guest) => guest.room && presentOn(guest, date) && (!arrivedOnly || guest.arrived))
+  const usable = new Set(data.rooms.filter((room) => !useOn(data, room.id, date)).flatMap((room) => room.stays.map((stay) => stay.memberId)))
+  return presentGuests(data).filter((guest) => guest.room && usable.has(guest.memberId) && guest.departure !== date &&
+    presentOn(guest, date) && (!arrivedOnly || guest.arrived))
 }
 
 export function presentOn(guest: PresentGuest, date: string): boolean {
@@ -246,8 +253,64 @@ export function assignRoom(plan: PlannerData, memberId: string, roomId: string) 
   const target = plan.rooms.find((room) => room.id === roomId)
   const person = plan.people.find((row) => row.members.some((member) => member.id === memberId))
   const member = person?.members.find((row) => row.id === memberId)
-  if (!target || !person || !member?.name.trim() || member.accommodationRequired === false) return
+  if (!target || !person || !member?.name.trim() || reservation(plan, roomId, member) || member.accommodationRequired === false) return
   const previous = plan.rooms.flatMap((room) => room.stays).find((stay) => stay.memberId === memberId)
   for (const room of plan.rooms) room.stays = room.stays.filter((stay) => stay.memberId !== memberId)
   target.stays.push({ from: '', to: '', ...previous, memberId, personId: person.id })
+}
+
+export function householdSize(person: Person) {
+  const named = person.members.filter((m) => m.name.trim()).length
+  return named || Math.max(0, person.householdSize ?? 0, ...Object.values(person.attendance).map((n) => n ?? 0))
+}
+
+export function planningDates(data: PlannerData) {
+  return [...new Set([
+    ...travelSpan(presentGuests(data)),
+    ...data.functions.map((fn) => fn.date),
+    ...data.extraEvents.map((event) => event.date),
+    ...data.halwai.days.map((day) => day.date),
+  ].filter(Boolean))].sort()
+}
+
+export function dailyPlan(data: PlannerData, date: string) {
+  const functions = data.functions.filter((fn) => fn.date === date && date)
+  const extras = data.extraEvents.filter((event) => event.date === date && date && event.id !== 'sheetCombined')
+  const events = [
+    ...functions.map((fn) => ({ id: fn.id, name: fn.nameEnglish, count: plannedHeadcount(fn, data.people, data) })),
+    ...extras.map((event) => ({ id: event.id, name: event.label, count: guestTotal(data.people, event.id) })).filter((event) => event.count),
+  ]
+  const keys = events.map((event) => event.id)
+  const attending = new Set(data.people.flatMap((person) => person.members
+    .filter((member) => keys.some((key) => member.attending[key])).map((member) => member.id)))
+  const people = presentGuests(data)
+  const present = people.filter((guest) => presentOn(guest, date))
+  const named = people.filter((guest) => presentOn(guest, date) || attending.has(guest.memberId)).length
+  const households = data.people.reduce((count, person) => person.members.length ? count :
+    count + Math.max(0, ...keys.map((key) => person.attendance[key] ?? 0)), 0)
+  const groom = Math.max(0, ...functions.map((fn) => fn.id === 'shaadi' || fn.id === 'siddhant' ? groomSideCount(data, fn.id) ?? 0 : 0))
+  const total = Math.max(named + households + groom, ...events.map((event) => event.count))
+  const overnight = present.filter((guest) => guest.accommodationRequired && guest.departure !== date)
+  const usable = new Set(data.rooms.filter((room) => !useOn(data, room.id, date)).flatMap((room) => room.stays.map((stay) => stay.memberId)))
+  const beds = overnight.length
+  const assigned = overnight.filter((guest) => usable.has(guest.memberId)).length
+  const seats = Math.max(present.length, ...events.filter((event) => {
+    const fn = functions.find((item) => item.id === event.id)
+    return !fn || /mallik ni[wv]as/i.test(fn.venue)
+  }).map((event) => event.count))
+  const tables = Math.ceil(seats / Math.max(1, Math.floor(data.tent.seatsPerTable || 6)))
+  return { date, events, named, households, groom, total, beds, assigned, seats, tables, present: present.length }
+}
+
+export function mealPlan(day: ReturnType<typeof dailyPlan>, meal: { meal: string; headcountSource?: string }) {
+  const source = meal.headcountSource
+  if (source === 'daily') return day.total
+  if (source === 'travel') return day.present
+  if (source === 'home') return day.seats
+  if (source) return day.events.find((event) => event.id === source)?.count ?? day.present
+  // Home menus cover travelling guests, plus visitors for the matching function.
+  const ids = /breakfast/i.test(meal.meal) ? ['blue', 'haldi']
+    : /lunch/i.test(meal.meal) ? ['haldi', 'mehendi', 'sangeet']
+    : /dinner/i.test(meal.meal) ? ['lava'] : []
+  return Math.max(day.present, ...day.events.filter((event) => ids.includes(event.id)).map((event) => event.count))
 }

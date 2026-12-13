@@ -11,7 +11,7 @@ import { Planning } from './views/Planning'
 import { Home } from './views/Home'
 import { KapdaPage } from './views/Kapda'
 import { PeoplePage } from './views/People'
-import { HalwaiPage } from './views/Prep'
+import { HalwaiPage, TentPage } from './views/Prep'
 import { ReportsPage } from './views/Reports'
 import { RitualsPage } from './views/Rituals'
 import { RoomsPage } from './views/Rooms'
@@ -76,6 +76,7 @@ function page(path: string, entry?: string) {
   if (route === 'reports' || route.startsWith('reports/')) {
     return <ReportsPage section={route.split('/')[1] ?? 'guests'} />
   }
+  if (route === 'vivah/tent') return <TentPage />
   if (route === 'general') return <GeneralOverview />
   if (route === 'general/food' || route === 'general/food/prep') return <HalwaiPage part={route.endsWith('/prep') ? 'prep' : 'overview'} />
   if (route === 'general/guests' || route === 'general/guests/prep') return <PeoplePage part={route.endsWith('/prep') ? 'prep' : 'overview'} />

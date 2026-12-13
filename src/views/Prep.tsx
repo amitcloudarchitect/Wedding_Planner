@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { eatingSummary, mealHeadcount, presentGuests, travelSpan } from '../derive'
+import { Daily, SupplyNeeds } from './Daily'
+import { dailyPlan, mealPlan, eatingSummary, mealHeadcount, planningDates } from '../derive'
 import { formatDate, uid } from '../format'
 import { usePlanner } from '../store'
 import type { HalwaiDay, MenuMeal, TentItem } from '../types'
@@ -14,7 +15,7 @@ export function HalwaiPage({ part }: { part: 'overview' | 'prep' }) {
 function FoodOverview() {
   const { data } = usePlanner()
   const [openDates, setOpenDates] = useState<Record<string, boolean>>({})
-  const days = foodDays(data.halwai.days.map((day) => day.date), travelSpan(presentGuests(data)))
+  const days = planningDates(data)
   return (
     <>
       <PageHeader hindi="खाना" english="Food" />
@@ -22,14 +23,16 @@ function FoodOverview() {
       <SectionTabs base="general/food" part="overview" />
       <section className="panel">
         <h2>Who is eating</h2>
+        <p className="hint">Plan each function separately. Daily totals include visitors, who may only attend one meal. Actuals count named guests marked arrived.</p>
         {days.length === 0 ? <p className="note">No days yet.</p> : null}
         {days.map((date, index) => {
           const open = openDates[date] ?? index === 0
+          const day = dailyPlan(data, date)
           const menu = data.halwai.days.find((day) => day.date === date)
           return (
             <div className="fold-block" key={date}>
               <button type="button" className="fold-heading" aria-expanded={open} onClick={() => setOpenDates((current) => ({ ...current, [date]: !open }))}>
-                <span>{formatDate(date)}</span>
+                <span>{formatDate(date)}</span><span className="fold-meta">{day.total} guests</span>
                 <span className="fold-side">
                   <span className="fold-chev" aria-hidden="true">
                     {open ? '▾' : '▸'}
@@ -38,11 +41,12 @@ function FoodOverview() {
               </button>
               {open ? (
                 <div className="fold-body">
-                  <div className="sub">Planned: {eatingSummary(mealHeadcount(data, date, false))}</div>
+                  {day.events.map((event) => <div key={event.id}>{event.name} · {event.count} guests</div>)}
+                  <div className="sub">On travel dates · {day.present} total · {eatingSummary(mealHeadcount(data, date, false))}</div>
                   <div className="sub">Actual: {eatingSummary(mealHeadcount(data, date, true))}</div>
                   {(menu?.meals ?? []).map((meal) => (
                     <p key={meal.id}>
-                      <strong>{meal.meal || 'Meal'}</strong>
+                      <strong>{meal.meal || 'Meal'} · {mealPlan(day, meal)} guests</strong>
                       {meal.items.length ? ` — ${meal.items.join(', ')}` : ''}
                     </p>
                   ))}
@@ -56,10 +60,6 @@ function FoodOverview() {
   )
 }
 
-function foodDays(menuDates: string[], travelDates: string[]): string[] {
-  return [...new Set([...menuDates, ...travelDates].filter(Boolean))].sort()
-}
-
 function FoodEditor() {
   const { data, update } = usePlanner()
   const [editing, setEditing] = useState<HalwaiDay | null>(null)
@@ -68,6 +68,7 @@ function FoodEditor() {
       <PageHeader hindi="खाना" english="Food · Preparation" />
       <GeneralNav current="food" />
       <SectionTabs base="general/food" part="prep" />
+      <Daily />
       <section className="panel">
         <h2>Booking</h2>
         <div className="grid-2">
@@ -92,9 +93,10 @@ function FoodEditor() {
             <article className="person-card" key={day.id}>
               <div>
                 <h3>{day.date ? formatDate(day.date) : 'Date not set'}</h3>
+                {day.date && <div className="sub">{dailyPlan(data, day.date).total} guests that day</div>}
                 {(day.meals ?? []).map((meal) => (
                   <p key={meal.id}>
-                    <strong>{meal.meal || 'Meal'}</strong>
+                    <strong>{meal.meal || 'Meal'} · {mealPlan(dailyPlan(data, day.date), meal)} guests</strong>
                     {meal.items.length ? ` — ${meal.items.join(', ')}` : ' — no dishes yet'}
                   </p>
                 ))}
@@ -140,7 +142,9 @@ function FoodEditor() {
 }
 
 function MenuSheet({ day, onClose, onSave }: { day: HalwaiDay; onClose: () => void; onSave: (day: HalwaiDay) => void }) {
+  const { data } = usePlanner()
   const [draft, setDraft] = useState(day)
+  const counts = dailyPlan(data, draft.date)
   function patchMeal(id: string, patch: Partial<MenuMeal>) {
     setDraft({ ...draft, meals: draft.meals.map((meal) => (meal.id === id ? { ...meal, ...patch } : meal)) })
   }
@@ -150,6 +154,17 @@ function MenuSheet({ day, onClose, onSave }: { day: HalwaiDay; onClose: () => vo
       {draft.meals.map((meal) => (
         <div className="stay" key={meal.id}>
           <Field label="Meal" value={meal.meal} onChange={(name) => patchMeal(meal.id, { meal: name })} />
+          <label className="field">
+            <span>Meal headcount · {mealPlan(counts, meal)} guests</span>
+            <select className="bare" value={meal.headcountSource ?? ''} onChange={(event) => patchMeal(meal.id, { headcountSource: event.target.value })}>
+              <option value="">Auto · travel dates and home functions</option>
+              <option value="travel">Travel dates · {counts.present}</option>
+              <option value="home">Home gathering · {counts.seats}</option>
+              <option value="daily">All guests · {counts.total}</option>
+              {counts.events.map((event) => <option key={event.id} value={event.id}>{event.name} · {event.count}</option>)}
+            </select>
+            <small className="hint">Auto includes Blue Day or Haldi for breakfast, Haldi, Mehendi or Sangeet for lunch, and Lava for dinner. Select an external function separately.</small>
+          </label>
           <Field
             label="Dishes"
             textarea
@@ -214,22 +229,16 @@ export function TentPage({ embedded = false }: { embedded?: boolean }) {
         <PageHeader
           hindi="टेंट"
           english="Tent and linen"
-          lede="Dates and counts were not in the notes or the guest sheet, so the boxes start empty. Chairs, bed sheets, pillows, and blankets are here, and you can add anything else you are counting."
+          lede="Compare what you have arranged with guest and overnight estimates."
         />
       )}
       <section className="panel">
         <h2>{embedded ? 'Tent and linen' : 'Booking'}</h2>
-        {embedded ? (
-          <p className="note">Dates and counts start empty. Chairs, bed sheets, pillows, and blankets are here, and you can add anything else you are counting.</p>
-        ) : null}
         <div className="grid-2">
           <Field label="From" type="date" value={tent.from} onChange={(from) => update((draft) => (draft.tent.from = from))} />
           <Field label="To" type="date" value={tent.to} onChange={(to) => update((draft) => (draft.tent.to = to))} />
-          <NumberField label="Chairs" value={tent.chairs} onChange={(chairs) => update((draft) => (draft.tent.chairs = chairs))} />
-          <NumberField label="Bed sheets" value={tent.bedSheets} onChange={(bedSheets) => update((draft) => (draft.tent.bedSheets = bedSheets))} />
-          <NumberField label="Pillows" value={tent.pillows} onChange={(pillows) => update((draft) => (draft.tent.pillows = pillows))} />
-          <NumberField label="Blankets" value={tent.blankets} onChange={(blankets) => update((draft) => (draft.tent.blankets = blankets))} />
         </div>
+        <SupplyNeeds />
       </section>
       <section className="panel">
         <div className="panel-bar">

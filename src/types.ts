@@ -85,6 +85,7 @@ export interface SiddhantPlan {
 }
 
 export interface Person {
+  householdSize?: number | null
   id: string
   name: string
   group: string
@@ -120,6 +121,7 @@ export interface KapdaItem {
 }
 
 export interface MenuMeal {
+  headcountSource?: string
   id: string
   meal: string
   items: string[]
@@ -162,6 +164,8 @@ export interface TentItem {
 }
 
 export interface Tent {
+  tables?: number | null
+  seatsPerTable?: number | null
   from: string
   to: string
   chairs: number | null
@@ -201,7 +205,17 @@ export interface PlanEntry {
   status: TriStatus
 }
 
+export interface SpaceUse {
+  id: string
+  roomId: string
+  space: string
+  purpose: string
+  from: string
+  to: string
+}
+
 export interface PlannerData {
+  spaceUses?: SpaceUse[]
   venuePins?: Record<string, string>
   activities?: PlanEntry[]
   groomItems?: PlanEntry[]

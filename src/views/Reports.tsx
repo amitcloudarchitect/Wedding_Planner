@@ -1,7 +1,9 @@
 import { VenueLink } from '../VenueLink'
 import { useMemo, useState } from 'react'
-import { comingCount, eatingSummary, functionEstimate, guestTotal, mealHeadcount, plannedHeadcount } from '../derive'
-import { KIND_LABEL, STATUS_LABEL, assignmentLabel, formatDate, partySize, stayKey } from '../format'
+import { Daily } from './Daily'
+import { reservation } from '../spaces'
+import { dailyPlan, presentGuests, mealPlan, householdSize, comingCount, eatingSummary, functionEstimate, guestTotal, mealHeadcount, plannedHeadcount } from '../derive'
+import { KIND_LABEL, STATUS_LABEL, assignmentLabel, formatDate, stayKey } from '../format'
 import { FUNCTION_NAV, REPORT_NAV } from '../routes'
 import { statusCounts, taskRows } from '../status'
 import { usePlanner } from '../store'
@@ -30,9 +32,9 @@ export function ReportsPage({ section }: { section: string }) {
           </a>
         ))}
       </nav>
-      {current === 'guests' ? <GuestsReport /> : null}
+      {current === 'guests' ? <><Daily /><GuestsReport /></> : null}
       {current === 'names' ? <NamesReport /> : null}
-      {current === 'rooms' ? <RoomsReport /> : null}
+      {current === 'rooms' ? <><Daily /><RoomsReport /></> : null}
       {current === 'clothes' ? <ClothesReport /> : null}
       {current === 'food' ? <FoodReport /> : null}
       {current === 'tasks' ? <TasksReport /> : null}
@@ -53,13 +55,13 @@ function GuestsReport() {
       return `${person.name} ${person.group} ${names}`.toLowerCase().includes(q)
     })
   }, [data.people, query, only])
-  const counted = data.people.reduce((sum, person) => sum + (partySize(person) ?? 0), 0)
+  const counted = data.people.reduce((sum, person) => sum + householdSize(person), 0)
 
   return (
     <section className="panel">
       <div className="panel-bar">
         <h2>Guests by function</h2>
-        <a className="btn ghost tiny" href="#/general/guests">
+        <a className="btn ghost tiny" href="#/general/guests/prep">
           Edit guest list
         </a>
       </div>
@@ -74,7 +76,7 @@ function GuestsReport() {
         </div>
         <div className="stat">
           <b>{counted}</b>
-          <span>People counted</span>
+          <span>Known group members</span>
         </div>
       </div>
       <div className="search">
@@ -113,7 +115,7 @@ function GuestsReport() {
                     {listedCount(person, fn.id) || '—'}
                   </td>
                 ))}
-                <td data-label="Counted">{partySize(person) ?? '—'}</td>
+                <td data-label="Counted">{householdSize(person) || '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -164,7 +166,7 @@ function NamesReport() {
     <section className="panel">
       <div className="panel-bar">
         <h2>Named people</h2>
-        <a className="btn ghost tiny" href="#/general/guests">
+        <a className="btn ghost tiny" href="#/general/guests/prep">
           Edit guest list
         </a>
       </div>
@@ -193,7 +195,7 @@ function NamesReport() {
                 <td data-label="Household">{row.person.name}</td>
                 <td data-label="Arrived">{row.member.arrived ? 'Arrived' : 'Not arrived'}</td>
                 <td data-label="Group">{row.person.group}</td>
-                <td data-label="Room">{row.member.accommodationRequired === false ? 'Not required' : row.room ? row.room.code || row.room.name : '—'}</td>
+                <td data-label="Room">{row.member.accommodationRequired === false ? 'Not required' : row.room ? (row.room.code || row.room.name) + (reservation(data, row.room.id, row.member) ? ' · Move needed' : '') : '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -205,17 +207,19 @@ function NamesReport() {
 
 function RoomsReport() {
   const { data } = usePlanner()
-  const assigned = data.rooms.reduce((sum, room) => sum + room.stays.length, 0)
+  const guests = presentGuests(data).filter((guest) => guest.accommodationRequired)
+  const assigned = guests.filter((guest) => guest.room && !guest.conflict).length
+  const conflicts = guests.filter((guest) => guest.conflict).length
   return (
     <section className="panel">
       <div className="panel-bar">
         <h2>Accommodation</h2>
-        <a className="btn ghost tiny" href="#/general/rooms">
+        <a className="btn ghost tiny" href="#/general/rooms/prep">
           Edit rooms
         </a>
       </div>
       <p className="note">
-        {assigned} {assigned === 1 ? 'person is' : 'people are'} assigned across {data.rooms.length} rooms. Planned beds are people already assigned whose stay covers that day. Actual beds are those people marked Arrived. If nobody has arrived, actual occupied beds are 0.
+        {assigned} of {guests.length} guests covered for their full stay · {guests.length - assigned - conflicts} unassigned · {conflicts} need a move.
       </p>
       {data.rooms.map((room) => (
         <article className="person-card" key={room.id}>
@@ -237,6 +241,7 @@ function RoomsReport() {
                   {member ? ` · ${person?.name}` : stay.memberId ? '' : ' · household'}
                   {' · '}
                   {when}
+                  {member && reservation(data, room.id, member) && <strong> · Move needed</strong>}
                   {member ? (member.arrived ? ' · arrived' : ' · not arrived') : ''}
                 </div>
               )
@@ -333,6 +338,7 @@ function FoodReport() {
   const { data } = usePlanner()
   return (
     <>
+      <Daily />
       <section className="panel">
         <div className="panel-bar">
           <h2>Menus</h2>
@@ -352,12 +358,13 @@ function FoodReport() {
             <article className="person-card" key={day.id}>
               <div>
                 <h3>{day.date ? formatDate(day.date) : 'Date open'}</h3>
-                <div className="sub">Planned: {eatingSummary(planned)}</div>
+                <div className="sub">Daily estimate · {dailyPlan(data, day.date).total} guests</div>
+                <div className="sub">On travel dates · {eatingSummary(planned)}</div>
                 <div className="sub">Actual: {eatingSummary(actual)}</div>
                 {(day.meals ?? []).length === 0 ? <p>{day.menu || 'Menu not written yet.'}</p> : null}
                 {(day.meals ?? []).map((meal) => (
                   <p key={meal.id}>
-                    <strong>{meal.meal || 'Meal'}</strong>
+                    <strong>{meal.meal || 'Meal'} · {mealPlan(dailyPlan(data, day.date), meal)} guests</strong>
                     {meal.items.length ? ` — ${meal.items.join(', ')}` : ''}
                   </p>
                 ))}

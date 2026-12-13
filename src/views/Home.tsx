@@ -1,3 +1,4 @@
+import { Daily } from './Daily'
 import { VenueLink, VenuePins } from '../VenueLink'
 import { useState } from 'react'
 import { plannedHeadcount, presentGuests } from '../derive'
@@ -18,7 +19,7 @@ export function Home() {
   const other = statusCounts(tasks.filter((row) => row.area !== 'Clothes'))
   const guests = presentGuests(data)
   const needsBed = guests.filter((guest) => guest.accommodationRequired)
-  const assigned = needsBed.filter((guest) => guest.room).length
+  const assigned = needsBed.filter((guest) => guest.room && !guest.conflict).length
   const events = FUNCTION_NAV.flatMap((entry) => {
     const fn = data.functions.find((item) => item.id === entry.id)
     return fn ? [{ ...entry, count: plannedHeadcount(fn, data.people, data) }] : []
@@ -63,6 +64,7 @@ export function Home() {
             counts={{ done: assigned, progress: 0, open: needsBed.length - assigned }} />
         </div>
       </details>
+      <Daily />
       <details className="panel home-fold">
         <summary>Open actions <small>{open.length}</small></summary>
         {open.length === 0 ? <p className="note">Nothing on the lists is waiting.</p> : null}
@@ -77,7 +79,7 @@ export function Home() {
       </details>
 
       <details className="panel home-fold">
-        <summary>Expected guests</summary>
+        <summary>Guests by function</summary>
         <div className="panel-bar">
           <a className="btn ghost tiny" href="#/general/guests/prep">Guest list</a>
         </div>

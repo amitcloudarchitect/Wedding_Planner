@@ -1,3 +1,4 @@
+import { presentGuests, householdSize } from './derive'
 import { STATUS_LABEL, assignmentLabel, partySize } from './format'
 import { FUNCTION_NAV, functionSlug } from './routes'
 import type { PlannerData, TrackedItem, TriStatus } from './types'
@@ -137,6 +138,10 @@ export function openNotes(data: PlannerData): OpenNote[] {
     }
   }
 
+  const conflicts = presentGuests(data).filter((guest) => guest.accommodationRequired && guest.conflict)
+  if (conflicts.length) notes.push({ id: 'move', text: `Move ${conflicts.length} guests from reserved rooms`, href: '#/general/rooms/prep' })
+  const unknown = data.people.filter((row) => !row.members.length && row.name !== row.group && row.householdSize == null && !householdSize(row))
+  if (unknown.length) notes.push({ id: 'unknown-counts', text: `Confirm ${unknown.length} missing household counts`, href: '#/general/guests/prep' })
   const unnamed = data.people.filter((person) => (partySize(person) ?? 0) > 0 && person.members.length === 0)
   if (unnamed.length) {
     notes.push({

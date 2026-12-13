@@ -1,5 +1,7 @@
+import { reservation, spaceUses, useOn } from '../spaces'
+import { Spaces } from './Spaces'
 import { useState } from 'react'
-import { assignRoom, presentGuests, travelSpan } from '../derive'
+import { dailyPlan, assignRoom, presentGuests, travelSpan } from '../derive'
 import { KIND_LABEL, formatDate, guestGroups, peopleInGroup, stayKey, uid } from '../format'
 import { usePlanner } from '../store'
 import type { Person, Room, RoomStay } from '../types'
@@ -40,14 +42,18 @@ function RoomsEditor() {
     .map((member) => ({
       member, group: person.group.trim() || 'No group', room: roomByGuest.get(member.id),
     })))
-  const pending = guests.filter((guest) => !guest.room).length
+  const conflicts = new Map(guests.flatMap(({ member, room }) => {
+    const use = room && reservation(data, room.id, member)
+    return use ? [[member.id, use] as const] : []
+  }))
+  const pending = guests.filter((guest) => !guest.room || conflicts.has(guest.member.id)).length
   const assigned = guests.length - pending
   const current = guests.find((guest) => guest.member.id === selected)
   const target = data.rooms.find((room) => room.id === destination)
   const q = query.trim().toLowerCase()
   const groups = new Map<string, typeof guests>()
   for (const guest of guests) {
-    if (Boolean(guest.room) !== (view === 'assigned')) continue
+    if (Boolean(guest.room && !conflicts.has(guest.member.id)) !== (view === 'assigned')) continue
     const label = guest.room ? roomLabel(guest.room) : ''
     if (!`${guest.member.name} ${guest.group} ${label}`.toLowerCase().includes(q)) continue
     const rows = groups.get(guest.group) ?? []
@@ -61,7 +67,7 @@ function RoomsEditor() {
   }
 
   function confirmRoom() {
-    if (!current || !target || target.id === current.room?.id) return
+    if (!current || !target || reservation(data, target.id, current.member) || target.id === current.room?.id) return
     update((plan) => assignRoom(plan, current.member.id, target.id))
     setNotice(`${current.member.name} ${current.room ? 'moved' : 'assigned'} to ${roomLabel(target)}.`)
     setSelected('')
@@ -72,6 +78,7 @@ function RoomsEditor() {
       <PageHeader hindi="ठहराव" english="Accommodation · Preparation" />
       <GeneralNav current="rooms" />
       <SectionTabs base="general/rooms" part="prep" />
+      <Spaces />
       <section className="panel room-work">
         <div aria-live="polite">
           <h2>{!guests.length ? 'No accommodation requested' : pending
@@ -80,6 +87,7 @@ function RoomsEditor() {
           <p className="note">{assigned} of {guests.length} guests requiring accommodation assigned</p>
           <span className="guest-track"><i style={{ width: `${100 * assigned / Math.max(guests.length, 1)}%` }} /></span>
         </div>
+        {!!conflicts.size && <p className="room-notice">{pending - conflicts.size} unassigned · {conflicts.size} need a move because their room is reserved. Open Pending to move them.</p>}
         <div className="room-switch" role="group" aria-label="Room planning">
           {(['pending', 'assigned', 'rooms'] as const).map((tab) => (
             <button key={tab} aria-pressed={view === tab} onClick={() => {
@@ -101,13 +109,14 @@ function RoomsEditor() {
           {!groups.size && <p className="hint">{q ? 'No matches. Try another name or group.' :
             view === 'pending' ? 'No guests are waiting for a room.' : 'No guests assigned yet.'}</p>}
           {[...groups].map(([group, rows]) => (
-            <details key={view + group + Boolean(q)} open={!!q || groups.size === 1} className="room-family">
+            <details key={view + group + Boolean(q)} open={!!q || groups.size === 1 || rows.some(({ member }) => conflicts.has(member.id))} className="room-family">
               <summary>{group}<span>{rows.length} {view}</span></summary>
               {rows.map(({ member, room }) => (
                 <article className="allocation" key={member.id}>
                   <div>
                     <strong>{member.name}</strong>
                     {room && <div className="room-current">{roomLabel(room)}</div>}
+                    {conflicts.has(member.id) && <div className="conflict">Move needed · {conflicts.get(member.id)?.purpose}</div>}
                     <div className="sub">{travelLine(member)}</div>
                   </div>
                   <button className="btn tiny" disabled={!data.rooms.length} onClick={() => chooseRoom(member.id)}>
@@ -129,7 +138,7 @@ function RoomsEditor() {
           <select className="bare" value={destination} onChange={(event) => setDestination(event.target.value)}>
             <option value="">Choose a room</option>
             {data.rooms.filter((room) => room.id !== current.room?.id).map((room) => (
-              <option key={room.id} value={room.id}>{roomLabel(room)} · {room.stays.length ? `${room.stays.length} assigned` : 'Empty'}</option>
+              <option key={room.id} disabled={!!reservation(data, room.id, current.member)} value={room.id}>{roomLabel(room)} · {reservation(data, room.id, current.member)?.purpose || (room.stays.length ? `${room.stays.length} assigned` : 'Empty')}</option>
             ))}
           </select>
         </label>
@@ -146,7 +155,7 @@ function RoomsEditor() {
             </div>
           })}
         </>}
-        <button className="btn" disabled={!target || target.id === current.room?.id} onClick={confirmRoom}>
+        <button className="btn" disabled={!target || !!reservation(data, target.id, current.member) || target.id === current.room?.id} onClick={confirmRoom}>
           {current.room ? 'Move guest' : 'Assign room'}
         </button>
       </Sheet>}
@@ -165,6 +174,9 @@ function RoomsEditor() {
                 <button type="button" className="fold-heading room" aria-expanded={open} onClick={() => setOpenRooms((current) => ({ ...current, [room.id]: !open }))}>
                   <span>
                     {roomLabel(room)}
+                    {spaceUses(data).filter((use) => use.roomId === room.id).map((use) => (
+                      <span key={use.id} className="sub"> · {use.purpose}{use.from && ' from ' + formatDate(use.from, true)}{use.to && ' through ' + formatDate(use.to, true)}</span>
+                    ))}
                     <span className="fold-meta">{room.stays.length === 0 ? 'Empty' : room.stays.length === 1 ? '1 person' : `${room.stays.length} people`}</span>
                   </span>
                   <span className="fold-chev" aria-hidden="true">
@@ -180,7 +192,10 @@ function RoomsEditor() {
                     className="btn ghost tiny"
                     onClick={() => {
                       if (window.confirm(`Remove ${room.name || room.code}?`)) {
-                        update((draft) => (draft.rooms = draft.rooms.filter((row) => row.id !== room.id)))
+                        update((draft) => {
+                          draft.spaceUses = spaceUses(draft).filter((use) => use.roomId !== room.id)
+                          draft.rooms = draft.rooms.filter((row) => row.id !== room.id)
+                        })
                       }
                     }}
                   >
@@ -235,10 +250,10 @@ function RoomsEditor() {
 function RoomDashboard() {
   const { data } = usePlanner()
   const [openRows, setOpenRows] = useState<Record<string, boolean>>({})
-  const assigned = new Set<string>()
+  const assigned = new Map<string, string>()
   for (const room of data.rooms) {
     for (const stay of room.stays) {
-      if (stay.memberId) assigned.add(stay.memberId)
+      if (stay.memberId) assigned.set(stay.memberId, room.id)
     }
   }
   const counts = new Map<string, { planned: DashPerson[]; pending: DashPerson[] }>()
@@ -251,7 +266,7 @@ function RoomDashboard() {
       seen.add(member.id)
       const row = counts.get(group) ?? { planned: [], pending: [] }
       const entry = { id: member.id, label: `${member.name} · ${person.name}` }
-      if (assigned.has(member.id)) row.planned.push(entry)
+      if (assigned.has(member.id) && !reservation(data, assigned.get(member.id)!, member)) row.planned.push(entry)
       else row.pending.push(entry)
       counts.set(group, row)
     }
@@ -371,9 +386,10 @@ function StayDays() {
       {days.length === 0 ? <p className="note">No stay dates yet.</p> : null}
       {days.map((date, index) => {
         const open = openDates[date] ?? index === 0
+        const demand = dailyPlan(data, date)
         const rooms = data.rooms.map((room) => ({
           room,
-          staying: room.stays.filter((stay) => coversDate(data.people, stay, date)),
+          staying: useOn(data, room.id, date) ? [] : room.stays.filter((stay) => coversDate(data.people, stay, date)),
         }))
         const planned = rooms.reduce((sum, row) => sum + row.staying.length, 0)
         const actual = rooms.reduce(
@@ -391,7 +407,7 @@ function StayDays() {
               <span>{formatDate(date)}</span>
               <span className="fold-side">
                 <span className="fold-meta">
-                  {planned} planned · {actual} actual
+                  {demand.beds} needed · {planned} covered
                 </span>
                 <span className="fold-chev" aria-hidden="true">
                   {open ? '▾' : '▸'}
@@ -400,7 +416,7 @@ function StayDays() {
             </button>
             {open ? (
               <div className="fold-body">
-                <div className="sub">Planned: {bedCount(planned)}</div>
+                <div className="sub">{demand.beds - planned} beds still needed · Departure day excluded</div>
                 <div className="sub">Actual: {bedCount(actual)}</div>
                 {rooms.map(({ room, staying }) => {
                   const key = `${date}:${room.id}`
@@ -414,7 +430,7 @@ function StayDays() {
                         onClick={() => setOpenRooms((current) => ({ ...current, [key]: !roomOpen }))}
                       >
                         <span>
-                          {roomLabel(room)}
+                          {roomLabel(room)} {useOn(data, room.id, date)?.purpose}
                           <span className="fold-meta">{staying.length === 1 ? '1 person' : `${staying.length} people`}</span>
                         </span>
                         <span className="fold-chev" aria-hidden="true">
@@ -460,7 +476,7 @@ function coversDate(people: Person[], stay: RoomStay, date: string): boolean {
   const member = memberFor(people, stay)
   if (!member || (!member.arrival && !member.departure)) return false
   if (member.arrival && date < member.arrival) return false
-  if (member.departure && date > member.departure) return false
+  if (member.departure && date >= member.departure) return false
   return true
 }
 
@@ -487,6 +503,7 @@ function RoomSheet({
   onClose: () => void
   onSave: (room: Room) => void
 }) {
+  const { data } = usePlanner()
   const [draft, setDraft] = useState(room)
   const [group, setGroup] = useState('')
   const [picked, setPicked] = useState<string[]>([])
@@ -500,7 +517,7 @@ function RoomSheet({
       if (stay.memberId) assignedElsewhere.add(stay.memberId)
     }
   }
-  const nameChoices = inGroup.filter((row) => !taken.has(row.member.id) && !assignedElsewhere.has(row.member.id))
+  const nameChoices = inGroup.filter((row) => !reservation(data, room.id, row.member) && !taken.has(row.member.id) && !assignedElsewhere.has(row.member.id))
 
   function patchStay(key: string, patch: Partial<RoomStay>) {
     setDraft({
@@ -524,6 +541,13 @@ function RoomSheet({
   }
 
   function saveRoom() {
+    if (draft.stays.some((stay) => {
+      const member = memberFor(people, stay)
+      return member && !room.stays.some((old) => old.memberId === stay.memberId) && reservation(data, room.id, member)
+    })) {
+      window.alert('This room is reserved during the selected stay.')
+      return
+    }
     const missing = draft.stays.filter((stay) => {
       const person = people.find((row) => row.id === stay.personId)
       return person != null && person.members.length > 0 && !stay.memberId
@@ -603,7 +627,9 @@ function RoomSheet({
         {group && inGroup.length === 0 ? <small className="hint">No named guests in this group require accommodation.</small> : null}
         {group && inGroup.length > 0 && nameChoices.length === 0 ? (
           <small className="hint">
-            {inGroup.some((row) => assignedElsewhere.has(row.member.id))
+            {inGroup.some((row) => reservation(data, room.id, row.member))
+              ? 'This room is reserved during guest stays. Check Room & space uses.'
+              : inGroup.some((row) => assignedElsewhere.has(row.member.id))
               ? 'Everyone needing accommodation in this group already has a room.'
               : 'Everyone needing accommodation in this group is already in this room.'}
           </small>
