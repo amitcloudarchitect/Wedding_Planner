@@ -137,11 +137,11 @@ export function openNotes(data: PlannerData): OpenNote[] {
   for (const entry of FUNCTION_NAV) {
     const fn = data.functions.find((item) => item.id === entry.id)
     if (!fn) continue
-    const href = `#/${functionSlug(fn.id)}`
+    const href = `#/${functionSlug(fn.id)}/prep`
     if (!fn.date) notes.push({ id: `date-${fn.id}`, text: `${entry.label} has no date`, href })
     if (!fn.venue.trim()) notes.push({ id: `venue-blank-${fn.id}`, text: `${entry.label} has no venue`, href })
     if (fn.venueBooking !== 'done') {
-      notes.push({ id: `book-${fn.id}`, text: `${entry.label} venue booking is ${STATUS_LABEL[fn.venueBooking].toLowerCase()}`, href: href + "/prep" })
+      notes.push({ id: `book-${fn.id}`, text: `${entry.label} venue booking is ${STATUS_LABEL[fn.venueBooking].toLowerCase()}`, href })
     }
   }
 

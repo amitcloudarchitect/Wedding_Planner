@@ -11,7 +11,7 @@ const PREP: Record<Exclude<FunctionId, 'siddhant'>, string> = {
   mehendi: 'Purchase and decoration. Track items and their status.',
   haldi: 'Purchase and decoration. Track items and their status.',
   sangeet: 'Add what this evening still needs, then mark each task.',
-  blue: 'Add what Blue Day still needs. The dress code stays on the overview.',
+  blue: 'Add what Blue Day still needs. Set the dress code below.',
   lava: 'Add what Lava bhujai & Kumram still needs, then mark each task.',
   shaadi: 'Invitations, the card, saman, and the tent. Each list can be added to, edited, and removed.',
 }
@@ -39,15 +39,22 @@ export function FunctionPage({ id, part }: { id: Exclude<FunctionId, 'siddhant'>
       {part === 'overview' && <Ceremonies selected={fn} />}
       {part === 'prep' && <Booking fn={fn} />}
       <PartNav slug={functionSlug(id)} part={part} />
-      {part === 'overview' ? (
+      {part === 'overview' && id === 'shaadi' && <>
+        <GuestEstimate functionId="shaadi" readOnly />
+        <section className="panel">
+          <h2>The evening</h2>
+          {data.schedule.map(item => <div className="gl-line" key={item.id}>
+            <strong>{item.time}</strong> {item.label}
+          </div>)}
+          {!data.schedule.length && <p>Schedule to be confirmed.</p>}
+        </section>
+      </>}
+      {part === 'prep' && (
         <>
           <FunctionEditor id={id} />
           {id === 'shaadi' ? <GuestEstimate functionId="shaadi" /> : null}
           {id === 'shaadi' ? <Evening /> : null}
           {id === 'blue' ? <DressCode /> : null}
-        </>
-      ) : (
-        <>
           {id === 'mehendi' ? <EventLists purchaseKey="mehendiPurchase" decorKey="mehendiDecor" /> : null}
           {id === 'haldi' ? <EventLists purchaseKey="haldiPurchase" decorKey="haldiDecor" /> : null}
           {id === 'shaadi' ? (

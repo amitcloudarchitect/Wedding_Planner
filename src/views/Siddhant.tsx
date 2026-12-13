@@ -19,6 +19,8 @@ export function SiddhantPage({ part }: { part: 'overview' | 'prep' }) {
         />
         {fn && <Booking fn={fn} />}
         <PartNav slug="siddhant" part="prep" />
+        <FunctionEditor id="siddhant" />
+        <GuestEstimate functionId="siddhant" />
         <section className="panel">
           <h2>Cards and stickers</h2>
           <div className="grid-3">
@@ -56,8 +58,7 @@ export function SiddhantPage({ part }: { part: 'overview' | 'prep' }) {
       <details className="panel home-fold"><summary>Invitation card</summary><figure className="card-photo">
         <img src="/siddhant-card.jpg" alt="Siddhant card for Aditi and Shivesh, New Delhi" />
       </figure></details>
-      <FunctionEditor id="siddhant" />
-      <GuestEstimate functionId="siddhant" />
+      <GuestEstimate functionId="siddhant" readOnly />
     </>
   )
 }
