@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Daily, SupplyNeeds } from './Daily'
-import { dailyPlan, mealPlan, eatingSummary, mealHeadcount, planningDates } from '../derive'
+import { dailyPlan, mealLabel, planningEnd, withBuffer, eatingSummary, mealHeadcount, planningDates } from '../derive'
 import { formatDate, uid } from '../format'
 import { usePlanner } from '../store'
 import type { HalwaiDay, MenuMeal, TentItem } from '../types'
@@ -23,7 +23,7 @@ function FoodOverview() {
       <SectionTabs base="general/food" part="overview" />
       <section className="panel">
         <h2>Who is eating</h2>
-        <p className="hint">Plan each function separately. Daily totals include visitors, who may only attend one meal. Actuals count named guests marked arrived.</p>
+        <p className="hint">Home meals use the same daily headcount unless you choose a different source. Portion estimates include 10% extra. External functions are shown separately. Actuals count named guests marked arrived.</p>
         {days.length === 0 ? <p className="note">No days yet.</p> : null}
         {days.map((date, index) => {
           const open = openDates[date] ?? index === 0
@@ -41,12 +41,13 @@ function FoodOverview() {
               </button>
               {open ? (
                 <div className="fold-body">
-                  {day.events.map((event) => <div key={event.id}>{event.name} · {event.count} guests</div>)}
+                  {day.events.map((event) => <div key={event.id}>{event.name} · {event.count} guests · {withBuffer(event.count)} portions</div>)}
+                  <div className="room-current">Home · {day.diners} diners · {day.portions} portions per meal</div>
                   <div className="sub">On travel dates · {day.present} total · {eatingSummary(mealHeadcount(data, date, false))}</div>
                   <div className="sub">Actual: {eatingSummary(mealHeadcount(data, date, true))}</div>
                   {(menu?.meals ?? []).map((meal) => (
                     <p key={meal.id}>
-                      <strong>{meal.meal || 'Meal'} · {mealPlan(day, meal)} guests</strong>
+                      <strong>{meal.meal || 'Meal'} · {mealLabel(day, meal)}</strong>
                       {meal.items.length ? ` — ${meal.items.join(', ')}` : ''}
                     </p>
                   ))}
@@ -71,6 +72,7 @@ function FoodEditor() {
       <Daily />
       <section className="panel">
         <h2>Booking</h2>
+        <p className="hint">Planning ends on {formatDate(planningEnd)}. Later menus and booking dates are retained for reference.</p>
         <div className="grid-2">
           <Field label="From" type="date" value={data.halwai.from} onChange={(from) => update((draft) => (draft.halwai.from = from))} />
           <Field label="To" type="date" value={data.halwai.to} onChange={(to) => update((draft) => (draft.halwai.to = to))} />
@@ -93,10 +95,10 @@ function FoodEditor() {
             <article className="person-card" key={day.id}>
               <div>
                 <h3>{day.date ? formatDate(day.date) : 'Date not set'}</h3>
-                {day.date && <div className="sub">{dailyPlan(data, day.date).total} guests that day</div>}
+                {day.date && <div className="sub">{day.date > planningEnd ? 'Outside planning dates' : dailyPlan(data, day.date).total + ' guests that day'}</div>}
                 {(day.meals ?? []).map((meal) => (
                   <p key={meal.id}>
-                    <strong>{meal.meal || 'Meal'} · {mealPlan(dailyPlan(data, day.date), meal)} guests</strong>
+                    <strong>{meal.meal || 'Meal'}{day.date && day.date <= planningEnd && ' · ' + mealLabel(dailyPlan(data, day.date), meal)}</strong>
                     {meal.items.length ? ` — ${meal.items.join(', ')}` : ' — no dishes yet'}
                   </p>
                 ))}
@@ -154,17 +156,17 @@ function MenuSheet({ day, onClose, onSave }: { day: HalwaiDay; onClose: () => vo
       {draft.meals.map((meal) => (
         <div className="stay" key={meal.id}>
           <Field label="Meal" value={meal.meal} onChange={(name) => patchMeal(meal.id, { meal: name })} />
-          <label className="field">
-            <span>Meal headcount · {mealPlan(counts, meal)} guests</span>
+          {draft.date && draft.date <= planningEnd && <label className="field">
+            <span>Meal headcount · {mealLabel(counts, meal)}</span>
             <select className="bare" value={meal.headcountSource ?? ''} onChange={(event) => patchMeal(meal.id, { headcountSource: event.target.value })}>
-              <option value="">Auto · travel dates and home functions</option>
+              <option value="">Auto · home dining · {counts.diners}</option>
               <option value="travel">Travel dates · {counts.present}</option>
-              <option value="home">Home gathering · {counts.seats}</option>
+              {meal.headcountSource === 'home' && <option value="home">Home gathering · {counts.diners}</option>}
               <option value="daily">All guests · {counts.total}</option>
               {counts.events.map((event) => <option key={event.id} value={event.id}>{event.name} · {event.count}</option>)}
             </select>
-            <small className="hint">Auto includes Blue Day or Haldi for breakfast, Haldi, Mehendi or Sangeet for lunch, and Lava for dinner. Select an external function separately.</small>
-          </label>
+            <small className="hint">Auto uses the same home count throughout the day. Choose a function only for a separate meal. Portions include 10% extra.</small>
+          </label>}
           <Field
             label="Dishes"
             textarea

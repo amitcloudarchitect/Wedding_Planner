@@ -1,7 +1,7 @@
 import { reservation, spaceUses, useOn } from '../spaces'
 import { Spaces } from './Spaces'
 import { useState } from 'react'
-import { dailyPlan, assignRoom, presentGuests, travelSpan } from '../derive'
+import { dailyPlan, planningEnd, assignRoom, presentGuests, travelSpan } from '../derive'
 import { KIND_LABEL, formatDate, guestGroups, peopleInGroup, stayKey, uid } from '../format'
 import { usePlanner } from '../store'
 import type { Person, Room, RoomStay } from '../types'
@@ -376,7 +376,7 @@ function DashRow({
 
 function StayDays() {
   const { data } = usePlanner()
-  const days = travelSpan(presentGuests(data).filter((guest) => guest.accommodationRequired))
+  const days = travelSpan(presentGuests(data).filter((guest) => guest.accommodationRequired)).filter((date) => date <= planningEnd)
   const [openDates, setOpenDates] = useState<Record<string, boolean>>({})
   const [openRooms, setOpenRooms] = useState<Record<string, boolean>>({})
 

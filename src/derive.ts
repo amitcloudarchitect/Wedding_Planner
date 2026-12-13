@@ -264,13 +264,20 @@ export function householdSize(person: Person) {
   return named || Math.max(0, person.householdSize ?? 0, ...Object.values(person.attendance).map((n) => n ?? 0))
 }
 
+export const planningEnd = '2027-02-24'
+export const defaultBatches = 4
+
+export function withBuffer(count: number) {
+  return Math.ceil(count * 11 / 10)
+}
+
 export function planningDates(data: PlannerData) {
   return [...new Set([
     ...travelSpan(presentGuests(data)),
     ...data.functions.map((fn) => fn.date),
     ...data.extraEvents.map((event) => event.date),
     ...data.halwai.days.map((day) => day.date),
-  ].filter(Boolean))].sort()
+  ].filter((date) => date && date <= planningEnd))].sort()
 }
 
 export function dailyPlan(data: PlannerData, date: string) {
@@ -294,23 +301,28 @@ export function dailyPlan(data: PlannerData, date: string) {
   const usable = new Set(data.rooms.filter((room) => !useOn(data, room.id, date)).flatMap((room) => room.stays.map((stay) => stay.memberId)))
   const beds = overnight.length
   const assigned = overnight.filter((guest) => usable.has(guest.memberId)).length
-  const seats = Math.max(present.length, ...events.filter((event) => {
+  const diners = Math.max(present.length, ...events.filter((event) => {
     const fn = functions.find((item) => item.id === event.id)
     return !fn || /mallik ni[wv]as/i.test(fn.venue)
   }).map((event) => event.count))
+  const batches = Math.max(1, Math.floor(data.tent.diningBatches || defaultBatches))
+  const portions = withBuffer(diners)
+  const seats = Math.ceil(portions / batches)
+  const linen = withBuffer(beds)
   const tables = Math.ceil(seats / Math.max(1, Math.floor(data.tent.seatsPerTable || 6)))
-  return { date, events, named, households, groom, total, beds, assigned, seats, tables, present: present.length }
+  return { date, events, named, households, groom, total, beds, assigned, diners, batches, portions, linen, seats, tables, present: present.length }
 }
 
 export function mealPlan(day: ReturnType<typeof dailyPlan>, meal: { meal: string; headcountSource?: string }) {
   const source = meal.headcountSource
   if (source === 'daily') return day.total
   if (source === 'travel') return day.present
-  if (source === 'home') return day.seats
-  if (source) return day.events.find((event) => event.id === source)?.count ?? day.present
-  // Home menus cover travelling guests, plus visitors for the matching function.
-  const ids = /breakfast/i.test(meal.meal) ? ['blue', 'haldi']
-    : /lunch/i.test(meal.meal) ? ['haldi', 'mehendi', 'sangeet']
-    : /dinner/i.test(meal.meal) ? ['lava'] : []
-  return Math.max(day.present, ...day.events.filter((event) => ids.includes(event.id)).map((event) => event.count))
+  if (source === 'home') return day.diners
+  if (source) return day.events.find((event) => event.id === source)?.count ?? day.diners
+  return day.diners
+}
+
+export function mealLabel(day: ReturnType<typeof dailyPlan>, meal: { meal: string; headcountSource?: string }) {
+  const guests = mealPlan(day, meal)
+  return `${guests} guests · ${withBuffer(guests)} portions`
 }

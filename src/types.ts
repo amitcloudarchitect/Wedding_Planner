@@ -165,6 +165,7 @@ export interface TentItem {
 
 export interface Tent {
   tables?: number | null
+  diningBatches?: number | null
   seatsPerTable?: number | null
   from: string
   to: string

@@ -2,7 +2,7 @@ import { VenueLink } from '../VenueLink'
 import { useMemo, useState } from 'react'
 import { Daily } from './Daily'
 import { reservation } from '../spaces'
-import { dailyPlan, presentGuests, mealPlan, householdSize, comingCount, eatingSummary, functionEstimate, guestTotal, mealHeadcount, plannedHeadcount } from '../derive'
+import { dailyPlan, presentGuests, mealLabel, planningEnd, householdSize, comingCount, eatingSummary, functionEstimate, guestTotal, mealHeadcount, plannedHeadcount } from '../derive'
 import { KIND_LABEL, STATUS_LABEL, assignmentLabel, formatDate, stayKey } from '../format'
 import { FUNCTION_NAV, REPORT_NAV } from '../routes'
 import { statusCounts, taskRows } from '../status'
@@ -336,22 +336,23 @@ function ClothesReport() {
 
 function FoodReport() {
   const { data } = usePlanner()
+  const menus = data.halwai.days.filter((day) => day.date <= planningEnd)
   return (
     <>
       <Daily />
       <section className="panel">
         <div className="panel-bar">
           <h2>Menus</h2>
-          <a className="btn ghost tiny" href="#/general/food">
+          <a className="btn ghost tiny" href="#/general/food/prep">
             Edit food
           </a>
         </div>
         <p className="note">
           Cook booked {data.halwai.from ? formatDate(data.halwai.from) : 'from an open date'}
-          {data.halwai.to ? ` to ${formatDate(data.halwai.to)}` : ''}. {data.halwai.days.length} menu days.
+          {data.halwai.to ? ` to ${formatDate(data.halwai.to)}` : ''}. {menus.length} menu days through {formatDate(planningEnd)}.
         </p>
-        {data.halwai.days.length === 0 ? <div className="empty">No menu days yet.</div> : null}
-        {data.halwai.days.map((day) => {
+        {menus.length === 0 ? <div className="empty">No menu days yet.</div> : null}
+        {menus.map((day) => {
           const planned = mealHeadcount(data, day.date, false)
           const actual = mealHeadcount(data, day.date, true)
           return (
@@ -364,7 +365,7 @@ function FoodReport() {
                 {(day.meals ?? []).length === 0 ? <p>{day.menu || 'Menu not written yet.'}</p> : null}
                 {(day.meals ?? []).map((meal) => (
                   <p key={meal.id}>
-                    <strong>{meal.meal || 'Meal'} · {mealPlan(dailyPlan(data, day.date), meal)} guests</strong>
+                    <strong>{meal.meal || 'Meal'} · {mealLabel(dailyPlan(data, day.date), meal)}</strong>
                     {meal.items.length ? ` — ${meal.items.join(', ')}` : ''}
                   </p>
                 ))}

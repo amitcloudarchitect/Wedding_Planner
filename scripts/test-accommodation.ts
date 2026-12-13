@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { createSeed } from '../src/seed'
 import { normalize } from '../src/store'
-import { dailyPlan, householdSize, mealPlan, assignRoom, assignedGuests, mealHeadcount } from '../src/derive'
+import { dailyPlan, withBuffer, planningDates, householdSize, mealPlan, assignRoom, assignedGuests, mealHeadcount } from '../src/derive'
 
 const date = '2027-02-20'
 const plan = createSeed()
@@ -63,3 +63,14 @@ assert.equal(dailyPlan(saved, '2027-02-22').present, 2)
 assignRoom(saved, 'B', 'second')
 assignRoom(saved, 'B', 'room')
 assert.equal(saved.rooms[1].stays.length, 1)
+
+assert.equal(withBuffer(120), 132)
+assert.equal(withBuffer(121), 134)
+assert.equal(withBuffer(440), 484)
+assert.equal(firstDay.batches, 4)
+assert.equal(firstDay.linen, 2)
+assert.equal(firstDay.seats, Math.ceil(firstDay.portions / 4))
+assert.equal(mealPlan(firstDay, { meal: 'Breakfast' }), mealPlan(firstDay, { meal: 'Dinner' }))
+assert.ok(planningDates(saved).every((day) => day <= '2027-02-24'))
+saved.people[0].members[1].kind = 'boy'
+assert.equal(dailyPlan(saved, date).beds, 1)

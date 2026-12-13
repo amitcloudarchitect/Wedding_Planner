@@ -1,4 +1,4 @@
-import { dailyPlan, planningDates } from '../derive'
+import { dailyPlan, defaultBatches, planningDates, withBuffer } from '../derive'
 import { formatDate } from '../format'
 import { usePlanner } from '../store'
 import { NumberField } from '../ui'
@@ -8,7 +8,7 @@ export function Daily({ expanded = false }: { expanded?: boolean }) {
   return (
     <details className="panel home-fold" open={expanded}>
       <summary>Daily guest counts</summary>
-      <p className="hint">Guests include visitors and people staying through the day. Open a date for food, seating and overnight needs.</p>
+      <p className="hint">Guests include visitors and people staying through the day. Food, chairs and linen include 10% extra, rounded up. Function estimates are separate and should not be added together.</p>
       {planningDates(data).map((date) => {
         const day = dailyPlan(data, date)
         return <details className="daily-row" key={date}>
@@ -18,11 +18,11 @@ export function Daily({ expanded = false }: { expanded?: boolean }) {
           </summary>
           <div className="daily-body">
             <div>{day.named} named · {day.households} from household counts · {day.groom} groom’s side</div>
-            {day.events.map((event) => <div key={event.id}>{event.name} · {event.count}</div>)}
-            <div>Food · {day.present} on travel dates. Plan separately for each function above.</div>
-            <div>Home dining · {day.seats} chairs · {day.tables} tables</div>
+            {day.events.map((event) => <div key={event.id}>{event.name} · {event.count} guests · {withBuffer(event.count)} portions</div>)}
+            <div>Home food · {day.diners} diners · {day.portions} portions per meal</div>
+            <div>Dining in {day.batches} {day.batches === 1 ? 'batch' : 'batches'} · {day.seats} chairs · {day.tables} tables</div>
             <div>Overnight · {day.assigned} covered · {day.beds - day.assigned} still needed</div>
-            <div>Bed sheets, blankets and pillows · {day.beds} each</div>
+            <div>Bed sheets, blankets and pillows · {day.linen} each</div>
           </div>
         </details>
       })}
@@ -41,17 +41,19 @@ export function SupplyNeeds() {
   const tent = data.tent
   const days = planningDates(data).filter((date) => (!tent.from || date >= tent.from) && (!tent.to || date <= tent.to))
     .map((date) => dailyPlan(data, date))
-  const beds = Math.max(0, ...days.map((day) => day.beds))
+  const linen = Math.max(0, ...days.map((day) => day.linen))
   const items = [
     ['Chairs', 'chairs', Math.max(0, ...days.map((day) => day.seats))],
     ['Dining tables', 'tables', Math.max(0, ...days.map((day) => day.tables))],
-    ['Bed sheets', 'bedSheets', beds], ['Blankets', 'blankets', beds], ['Pillows', 'pillows', beds],
+    ['Bed sheets', 'bedSheets', linen], ['Blankets', 'blankets', linen], ['Pillows', 'pillows', linen],
   ] as const
   return <>
+    <NumberField label="Dining batches" value={tent.diningBatches ?? defaultBatches}
+      onChange={(n) => update((plan) => { plan.tent.diningBatches = n ? Math.max(1, Math.floor(n)) : null })} />
     <NumberField label="Seats per dining table (default 6)" value={tent.seatsPerTable ?? null}
       onChange={(n) => update((plan) => { plan.tent.seatsPerTable = n ? Math.max(1, Math.floor(n)) : null })} />
     <h3>Peak requirements</h3>
-    <p className="hint">For the selected dates, allow one chair per guest at the largest home gathering, and one set of linen per overnight guest, including pending assignments. External venues are separate. Enter quantities arranged below.</p>
+    <p className="hint">Home seating is divided across dining batches. Every overnight guest, including each child, needs a separate bed and linen set. Chairs and linen include 10% extra. Tables are rounded up to seat everyone in a batch. Enter the quantities arranged below.</p>
     {!days.length && <p role="alert">No planned dates in this range.</p>}
     <div className="grid-2">
       {items.map(([label, key, need]) => (
