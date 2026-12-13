@@ -1,6 +1,19 @@
 import { useState } from 'react'
 import { FUNCTION_NAV, PLANNING_NAV, REPORT_NAV } from './routes'
 
+const icons: Record<string,string> = {
+  home: 'M3 11 12 3l9 8v10h-6v-7H9v7H3Z',
+  day: 'M3 6h18v15H3zM7 3v6m10-6v6M3 11h18M8 16h3',
+  functions: 'M12 20C3 20 2 13 2 9q10 1 10 11Zm0 0Q12 10 22 9q0 11-10 11ZM7 10q1-4 5-8 4 4 5 8',
+  planning: 'M3 5Q8 3 12 6q4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 6v15',
+  general: 'M8 5H4v16h16V5h-4M8 3h8v5H8ZM8 14l3 3 5-6',
+  reports: 'M3 21h18M5 17v-6h3v6Zm6 0V4h3v13Zm6 0V8h3v9Z',
+}
+
+function MenuIcon({ id }: { id: string }) {
+  return <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" strokeLinecap="round"><path d={icons[id]}/></svg>
+}
+
 interface NavNode {
   id: string
   label: string
@@ -110,7 +123,7 @@ function NavList({
                 aria-expanded={open}
                 onClick={() => setManual({ ...manual, [item.id]: !open })}
               >
-                <span>{item.label}</span>
+                {!nested && <MenuIcon id={item.id} />}<span>{item.label}</span>
                 <span className="chev" aria-hidden="true">
                   {open ? '▾' : '▸'}
                 </span>
@@ -124,7 +137,7 @@ function NavList({
         return (
           <li key={item.id}>
             <a className={`nav-link ${item.href && isCurrent(item.href, path) ? 'on' : ''}`} href={item.href} onClick={onNavigate}>
-              {item.label}
+              {!nested && <MenuIcon id={item.id} />}{item.label}
             </a>
           </li>
         )

@@ -51,7 +51,7 @@ export function Ceremonies({ selected }: { selected?: WeddingFunction }) {
         return <article className={'cer-card cer-'+fn.id} key={fn.id}>
           <header>
             <div>{formatDate(fn.date) || 'Date pending'} · {fn.time || 'Time pending'}</div>
-            {selected ? <h1>{fn.nameEnglish}</h1> : <h2><a href={url}>{fn.nameEnglish} ↗</a></h2>}
+            {selected ? <h1>{fn.nameEnglish}</h1> : <h2><a href={url}>{fn.nameEnglish} <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 16 16 4M5 4h11v11"/></svg></a></h2>}
             <div lang="hi">{fn.nameHindi}</div>
             <VenueLink venue={fn.venue}/>
           </header>

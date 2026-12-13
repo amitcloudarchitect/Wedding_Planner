@@ -6,7 +6,19 @@ import { formatDate, telLinks } from '../format'
 import { FUNCTION_NAV } from '../routes'
 import { openNotes, statusCounts, taskRows } from '../status'
 import { usePlanner } from '../store'
-import { Ornament } from '../ui'
+import { useEffect, useState } from 'react'
+
+function Countdown({ date }: { date: string }) {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const tick = window.setInterval(() => setNow(Date.now()), 60000)
+    return () => window.clearInterval(tick)
+  }, [])
+  const today = new Date(now + 330 * 60000).toISOString().slice(0, 10)
+  const days = (Date.parse(date) - Date.parse(today)) / 86400000
+  if (!Number.isFinite(days) || days < 0) return null
+  return <span className="countdown">{days === 0 ? 'Wedding day' : days === 1 ? 'Wedding tomorrow' : days + ' days to go'}</span>
+}
 
 export function Home() {
   const { data, reset, saveError, replace, shared } = usePlanner()
@@ -39,7 +51,11 @@ export function Home() {
         <p className="hero-date">{shaadi?.date ? formatDate(shaadi.date) : 'Wedding date not set'}</p>
         <p className="hero-city">{shaadi?.venue ? <VenueLink venue={shaadi.venue} hero /> : data.couple.city}</p>
       </header>
-      <Ornament />
+      <nav className="invitation-links" aria-label="Wedding shortcuts">
+        <a href="#/functions">All functions</a>
+        {shaadi?.date && <Countdown date={shaadi.date} />}
+        <a href="#/day">Day at a glance</a>
+      </nav>
       <details className="panel home-fold" open>
         <summary>Preparation status</summary>
         <div className="prep-grid">

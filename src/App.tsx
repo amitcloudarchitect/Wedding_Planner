@@ -2,7 +2,7 @@ import { Ceremonies } from './views/Ceremonies'
 import { Glance } from './views/Glance'
 import { useEffect, useState } from 'react'
 import { Menu } from './Menu'
-import { canonicalPath, cleanPath, FUNCTION_NAV } from './routes'
+import { canonicalPath, cleanPath, FUNCTION_NAV, PLANNING_NAV } from './routes'
 import { PlannerProvider } from './store'
 import type { FunctionId } from './types'
 import { useRoute } from './ui'
@@ -33,6 +33,9 @@ function Shell() {
   const route = useRoute()
   const [base, entry] = route.split('?edit=')
   const path = canonicalPath(base)
+  const theme = path.startsWith('reports') ? 'reports' : path === 'day' ? 'day'
+    : PLANNING_NAV.some(item => path === 'general/' + item.id) ? 'planning'
+    : path.startsWith('general') || path.endsWith('/prep') ? 'preparation' : 'wedding'
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -58,7 +61,7 @@ function Shell() {
         <Menu key={path} path={path} onNavigate={() => setOpen(false)} />
       </aside>
       <button type="button" className={`scrim ${open ? 'open' : ''}`} aria-label="Close menu" onClick={() => setOpen(false)} />
-      <main className="wrap">
+      <main className="wrap" data-theme={theme}>
         <button type="button" className="btn tiny menu-toggle" onClick={() => setOpen(true)}>
           Menu
         </button>
