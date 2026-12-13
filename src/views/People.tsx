@@ -249,6 +249,7 @@ function GuestEditor() {
                   <div className="member-line" key={member.id}>
                     <span>
                       {member.name || 'Unnamed'}
+                      {member.accommodationRequired === false && ' · No accommodation needed'}
                       {member.arrival || member.departure ? ` · ${member.arrival ? formatDate(member.arrival, true) : '…'} – ${member.departure ? formatDate(member.departure, true) : '…'}` : ''}
                       {ATTENDANCE_FIELDS.filter((field) => member.attending?.[field.id]).length
                         ? ` · ${ATTENDANCE_FIELDS.filter((field) => member.attending[field.id]).map((field) => field.short).join(', ')}`
@@ -396,7 +397,7 @@ function sheetCountLine(person: Person): string {
 }
 
 function blankMember(): GuestMember {
-  return { id: uid('member'), name: '', kind: 'man', side: '', arrival: '', departure: '', attending: {}, arrived: false, clothes: [] }
+  return { id: uid('member'), name: '', kind: 'man', side: '', arrival: '', departure: '', attending: {}, arrived: false, accommodationRequired: true, clothes: [] }
 }
 
 function garmentOptions(member: GuestMember): string[] {
@@ -492,7 +493,7 @@ function PersonSheet({
       </div>
       <p className="hint">Counts update automatically as you add people.</p>
       <h3>People in this group</h3>
-      <p className="hint">{named.length} named. Named people can be chosen for a room.</p>
+      <p className="hint">{named.length} named. {named.filter((member) => member.accommodationRequired !== false).length} need accommodation.</p>
       {draft.members.map((member) => (
         <div className="stay" key={member.id}>
           <div className="grid-2">
@@ -529,6 +530,16 @@ function PersonSheet({
           <div className="grid-2">
             <FebruaryDate label="Arrival" value={member.arrival || ''} onChange={(arrival) => patchMember(member.id, { arrival })} />
             <FebruaryDate label="Departure" value={member.departure || ''} onChange={(departure) => patchMember(member.id, { departure })} />
+          </div>
+          <div className="field">
+            <span>Accommodation required</span>
+            <YesNo
+              value={member.accommodationRequired !== false}
+              onChange={(accommodationRequired) => patchMember(member.id, { accommodationRequired })}
+            />
+            {member.accommodationRequired === false && (
+              <small className="hint">Saving releases any assigned bed. Meals and attendance stay unchanged.</small>
+            )}
           </div>
           <div className="field">
             <span>Arrived</span>

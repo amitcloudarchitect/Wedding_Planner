@@ -51,6 +51,7 @@ export function normalize(input: PlannerData): PlannerData {
     if (row.memberId == null) row.memberId = ''
     row.given = row.given === true
   }
+  const noRoom = new Set<string>()
   for (const person of data.people) {
     if (!Array.isArray(person.members)) person.members = []
     for (const member of person.members) {
@@ -58,6 +59,8 @@ export function normalize(input: PlannerData): PlannerData {
       if (!Array.isArray(member.clothes)) member.clothes = []
       if (member.arrival == null) member.arrival = ''
       if (member.departure == null) member.departure = ''
+      member.accommodationRequired = member.accommodationRequired !== false
+      if (!member.accommodationRequired) noRoom.add(member.id)
       member.arrived = member.arrived === true
     }
     if (!person.attendance || typeof person.attendance !== 'object') person.attendance = blankAttendance()
@@ -127,6 +130,7 @@ export function normalize(input: PlannerData): PlannerData {
   syncEstimate(data.people, data.shaadiGuests, 'shaadi')
   for (const room of data.rooms) {
     if (!Array.isArray(room.stays)) room.stays = []
+    room.stays = room.stays.filter((stay) => !noRoom.has(stay.memberId))
     for (const stay of room.stays) {
       if (stay.memberId == null) stay.memberId = ''
     }

@@ -129,7 +129,7 @@ function RoomDashboard() {
   for (const person of data.people) {
     const group = person.group.trim() || 'No group'
     for (const member of person.members) {
-      if (!member.name.trim() || seen.has(member.id)) continue
+      if (member.accommodationRequired === false || !member.name.trim() || seen.has(member.id)) continue
       if (!member.arrival && !member.departure) continue
       seen.add(member.id)
       const row = counts.get(group) ?? { planned: [], pending: [] }
@@ -233,7 +233,7 @@ function DashRow({
 
 function StayDays() {
   const { data } = usePlanner()
-  const days = travelSpan(presentGuests(data))
+  const days = travelSpan(presentGuests(data).filter((guest) => guest.accommodationRequired))
   const [openDates, setOpenDates] = useState<Record<string, boolean>>({})
   const [openRooms, setOpenRooms] = useState<Record<string, boolean>>({})
 
@@ -363,7 +363,7 @@ function RoomSheet({
   const [group, setGroup] = useState('')
   const [picked, setPicked] = useState<string[]>([])
   const groups = guestGroups(people)
-  const inGroup = peopleInGroup(people, group)
+  const inGroup = peopleInGroup(people, group).filter(({ member }) => member.accommodationRequired !== false)
   const taken = new Set(draft.stays.map((stay) => stay.memberId).filter(Boolean))
   const assignedElsewhere = new Set<string>()
   for (const other of rooms) {
@@ -433,6 +433,7 @@ function RoomSheet({
                 <select className="bare" value={stay.memberId} onChange={(event) => patchStay(key, { memberId: event.target.value })}>
                   <option value="">Choose a person</option>
                   {person.members
+                    .filter((row) => row.accommodationRequired !== false)
                     .filter((row) => row.id === stay.memberId || (!assignedElsewhere.has(row.id) && !draft.stays.some((other) => other.memberId === row.id && stayKey(other) !== key)))
                     .map((row) => (
                       <option key={row.id} value={row.id}>
@@ -471,12 +472,12 @@ function RoomSheet({
       <div className="field">
         <span>People</span>
         {!group ? <small className="hint">Choose a group first.</small> : null}
-        {group && inGroup.length === 0 ? <small className="hint">This group has no named people on the guest list.</small> : null}
+        {group && inGroup.length === 0 ? <small className="hint">No named guests in this group require accommodation.</small> : null}
         {group && inGroup.length > 0 && nameChoices.length === 0 ? (
           <small className="hint">
             {inGroup.some((row) => assignedElsewhere.has(row.member.id))
-              ? 'Everyone in this group already has a room.'
-              : 'Everyone in this group is already in this room.'}
+              ? 'Everyone needing accommodation in this group already has a room.'
+              : 'Everyone needing accommodation in this group is already in this room.'}
           </small>
         ) : null}
         {nameChoices.length > 0 ? (

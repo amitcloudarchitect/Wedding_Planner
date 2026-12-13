@@ -14,6 +14,7 @@ export interface GuestMember {
   arrival: string
   departure: string
   attending: Record<string, boolean>
+  accommodationRequired?: boolean
   arrived: boolean
   clothes: string[]
 }

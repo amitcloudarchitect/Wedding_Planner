@@ -192,7 +192,7 @@ function NamesReport() {
                 <td data-label="Household">{row.person.name}</td>
                 <td data-label="Arrived">{row.member.arrived ? 'Arrived' : 'Not arrived'}</td>
                 <td data-label="Group">{row.person.group}</td>
-                <td data-label="Room">{row.room ? row.room.code || row.room.name : '—'}</td>
+                <td data-label="Room">{row.member.accommodationRequired === false ? 'Not required' : row.room ? row.room.code || row.room.name : '—'}</td>
               </tr>
             ))}
           </tbody>

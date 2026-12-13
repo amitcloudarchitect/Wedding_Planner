@@ -109,6 +109,7 @@ export interface PresentGuest {
   arrived: boolean
   arrival: string
   departure: string
+  accommodationRequired: boolean
   room: string
 }
 
@@ -139,7 +140,8 @@ export function presentGuests(data: PlannerData): PresentGuest[] {
         arrived: member.arrived === true,
         arrival: member.arrival || '',
         departure: member.departure || '',
-        room: rooms.get(member.id) ?? '',
+        accommodationRequired: member.accommodationRequired !== false,
+        room: member.accommodationRequired === false ? '' : rooms.get(member.id) ?? '',
       })
     }
   }

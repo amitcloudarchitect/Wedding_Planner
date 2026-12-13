@@ -1,0 +1,29 @@
+// Run with esbuild scripts/test-accommodation.ts --bundle --platform=node | node
+import assert from 'node:assert/strict'
+import { createSeed } from '../src/seed'
+import { normalize } from '../src/store'
+import { assignedGuests, mealHeadcount } from '../src/derive'
+
+const date = '2027-02-20'
+const plan = createSeed()
+const group = plan.people[0]
+group.members = ['A', 'B'].map(id => ({
+  id, name: id, kind: 'man', arrival: date, departure: '2027-02-22',
+  arrived: true, attending: { haldi: true }, clothes: [], side: '',
+}))
+plan.people = [group]
+plan.rooms = [{ id: 'room', code: '1', name: '', notes: '', stays:
+  group.members.map(member => ({ personId: group.id, memberId: member.id, from: '', to: '' })) }]
+const original = normalize(plan)
+assert.equal(original.people[0].members[0].accommodationRequired, true)
+assert.equal(assignedGuests(original, date).length, 2)
+original.people[0].members[0].accommodationRequired = false
+const saved = normalize(JSON.parse(JSON.stringify(original)))
+assert.deepEqual(saved.rooms[0].stays.map(s => s.memberId), ['B'])
+for (const actual of [false, true]) {
+  assert.equal(assignedGuests(saved, date, actual).length, 1)
+  assert.equal(mealHeadcount(saved, date, actual).men, 2)
+}
+assert.equal(saved.people[0].members[0].attending.haldi, true)
+saved.people[0].members[0].accommodationRequired = true
+assert.equal(normalize(saved).rooms[0].stays.length, 1)
