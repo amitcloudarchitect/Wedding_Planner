@@ -10,6 +10,8 @@ interface NavNode {
 
 const MENU: NavNode[] = [
   { id: 'home', label: 'Home', href: '#/' },
+  { id: 'activities', label: 'Activities & owners', href: '#/activities' },
+  { id: 'groom', label: 'Groom purchases', href: '#/groom' },
   ...FUNCTION_NAV.map((fn) => ({
     id: fn.id,
     label: fn.label,

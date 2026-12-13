@@ -1052,3 +1052,42 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
   .room-dash-name { grid-column: 1 / 3; }
   .room-dash-row .fold-chev { grid-column: 3; grid-row: 1 / 3; }
 }
+
+.venue-link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--gold); }
+.venue-link:hover { text-decoration-color: currentColor; }
+.home-fold.panel { padding: 0 18px; margin-top: 12px; }
+.home-fold[open] { padding-bottom: 16px; }
+.home-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--maroon);
+  padding: 16px 0;
+  font: 600 1.45rem/1.15 var(--serif);
+  list-style: none;
+}
+.home-fold > summary::-webkit-details-marker { display: none; }
+.home-fold > summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: solid var(--maroon);
+  border-width: 0 2px 2px 0;
+  margin: 0 6px 4px auto;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+.home-fold > summary small { font: 500 .9rem var(--sans); margin-left: auto; color: var(--muted); text-align: right; }
+.home-fold > summary:has(small)::after { margin-left: 4px; }
+.home-fold[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.home-fold[open] > summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+.home-fold > .panel-bar { justify-content: flex-end; }
+.home-fold > .btn { margin: 12px 0; }
+.home-fold .guest-line .guest-tools { max-width: 360px; }
+@media (max-width: 760px) {
+  .home-fold.panel { padding-inline: 14px; }
+  .home-fold > summary { font-size: 1.25rem; }
+  .home-fold .guest-line { grid-template-columns: minmax(0, 1fr); }
+  .home-fold .guest-tools .pill { margin: 0; }
+}

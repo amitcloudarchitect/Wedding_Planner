@@ -12,7 +12,7 @@ export function Ornament() {
   )
 }
 
-export function PageHeader({ hindi, english, lede }: { hindi: string; english: string; lede?: string }) {
+export function PageHeader({ hindi, english, lede }: { hindi: string; english: string; lede?: ReactNode }) {
   return (
     <header className="page-head">
       <a className="back" href="#/">

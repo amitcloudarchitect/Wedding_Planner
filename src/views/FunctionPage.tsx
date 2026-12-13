@@ -1,3 +1,5 @@
+import { VenueLink } from '../VenueLink'
+import { formatDate } from '../format'
 import { plannedHeadcount, sheetAttendance, sumAttendance } from '../derive'
 import { functionSlug } from '../routes'
 import { usePlanner } from '../store'
@@ -6,28 +8,6 @@ import { Field, NumberField, PageHeader, StatusList, StatusSelect } from '../ui'
 import { GuestEstimate } from './Estimate'
 import { InvitesPage } from './Invites'
 import { CardsPage, SamanPage, TentPage } from './Prep'
-
-const COPY: Record<FunctionId, { lede: string }> = {
-  siddhant: { lede: '' },
-  mehendi: {
-    lede: 'Mehendi is 20 February, from 3:00 PM, at Mallik Niwas.',
-  },
-  haldi: {
-    lede: 'Haldi is 20 February, from 10:00 AM, at Mallik Niwas. The guest sheet did not count haldi on its own.',
-  },
-  sangeet: {
-    lede: 'Sangeet is 21 February, from 2:00 PM, at Mallik Niwas.',
-  },
-  blue: {
-    lede: 'Blue Day is the morning of the shaadi day, 22 February 2027. The blue dress code belongs here. The card did not name a separate venue.',
-  },
-  lava: {
-    lede: 'Lava bhujai & Kumram is 21 February at Mallik Niwas. The card did not give a time.',
-  },
-  shaadi: {
-    lede: 'The marriage is 22 February 2027 at The Golden Lotus.',
-  },
-}
 
 const PREP: Record<Exclude<FunctionId, 'siddhant'>, string> = {
   mehendi: 'Purchase and decoration. Both lists start empty, and every row can be edited.',
@@ -60,7 +40,9 @@ export function FunctionPage({ id, part }: { id: Exclude<FunctionId, 'siddhant'>
       <PageHeader
         hindi={part === 'overview' ? fn.nameHindi : 'तैयारी'}
         english={part === 'overview' ? fn.nameEnglish : `${fn.nameEnglish} · Preparation`}
-        lede={part === 'overview' ? COPY[id].lede : PREP[id]}
+        lede={part === 'overview' ? <>
+          {[fn.date && formatDate(fn.date), fn.time].filter(Boolean).join(' · ')} · <VenueLink venue={fn.venue} />
+        </> : PREP[id]}
       />
       <PartNav slug={functionSlug(id)} part={part} />
       {part === 'overview' ? (

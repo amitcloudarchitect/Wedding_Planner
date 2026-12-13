@@ -193,7 +193,18 @@ export interface RitualGroup {
   functionId: FunctionId
 }
 
+export interface PlanEntry {
+  id: string
+  name: string
+  owner: string
+  notes: string
+  status: TriStatus
+}
+
 export interface PlannerData {
+  venuePins?: Record<string, string>
+  activities?: PlanEntry[]
+  groomItems?: PlanEntry[]
   couple: Couple
   functions: WeddingFunction[]
   extraEvents: ExtraEvent[]

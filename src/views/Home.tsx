@@ -1,6 +1,8 @@
+import { Planning } from './Planning'
+import { VenueLink, VenuePins } from '../VenueLink'
 import { useState } from 'react'
 import { plannedHeadcount, presentGuests } from '../derive'
-import { formatDate, shortVenue, telLinks } from '../format'
+import { formatDate, telLinks } from '../format'
 import { FUNCTION_NAV } from '../routes'
 import { openNotes, statusCounts, taskRows } from '../status'
 import { usePlanner } from '../store'
@@ -37,7 +39,7 @@ export function Home() {
           {data.couple.bride} &amp; {data.couple.groom}
         </p>
         <p className="hero-date">{shaadi?.date ? formatDate(shaadi.date) : 'Wedding date not set'}</p>
-        <p className="hero-city">{shortVenue(shaadi?.venue ?? '') || data.couple.city}</p>
+        <p className="hero-city">{shaadi?.venue ? <VenueLink venue={shaadi.venue} hero /> : data.couple.city}</p>
         <button
           type="button"
           className="textish"
@@ -50,9 +52,9 @@ export function Home() {
         </button>
       </header>
       <Ornament />
-      <section className="panel">
+      <details className="panel home-fold" open>
+        <summary>Preparation status</summary>
         <div className="panel-bar">
-          <h2>Preparation status</h2>
           <a className="btn ghost tiny" href="#/reports/tasks">Full report</a>
         </div>
         <div className="prep-grid">
@@ -61,10 +63,12 @@ export function Home() {
           <ProgressCard label="Accommodation" href="#/general/rooms" lodging
             counts={{ done: assigned, progress: 0, open: needsBed.length - assigned }} />
         </div>
-      </section>
-      <section className="panel">
+      </details>
+      <Planning />
+      <Planning groom />
+      <details className="panel home-fold">
+        <summary>Expected guests</summary>
         <div className="panel-bar">
-          <h2>Expected guests</h2>
           <a className="btn ghost tiny" href="#/general/guests/prep">Guest list</a>
         </div>
         <div className="attendance-chart">
@@ -77,10 +81,10 @@ export function Home() {
           ))}
         </div>
         <p className="hint">Each bar shows one function. Guests may attend more than one.</p>
-      </section>
+      </details>
 
-      <section className="panel">
-        <h2>Function dates</h2>
+      <details className="panel home-fold">
+        <summary>Function dates <small>{data.functions.length} functions</small></summary>
         <div className="table-scroll">
           <table className="dash-table">
             <thead>
@@ -104,7 +108,7 @@ export function Home() {
                     </td>
                     <td data-label="Date">{fn.date ? formatDate(fn.date) : 'Date open'}</td>
                     <td data-label="Time">{fn.time || '—'}</td>
-                    <td data-label="Venue">{shortVenue(fn.venue) || 'Venue open'}</td>
+                    <td data-label="Venue"><VenueLink venue={fn.venue} /></td>
                     <td data-label="Guests">
                       {count}
                       {fn.id !== 'siddhant' && fn.id !== 'shaadi' && fn.headcountOverride != null ? ' manual' : ''}
@@ -115,11 +119,12 @@ export function Home() {
             </tbody>
           </table>
         </div>
+        <VenuePins />
         <p className="note">Siddhant and Shubh Vivah show estimated guests: bride’s side is named guests marked as coming plus the people-only household counts, plus the groom’s side you type. Lava bhujai & Kumram adds the people-only sheet counts to the named people. Other functions count named people marked as coming.</p>
-      </section>
+      </details>
 
-      <section className="panel">
-        <h2>Still open</h2>
+      <details className="panel home-fold">
+        <summary>Still open <small>{open.length}</small></summary>
         {open.length === 0 ? <p className="note">Nothing on the lists is waiting.</p> : null}
         <ul className="open-list">
           {open.map((item) => (
@@ -128,7 +133,7 @@ export function Home() {
             </li>
           ))}
         </ul>
-      </section>
+      </details>
 
       <footer className="hosts">
         <p className="hi" lang="hi">

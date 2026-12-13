@@ -1,3 +1,5 @@
+import { VenueLink } from '../VenueLink'
+import { formatDate } from '../format'
 import { usePlanner } from '../store'
 import { PageHeader, StatusList, StatusSelect } from '../ui'
 import { GuestEstimate } from './Estimate'
@@ -6,6 +8,7 @@ import { FunctionEditor, PartNav } from './FunctionPage'
 export function SiddhantPage({ part }: { part: 'overview' | 'prep' }) {
   const { data, update } = usePlanner()
   const plan = data.siddhant
+  const fn = data.functions.find((item) => item.id === 'siddhant')
 
   if (part === 'prep') {
     return (
@@ -51,7 +54,7 @@ export function SiddhantPage({ part }: { part: 'overview' | 'prep' }) {
       <PageHeader
         hindi="सिद्दान्त"
         english="Siddhant"
-        lede="03 February 2027 at Kalibari Temple. The venue booking is done. Estimated guests is the bride’s side, from named people marked as coming, plus the groom’s side you type."
+        lede={fn && <>{fn.date && formatDate(fn.date)} · <VenueLink venue={fn.venue} /></>}
       />
       <PartNav slug="siddhant" part="overview" />
       <figure className="card-photo">

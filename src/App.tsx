@@ -7,6 +7,7 @@ import { useRoute } from './ui'
 import { AskWidget } from './views/Ask'
 import { FunctionPage } from './views/FunctionPage'
 import { GeneralOverview } from './views/General'
+import { Planning } from './views/Planning'
 import { Home } from './views/Home'
 import { KapdaPage } from './views/Kapda'
 import { PeoplePage } from './views/People'
@@ -68,6 +69,7 @@ function Shell() {
 function page(path: string) {
   const route = cleanPath(path)
   if (!route) return <Home />
+  if (route === 'activities' || route === 'groom') return <Planning key={route} standalone groom={route === 'groom'} />
   if (route === 'reports' || route.startsWith('reports/')) {
     return <ReportsPage section={route.split('/')[1] ?? 'guests'} />
   }

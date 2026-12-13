@@ -25,6 +25,13 @@ function clothesTaskName(data: PlannerData, row: PlannerData['kapda'][number]): 
 
 export function taskRows(data: PlannerData): TaskRow[] {
   const rows: TaskRow[] = []
+  for (const row of data.activities ?? []) {
+    rows.push({ ...row, area: 'Activities', detail: [row.owner || 'Unassigned', row.notes].filter(Boolean).join(' · '), href: '#/activities' })
+  }
+  for (const row of data.groomItems ?? []) {
+    const stage = row.status === 'done' ? 'Given' : row.status === 'in-progress' ? 'Purchased · Not given' : 'To purchase'
+    rows.push({ ...row, area: 'Groom purchases', detail: [stage, row.owner, row.notes].filter(Boolean).join(' · '), href: '#/groom' })
+  }
   const pushTracked = (area: string, items: TrackedItem[] | undefined, href: string) => {
     for (const item of items ?? []) {
       rows.push({
@@ -145,6 +152,10 @@ export function openNotes(data: PlannerData): OpenNote[] {
     if (blank.length) notes.push({ id: 'menu-blank', text: `${blank.length} menu days have no dishes written`, href: '#/general/food' })
   }
 
+  const activities = (data.activities ?? []).filter((row) => row.status !== 'done')
+  const gifts = (data.groomItems ?? []).filter((row) => row.status !== 'done')
+  if (activities.length) notes.push({ id: 'activities', text: `Activities remaining · ${activities.length}`, href: '#/activities' })
+  if (gifts.length) notes.push({ id: 'groom', text: `Groom items still to give · ${gifts.length}`, href: '#/groom' })
   const clothesOpen = data.kapda.filter((row) => row.status !== 'done').length
   if (clothesOpen) {
     notes.push({ id: 'clothes', text: `${clothesOpen} clothes still to buy or finish`, href: '#/general/clothes' })

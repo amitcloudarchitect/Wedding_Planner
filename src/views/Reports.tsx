@@ -1,3 +1,4 @@
+import { VenueLink } from '../VenueLink'
 import { useMemo, useState } from 'react'
 import { comingCount, eatingSummary, functionEstimate, guestTotal, mealHeadcount, plannedHeadcount } from '../derive'
 import { KIND_LABEL, STATUS_LABEL, assignmentLabel, formatDate, partySize, stayKey } from '../format'
@@ -440,7 +441,8 @@ function TasksReport() {
               <div className="row" key={row.id}>
                 <div>
                   <strong>{row.name}</strong>
-                  {row.detail ? <div className="sub">{row.detail}</div> : null}
+                  {row.detail ? <div className="sub">{row.id.startsWith('venue-') && row.detail !== 'Venue not set'
+                    ? <VenueLink venue={row.detail} full /> : row.detail}</div> : null}
                 </div>
                 <div className="row-actions">
                   <span className={`pill ${PILL[row.status]}`}>{STATUS_LABEL[row.status]}</span>
