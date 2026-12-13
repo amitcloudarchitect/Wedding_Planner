@@ -1091,3 +1091,6 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
   .home-fold .guest-line { grid-template-columns: minmax(0, 1fr); }
   .home-fold .guest-tools .pill { margin: 0; }
 }
+
+.home-fold .open-list { overflow-wrap: anywhere; }
+.home-fold .open-list .sub { margin: 3px 0 10px; line-height: 1.4; }

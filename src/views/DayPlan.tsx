@@ -11,9 +11,11 @@ export function SectionTabs({ base, part }: { base: string; part: 'overview' | '
   )
 }
 
-export function GeneralNav({ current }: { current: 'overview' | 'food' | 'guests' | 'rooms' | 'clothes' | 'rituals' }) {
+export function GeneralNav({ current }: { current: 'overview' | 'activities' | 'groom' | 'food' | 'guests' | 'rooms' | 'clothes' | 'rituals' }) {
   const items = [
     ['overview', 'Overview', '#/general'],
+    ['activities', 'Activities & owners', '#/general/activities'],
+    ['groom', 'Groom purchases', '#/general/groom'],
     ['food', 'Food', '#/general/food'],
     ['guests', 'Guest list', '#/general/guests'],
     ['rooms', 'Accommodation', '#/general/rooms'],

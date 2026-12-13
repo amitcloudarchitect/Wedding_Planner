@@ -2,6 +2,8 @@ import { PageHeader } from '../ui'
 import { GeneralNav } from './DayPlan'
 
 const SECTIONS = [
+  ['Activities & owners', '#/general/activities'],
+  ['Groom purchases', '#/general/groom'],
   ['Food', '#/general/food'],
   ['Guest list', '#/general/guests'],
   ['Accommodation', '#/general/rooms'],

@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { uid } from '../format'
 import { usePlanner } from '../store'
 import type { PlanEntry } from '../types'
-import { Field, Sheet, StatusPill, StatusSelect, YesNo } from '../ui'
+import { GeneralNav } from './DayPlan'
+import { Field, PageHeader, Sheet, StatusPill, StatusSelect, YesNo } from '../ui'
 
-export function Planning({ groom = false, standalone = false }) {
+export function Planning({ groom, entry }: { groom: boolean; entry?: string }) {
   const { data, update } = usePlanner()
-  const [draft, setDraft] = useState<PlanEntry | null>(null)
   const key = groom ? 'groomItems' : 'activities'
   const rows = data[key] ?? []
+  const [draft, setDraft] = useState<PlanEntry | null>(() => rows.find((row) => encodeURIComponent(row.id) === entry) ?? null)
   const title = groom ? 'Groom purchases' : 'Activities & owners'
   const noun = groom ? 'item' : 'activity'
   const done = rows.filter((row) => row.status === 'done').length
@@ -31,7 +32,10 @@ export function Planning({ groom = false, standalone = false }) {
   }
 
   return (
-    <details className="panel home-fold" open={standalone}>
+    <>
+    <PageHeader hindi="सामान्य" english={title} />
+    <GeneralNav current={groom ? 'groom' : 'activities'} />
+    <details className="panel home-fold" open>
       <summary>{title}<small>{rows.length ? groom
         ? `${bought}/${rows.length} bought · ${done} given`
         : `${done}/${rows.length} done` : `Add ${noun}`}</small></summary>
@@ -83,5 +87,6 @@ export function Planning({ groom = false, standalone = false }) {
         </Sheet>
       )}
     </details>
+    </>
   )
 }

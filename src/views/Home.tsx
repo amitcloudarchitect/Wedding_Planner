@@ -1,4 +1,3 @@
-import { Planning } from './Planning'
 import { VenueLink, VenuePins } from '../VenueLink'
 import { useState } from 'react'
 import { plannedHeadcount, presentGuests } from '../derive'
@@ -64,8 +63,19 @@ export function Home() {
             counts={{ done: assigned, progress: 0, open: needsBed.length - assigned }} />
         </div>
       </details>
-      <Planning />
-      <Planning groom />
+      <details className="panel home-fold">
+        <summary>Open actions <small>{open.length}</small></summary>
+        {open.length === 0 ? <p className="note">Nothing on the lists is waiting.</p> : null}
+        <ul className="open-list">
+          {open.map((item) => (
+            <li key={item.id}>
+              <a href={item.href}>{item.text}</a>
+              {item.detail && <div className="sub">{item.detail}</div>}
+            </li>
+          ))}
+        </ul>
+      </details>
+
       <details className="panel home-fold">
         <summary>Expected guests</summary>
         <div className="panel-bar">
@@ -121,18 +131,6 @@ export function Home() {
         </div>
         <VenuePins />
         <p className="note">Siddhant and Shubh Vivah show estimated guests: bride’s side is named guests marked as coming plus the people-only household counts, plus the groom’s side you type. Lava bhujai & Kumram adds the people-only sheet counts to the named people. Other functions count named people marked as coming.</p>
-      </details>
-
-      <details className="panel home-fold">
-        <summary>Still open <small>{open.length}</small></summary>
-        {open.length === 0 ? <p className="note">Nothing on the lists is waiting.</p> : null}
-        <ul className="open-list">
-          {open.map((item) => (
-            <li key={item.id}>
-              <a href={item.href}>{item.text}</a>
-            </li>
-          ))}
-        </ul>
       </details>
 
       <footer className="hosts">

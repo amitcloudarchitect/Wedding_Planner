@@ -14,6 +14,7 @@ export interface TaskRow {
 export interface OpenNote {
   id: string
   text: string
+  detail?: string
   href: string
 }
 
@@ -26,11 +27,11 @@ function clothesTaskName(data: PlannerData, row: PlannerData['kapda'][number]): 
 export function taskRows(data: PlannerData): TaskRow[] {
   const rows: TaskRow[] = []
   for (const row of data.activities ?? []) {
-    rows.push({ ...row, area: 'Activities', detail: [row.owner || 'Unassigned', row.notes].filter(Boolean).join(' · '), href: '#/activities' })
+    rows.push({ ...row, area: 'Activities', detail: [row.owner ? `Owner: ${row.owner}` : 'Unassigned', row.notes].filter(Boolean).join(' · '), href: `#/general/activities?edit=${encodeURIComponent(row.id)}` })
   }
   for (const row of data.groomItems ?? []) {
     const stage = row.status === 'done' ? 'Given' : row.status === 'in-progress' ? 'Purchased · Not given' : 'To purchase'
-    rows.push({ ...row, area: 'Groom purchases', detail: [stage, row.owner, row.notes].filter(Boolean).join(' · '), href: '#/groom' })
+    rows.push({ ...row, area: 'Groom purchases', detail: [stage, row.owner ? `Owner: ${row.owner}` : 'Unassigned', row.notes].filter(Boolean).join(' · '), href: `#/general/groom?edit=${encodeURIComponent(row.id)}` })
   }
   const pushTracked = (area: string, items: TrackedItem[] | undefined, href: string) => {
     for (const item of items ?? []) {
@@ -152,16 +153,21 @@ export function openNotes(data: PlannerData): OpenNote[] {
     if (blank.length) notes.push({ id: 'menu-blank', text: `${blank.length} menu days have no dishes written`, href: '#/general/food' })
   }
 
-  const activities = (data.activities ?? []).filter((row) => row.status !== 'done')
-  const gifts = (data.groomItems ?? []).filter((row) => row.status !== 'done')
-  if (activities.length) notes.push({ id: 'activities', text: `Activities remaining · ${activities.length}`, href: '#/activities' })
-  if (gifts.length) notes.push({ id: 'groom', text: `Groom items still to give · ${gifts.length}`, href: '#/groom' })
   const clothesOpen = data.kapda.filter((row) => row.status !== 'done').length
   if (clothesOpen) {
     notes.push({ id: 'clothes', text: `${clothesOpen} clothes still to buy or finish`, href: '#/general/clothes' })
   }
 
-  const rest = taskRows(data).filter((row) => row.status !== 'done' && row.area !== 'Clothes' && !row.id.startsWith('venue-'))
+  const rest: TaskRow[] = []
+  for (const row of taskRows(data)) {
+    if (row.status === 'done' || row.area === 'Clothes' || row.id.startsWith('venue-')) continue
+    if (row.area === 'Activities' || row.area === 'Groom purchases') {
+      const stage = row.area === 'Activities' ? STATUS_LABEL[row.status] + ' · ' : ''
+      notes.push({ id: row.id, text: row.name, detail: [row.area, stage + row.detail].join(' · '), href: row.href })
+    } else {
+      rest.push(row)
+    }
+  }
   const grouped = new Map<string, typeof rest>()
   for (const task of rest) {
     const list = grouped.get(task.area) ?? []

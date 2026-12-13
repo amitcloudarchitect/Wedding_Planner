@@ -29,7 +29,8 @@ export function App() {
 
 function Shell() {
   const route = useRoute()
-  const path = canonicalPath(route)
+  const [base, entry] = route.split('?edit=')
+  const path = canonicalPath(base)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -59,17 +60,19 @@ function Shell() {
         <button type="button" className="btn tiny menu-toggle" onClick={() => setOpen(true)}>
           Menu
         </button>
-        {page(path)}
+        {page(path, entry)}
       </main>
       <AskWidget />
     </div>
   )
 }
 
-function page(path: string) {
+function page(path: string, entry?: string) {
   const route = cleanPath(path)
   if (!route) return <Home />
-  if (route === 'activities' || route === 'groom') return <Planning key={route} standalone groom={route === 'groom'} />
+  if (route === 'general/activities' || route === 'general/groom') {
+    return <Planning key={route + entry} entry={entry} groom={route === 'general/groom'} />
+  }
   if (route === 'reports' || route.startsWith('reports/')) {
     return <ReportsPage section={route.split('/')[1] ?? 'guests'} />
   }

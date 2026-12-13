@@ -28,6 +28,8 @@ export function cleanPath(route: string): string {
 }
 
 const ALIASES: Record<string, string> = {
+  activities: 'general/activities',
+  groom: 'general/groom',
   shaadi: 'vivah',
   'shaadi/prep': 'vivah/prep',
   people: 'general/guests',
