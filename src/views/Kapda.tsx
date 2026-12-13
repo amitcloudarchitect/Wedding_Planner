@@ -3,7 +3,7 @@ import { assignmentLabel, garmentChoices, guestGroups, peopleInGroup, uid } from
 import { usePlanner } from '../store'
 import type { KapdaItem, Person, TriStatus } from '../types'
 import { Field, NumberField, PageHeader, Sheet, StatusPill, StatusSelect, YesNo } from '../ui'
-import { GeneralNav, SectionTabs } from './DayPlan'
+import { GeneralNav, PlanningNav, SectionTabs } from './DayPlan'
 
 export function KapdaPage({ part }: { part: 'overview' | 'prep' }) {
   if (part === 'overview') return <ClothesOverview />
@@ -17,7 +17,7 @@ function ClothesOverview() {
   return (
     <>
       <PageHeader hindi="कपड़ा" english="Clothes" />
-      <GeneralNav current="clothes" />
+      <PlanningNav current="clothes" />
       <SectionTabs base="general/clothes" part="overview" />
       <section className="panel">
         <h2>Given and not given</h2>

@@ -5,7 +5,7 @@ import { formatDate, uid } from '../format'
 import { usePlanner } from '../store'
 import type { HalwaiDay, MenuMeal, TentItem } from '../types'
 import { Field, NumberField, PageHeader, PurchaseList, Sheet, StatusSelect } from '../ui'
-import { GeneralNav, SectionTabs } from './DayPlan'
+import { GeneralNav, PlanningNav, SectionTabs } from './DayPlan'
 
 export function HalwaiPage({ part }: { part: 'overview' | 'prep' }) {
   if (part === 'overview') return <FoodOverview />
@@ -19,7 +19,7 @@ function FoodOverview() {
   return (
     <>
       <PageHeader hindi="खाना" english="Food" />
-      <GeneralNav current="food" />
+      <PlanningNav current="food" />
       <SectionTabs base="general/food" part="overview" />
       <section className="panel">
         <h2>Who is eating</h2>

@@ -3,7 +3,7 @@ import { FUNCTION_NAV } from '../routes'
 import { usePlanner } from '../store'
 import type { FunctionId, RitualGroup, RitualItem } from '../types'
 import { Field, PageHeader, Sheet, YesNo } from '../ui'
-import { GeneralNav, SectionTabs } from './DayPlan'
+import { GeneralNav, PlanningNav, SectionTabs } from './DayPlan'
 import { uid } from '../format'
 
 const FUNCTIONS = FUNCTION_NAV
@@ -19,7 +19,7 @@ function RitualOverview() {
   return (
     <>
       <PageHeader hindi="विध सामग्री" english="Ritual materials" />
-      <GeneralNav current="rituals" />
+      <PlanningNav current="rituals" />
       <SectionTabs base="general/rituals" part="overview" />
       <section className="panel">
         <h2>Purchased and pending</h2>

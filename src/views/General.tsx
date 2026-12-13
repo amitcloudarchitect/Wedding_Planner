@@ -8,11 +8,11 @@ import { GeneralNav } from './DayPlan'
 const SECTIONS = [
   ['Activities & owners', '#/general/activities'],
   ['Gifts for the Groom', '#/general/groom'],
-  ['Food', '#/general/food'],
+  ['Food', '#/general/food/prep'],
   ['Guest list', '#/general/guests'],
-  ['Accommodation', '#/general/rooms'],
-  ['Clothes', '#/general/clothes'],
-  ['Ritual materials', '#/general/rituals'],
+  ['Accommodation', '#/general/rooms/prep'],
+  ['Clothes', '#/general/clothes/prep'],
+  ['Ritual materials', '#/general/rituals/prep'],
 ] as const
 
 export function GeneralOverview() {
@@ -31,7 +31,7 @@ export function GeneralOverview() {
         </div>
       </section>
       <section className="panel">
-        <h2>Shared planning</h2>
+        <h2>Shared preparation</h2>
         <ul className="open-list">
           {SECTIONS.map(([label, href]) => (
             <li key={href}>

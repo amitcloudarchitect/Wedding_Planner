@@ -1,3 +1,15 @@
+import { PLANNING_NAV } from '../routes'
+
+export function PlanningNav({ current }: { current: typeof PLANNING_NAV[number]['id'] }) {
+  return (
+    <nav className="section-switch" aria-label="Planning">
+      {PLANNING_NAV.map(({ id, label }) => (
+        <a key={id} className={current === id ? 'on' : ''} href={'#/general/' + id}>{label}</a>
+      ))}
+    </nav>
+  )
+}
+
 export function SectionTabs({ base, part }: { base: string; part: 'overview' | 'prep' }) {
   return (
     <nav className="part-switch" aria-label="Overview or preparation">
@@ -16,11 +28,11 @@ export function GeneralNav({ current }: { current: 'overview' | 'activities' | '
     ['overview', 'Overview', '#/general'],
     ['activities', 'Activities & owners', '#/general/activities'],
     ['groom', 'Gifts for the Groom', '#/general/groom'],
-    ['food', 'Food', '#/general/food'],
+    ['food', 'Food', '#/general/food/prep'],
     ['guests', 'Guest list', '#/general/guests'],
-    ['rooms', 'Accommodation', '#/general/rooms'],
-    ['clothes', 'Clothes', '#/general/clothes'],
-    ['rituals', 'Ritual materials', '#/general/rituals'],
+    ['rooms', 'Accommodation', '#/general/rooms/prep'],
+    ['clothes', 'Clothes', '#/general/clothes/prep'],
+    ['rituals', 'Ritual materials', '#/general/rituals/prep'],
   ] as const
   return (
     <nav className="section-switch" aria-label="Preparation">

@@ -7,7 +7,7 @@ import { KIND_LABEL, formatDate, guestGroups, peopleInGroup, stayKey, uid } from
 import { usePlanner } from '../store'
 import type { Person, Room, RoomStay } from '../types'
 import { Field, PageHeader, Sheet } from '../ui'
-import { GeneralNav, SectionTabs } from './DayPlan'
+import { GeneralNav, PlanningNav, SectionTabs } from './DayPlan'
 
 export function RoomsPage({ part }: { part: 'overview' | 'prep' }) {
   if (part === 'overview') return <RoomsOverview />
@@ -18,7 +18,7 @@ function RoomsOverview() {
   return (
     <>
       <PageHeader hindi="ठहराव" english="Accommodation" />
-      <GeneralNav current="rooms" />
+      <PlanningNav current="rooms" />
       <SectionTabs base="general/rooms" part="overview" />
       <RoomDashboard />
       <Crew />

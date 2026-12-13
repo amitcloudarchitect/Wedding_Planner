@@ -46,3 +46,10 @@ export function canonicalPath(route: string): string {
   const path = cleanPath(route)
   return ALIASES[path] ?? path
 }
+
+export const PLANNING_NAV = [
+  { id: 'food', label: 'Food' },
+  { id: 'rooms', label: 'Accommodation' },
+  { id: 'clothes', label: 'Clothes' },
+  { id: 'rituals', label: 'Ritual materials' },
+] as const
