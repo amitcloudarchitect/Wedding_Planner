@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
-import { attendFromStay, eventDate, groupCounts, householdCount, plannedHeadcount, sumAttendance, syncKapda } from '../derive'
-import { ATTENDANCE_FIELDS, GARMENT_TYPES, KIND_LABEL, REMOVED_COLUMNS, blankAttendance, formatDate, guestGroups, partyLine, partySize, uid } from '../format'
+import { useState } from 'react'
+import { attendFromStay, eventDate, householdCount, plannedHeadcount, sumAttendance } from '../derive'
+import { ATTENDANCE_FIELDS, GARMENT_TYPES, KIND_LABEL, REMOVED_COLUMNS, blankAttendance, formatDate, guestGroups, uid } from '../format'
 import { usePlanner } from '../store'
 import type { GuestKind, GuestMember, Person } from '../types'
 import { GeneralNav, SectionTabs } from './DayPlan'
@@ -118,46 +118,88 @@ function groupsOnDate(order: string[], row: { arriving: GuestMove[]; leaving: Gu
   return [...known, ...extra]
 }
 
+type GuestEdit = {
+  person: Person
+  mode: 'group' | 'record' | 'member'
+  member?: GuestMember
+}
+
 function GuestEditor() {
   const { data, update } = usePlanner()
   const [query, setQuery] = useState('')
-  const [group, setGroup] = useState('All')
-  const [editing, setEditing] = useState<Person | null>(null)
-  const groups = ['All', ...new Set(data.people.map((person) => person.group).filter(Boolean))]
-
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return data.people.filter((person) => {
-      if (group !== 'All' && person.group !== group) return false
-      if (!q) return true
-      const names = person.members.map((member) => member.name).join(' ')
-      return `${person.name} ${person.mobile} ${person.group} ${names}`.toLowerCase().includes(q)
-    })
-  }, [data.people, query, group])
+  const [expanded, setExpanded] = useState('')
+  const [collapsedResults, setCollapsedResults] = useState<string[]>([])
+  const [editing, setEditing] = useState<GuestEdit | null>(null)
+  const q = query.trim().toLowerCase()
+  const grouped = new Map<string, Person[]>()
+  for (const person of data.people) {
+    const group = person.group.trim() || 'No group'
+    const rows = grouped.get(group) ?? []
+    rows.push(person)
+    grouped.set(group, rows)
+  }
+  const groups = [...grouped.keys()]
+  const matches = (value: string) => value.toLowerCase().includes(q)
 
   function save(person: Person) {
-    const members = person.members.map((member) => ({ ...member, name: member.name.trim(), side: '' as const })).filter((member) => member.name)
-    const ids = new Set(members.map((member) => member.id))
-    const next = { ...person, group: person.group.trim(), name: person.name.trim() || person.group.trim(), side: '' as const, members, ...groupCounts(members) }
+    if (!editing) return
+    const group = person.group.trim()
     update((draft) => {
-      const index = draft.people.findIndex((row) => row.id === next.id)
-      if (index >= 0) draft.people[index] = next
-      else draft.people.unshift(next)
-      for (const room of draft.rooms) {
-        room.stays = room.stays.filter((stay) => stay.personId !== next.id || !stay.memberId || ids.has(stay.memberId))
+      const current = draft.people.find((row) => row.id === person.id)
+      if (editing.mode === 'member') {
+        const member = person.members[0]
+        const target = current ?? { ...editing.person, members: [] }
+        const index = target.members.findIndex((row) => row.id === member.id)
+        if (index < 0) target.members.push(member)
+        else target.members[index] = member
+        if (!current) draft.people.push(target)
+      } else {
+        const next = { ...person, group, name: editing.mode === 'record' ? person.name.trim() : group }
+        if (current && editing.mode === 'group') {
+          const previous = current.group.trim()
+          for (const row of draft.people) {
+            if (row.group.trim() === previous) row.group = group
+          }
+        }
+        if (current) Object.assign(current, next, { members: current.members })
+        else draft.people.push(next)
       }
-      draft.kapda = syncKapda(draft.people, draft.kapda)
     })
-    if (group !== 'All') setGroup(next.group)
+    setExpanded(group)
+    setQuery('')
     setEditing(null)
   }
 
-  function remove(id: string) {
+  function remove(person: Person, member?: GuestMember) {
+    const label = member?.name ?? person.name
+    if (!window.confirm(`Remove ${label} from ${person.group}? This also removes their room assignment.`)) return
     update((draft) => {
-      draft.people = draft.people.filter((person) => person.id !== id)
-      for (const room of draft.rooms) room.stays = room.stays.filter((stay) => stay.personId !== id)
+      if (member) {
+        const current = draft.people.find((row) => row.id === person.id)
+        if (current) current.members = current.members.filter((row) => row.id !== member.id)
+      } else {
+        draft.people = draft.people.filter((row) => row.id !== person.id)
+      }
+      for (const room of draft.rooms) {
+        room.stays = room.stays.filter((stay) =>
+          stay.personId !== person.id || (member != null && stay.memberId !== member.id))
+      }
     })
   }
+
+  const sections = groups.map((group) => {
+    const records = grouped.get(group)!
+    const container = records.find((row) => row.name.trim() === group)
+    const entries: { person: Person; member?: GuestMember }[] = []
+    for (const person of records) {
+      const showAll = matches(group) || matches(person.mobile) || matches(person.name)
+      if (!person.members.length && person.name.trim() !== group && showAll) entries.push({ person })
+      for (const member of person.members) {
+        if (showAll || matches(member.name)) entries.push({ person, member })
+      }
+    }
+    return { group, container, entries }
+  }).filter(({ group, entries }) => matches(group) || entries.length)
 
   return (
     <>
@@ -213,90 +255,66 @@ function GuestEditor() {
       </section>
 
       <section className="panel">
-        <div className="panel-bar">
-          <h2>Groups</h2>
-          <button type="button" className="btn tiny" onClick={() => setEditing(blankPerson())}>
-            Add group
-          </button>
-        </div>
+        <h2>Groups</h2>
         <div className="search">
-          <input className="bare" placeholder="Search by group, person or phone" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input className="bare" type="search" placeholder="Search by group, person or phone" value={query} onChange={(event) => { setQuery(event.target.value); setCollapsedResults([]) }} />
         </div>
-        <div className="chips">
-          {groups.map((name) => (
-            <button type="button" key={name} className={`chip ${group === name ? 'on' : ''}`} onClick={() => setGroup(name)}>
-              {name}
-            </button>
-          ))}
-        </div>
-        <p className="hint">
-          Showing {visible.length} of {data.people.length}.
-        </p>
-        {visible.map((person) => {
-          const size = partySize(person) ?? 0
+        {!sections.length && <p className="hint">No matching guests or groups.</p>}
+        {sections.map(({ group, container, entries }) => {
+          const open = q ? !collapsedResults.includes(group) : expanded === group
           return (
-            <article className="person-card" key={person.id}>
-              <div>
-                <h3>{person.group.trim() || person.name}</h3>
-                <div className="sub">
-                  {`${size} ${size === 1 ? 'person' : 'people'}`}
-                  {partyLine(person) ? ` · ${partyLine(person)}` : ''}
-                  {sheetCountLine(person) ? ` · ${sheetCountLine(person)}` : ''}
-                  {person.mobile ? ` · ${person.mobile}` : ''}
-                  {person.intimationByCall ? ' · intimation by call' : ''}
+            <section key={group} className="guest-group">
+              <button type="button" className="fold-heading" aria-expanded={open}
+                onClick={() => {
+                  if (q) setCollapsedResults(open ? [...collapsedResults, group] : collapsedResults.filter((item) => item !== group))
+                  else setExpanded(open ? '' : group)
+                }}>
+                <span>{group}</span>
+                <span className="fold-side"><span className="fold-meta">{entries.length} {entries.length === 1 ? 'name' : 'names'}</span>{open ? '▾' : '▸'}</span>
+              </button>
+              {open && <>
+                {entries.map(({ person, member }) => {
+                  const name = member?.name ?? person.name
+                  const dates = member && [member.arrival, member.departure].filter(Boolean).map((date) => formatDate(date, true)).join(' – ')
+                  const events = member && ATTENDANCE_FIELDS.filter((field) => member.attending?.[field.id]).map((field) => field.short)
+                  return (
+                    <article key={member?.id ?? person.id} className="guest-line">
+                      <div>
+                        <strong>{name}</strong>
+                        {member ? (
+                          <div className="sub">
+                            {[KIND_LABEL[member.kind], dates, member.accommodationRequired === false && 'No accommodation needed'].filter(Boolean).join(' · ')}
+                            {!!events?.length && <div>{events.join(', ')}</div>}
+                          </div>
+                        ) : <div className="sub">{[person.mobile, sheetCountLine(person)].filter(Boolean).join(' · ')}</div>}
+                      </div>
+                      <div className="guest-tools">
+                        {member && <button type="button" className={`pill ${member.arrived ? 'yes' : 'no'}`} onClick={() =>
+                          update((draft) => {
+                            const row = draft.people.find((item) => item.id === person.id)?.members.find((item) => item.id === member.id)
+                            if (row) row.arrived = !row.arrived
+                          })}>{member.arrived ? 'Arrived' : 'Not arrived'}</button>}
+                        <button className="btn ghost tiny" onClick={() => setEditing({ person, member, mode: member ? 'member' : 'record' })}>Edit</button>
+                        <button className="btn ghost tiny" onClick={() => remove(person, member)}>Remove</button>
+                      </div>
+                    </article>
+                  )
+                })}
+                {!entries.length && <p className="hint">No members yet.</p>}
+                <div className="guest-tools">
+                  <button className="btn tiny" onClick={() => setEditing({
+                    mode: 'member', member: blankMember(), person: container ?? { ...blankPerson(), group, name: group },
+                  })}>Add member</button>
+                  {container && <button className="btn ghost tiny" onClick={() => setEditing({ person: container, mode: 'group' })}>Group details</button>}
+                  {container && !entries.length && !q && <button className="btn ghost tiny" onClick={() => remove(container)}>Remove group</button>}
                 </div>
-                {person.members.map((member) => (
-                  <div className="member-line" key={member.id}>
-                    <span>
-                      {member.name || 'Unnamed'}
-                      {member.accommodationRequired === false && ' · No accommodation needed'}
-                      {member.arrival || member.departure ? ` · ${member.arrival ? formatDate(member.arrival, true) : '…'} – ${member.departure ? formatDate(member.departure, true) : '…'}` : ''}
-                      {ATTENDANCE_FIELDS.filter((field) => member.attending?.[field.id]).length
-                        ? ` · ${ATTENDANCE_FIELDS.filter((field) => member.attending[field.id]).map((field) => field.short).join(', ')}`
-                        : ''}
-                    </span>
-                    <button
-                      type="button"
-                      className={`pill ${member.arrived ? 'yes' : 'no'}`}
-                      onClick={() =>
-                        update((draft) => {
-                          const household = draft.people.find((row) => row.id === person.id)
-                          const named = household?.members.find((row) => row.id === member.id)
-                          if (named) named.arrived = !named.arrived
-                        })
-                      }
-                    >
-                      {member.arrived ? 'Arrived' : 'Not arrived'}
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <div className="row-actions">
-                <button type="button" className="btn ghost tiny" onClick={() => setEditing({
-                  ...person,
-                  members: [blankMember(), ...person.members],
-                })}>
-                  Add a person
-                </button>
-                <button type="button" className="btn ghost tiny" onClick={() => setEditing(structuredClone(person))}>
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  className="btn ghost tiny"
-                  onClick={() => {
-                    if (window.confirm(`Remove ${person.group.trim() || person.name}? Their room assignment goes too. Clothes already listed stay on the kapda page.`)) remove(person.id)
-                  }}
-                >
-                  Remove
-                </button>
-              </div>
-            </article>
+              </>}
+            </section>
           )
         })}
+        <button className="btn" style={{ marginTop: 16 }} onClick={() => setEditing({ person: blankPerson(), mode: 'group' })}>Add group</button>
       </section>
-
-      {editing ? <PersonSheet person={editing} groups={groups.filter((name) => name !== 'All')} onClose={() => setEditing(null)} onSave={save} /> : null}
+      {editing && <PersonSheet {...editing} groups={groups} onClose={() => setEditing(null)} onSave={save} />}
     </>
   )
 }
@@ -379,15 +397,6 @@ function FebruaryDate({ label, value, onChange }: { label: string; value: string
   )
 }
 
-function CountField({ label, value }: { label: string; value: number }) {
-  return (
-    <label className="field">
-      <span>{label}</span>
-      <input className="counted" readOnly value={value} aria-label={label} />
-    </label>
-  )
-}
-
 function sheetCountLine(person: Person): string {
   if (person.members.some((member) => member.name.trim())) return ''
   return ATTENDANCE_FIELDS.flatMap((field) => {
@@ -425,17 +434,16 @@ function blankPerson(): Person {
     physicalInvite: 'not-done',
     onlineInvite: 'not-done',
     notes: '',
-    members: [blankMember()],
+    members: [],
   }
 }
 
 function PersonSheet({
-  person,
+  person, mode, member: selected,
   groups,
   onClose,
   onSave,
-}: {
-  person: Person
+}: GuestEdit & {
   groups: string[]
   onClose: () => void
   onSave: (person: Person) => void
@@ -443,13 +451,15 @@ function PersonSheet({
   const { data } = usePlanner()
   const [draft, setDraft] = useState<Person>(() => ({
     ...person,
-    group: person.group.trim() || person.name.trim(),
+    group: person.group.trim() || (person.name ? 'No group' : ''),
+    members: selected ? [selected] : person.members,
   }))
   const groupName = draft.group.trim()
-  const duplicate = groupName.toLowerCase() !== person.group.trim().toLowerCase() &&
-    groups.some((group) => group.trim().toLowerCase() === groupName.toLowerCase())
-  const counts = groupCounts(draft.members)
-  const named = draft.members.filter((member) => member.name.trim())
+  const creating = mode === 'group' && !person.name
+  const duplicate = mode === 'group' && groups.some((group) =>
+    group !== person.group.trim() && group.toLowerCase() === groupName.toLowerCase())
+  const valid = groupName && !duplicate && (mode === 'group' ||
+    (mode === 'record' ? draft.name.trim() && draft.name.trim() !== groupName : draft.members[0].name.trim()))
   const functionDates = Object.fromEntries(ATTENDANCE_FIELDS.map((field) => [field.id, eventDate(data, field.id)]))
   function setCount(key: keyof Person, value: number | null) {
     setDraft({ ...draft, [key]: value })
@@ -467,34 +477,36 @@ function PersonSheet({
     })
   }
   return (
-    <Sheet title={person.group.trim() || person.name || 'New group'} onClose={onClose}>
+    <Sheet title={creating ? 'New group' : mode === 'member' ? selected?.name || 'Add member' : person.name} onClose={onClose}>
+      {!creating && mode !== 'group' && <p className="hint">{groupName}</p>}
+      {mode !== 'member' && <>
       <div className="grid-2">
-        <label className="field">
-          <span>Group</span>
-          <input className="bare" required list="groups" value={draft.group} onChange={(event) => setDraft({ ...draft, group: event.target.value })} />
-          <datalist id="groups">
-            {groups.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
-          {duplicate && <small role="alert">This group already exists. Open it and choose Add a person.</small>}
-        </label>
+        {mode === 'record' ? (
+          <Field label="Name" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
+        ) : (
+          <label className="field">
+            <span>Group</span>
+            <input className="bare" required value={draft.group} onChange={(event) => setDraft({ ...draft, group: event.target.value })} />
+            {duplicate && <small role="alert">This group already exists. Open it to add a member.</small>}
+          </label>
+        )}
         <Field label="Mobile" value={draft.mobile} onChange={(mobile) => setDraft({ ...draft, mobile })} />
       </div>
       <label className="checkline">
         <input type="checkbox" checked={draft.intimationByCall} onChange={(event) => setDraft({ ...draft, intimationByCall: event.target.checked })} />
         Intimation by call
       </label>
-      <div className="grid-2">
-        <CountField label="Adult men" value={counts.adultMale} />
-        <CountField label="Adult women" value={counts.adultFemale} />
-        <CountField label="Boys" value={counts.boys} />
-        <CountField label="Girls" value={counts.girls} />
-      </div>
-      <p className="hint">Counts update automatically as you add people.</p>
-      <h3>People in this group</h3>
-      <p className="hint">{named.length} named. {named.filter((member) => member.accommodationRequired !== false).length} need accommodation.</p>
-      {draft.members.map((member) => (
+      {mode === 'record' && <>
+        <h3>Guests per function</h3>
+        <div className="grid-2">
+          {ATTENDANCE_FIELDS.map(({ id, short }) => (
+            <NumberField key={id} label={short} value={draft.attendance[id]}
+              onChange={(count) => setDraft({ ...draft, attendance: { ...draft.attendance, [id]: count } })} />
+          ))}
+        </div>
+      </>}
+      </>}
+      {mode === 'member' && draft.members.map((member) => (
         <div className="stay" key={member.id}>
           <div className="grid-2">
             <Field
@@ -594,36 +606,21 @@ function PersonSheet({
               patchMember(member.id, { clothes: [...(member.clothes ?? []), name] })
             }}
           />
-          <button
-            type="button"
-            className="btn ghost tiny"
-            onClick={() => setDraft({ ...draft, members: draft.members.filter((row) => row.id !== member.id) })}
-          >
-            Remove this person
-          </button>
         </div>
       ))}
-      <button
-        type="button"
-        className="btn ghost tiny"
-        onClick={() => setDraft({ ...draft, members: [...draft.members, blankMember()] })}
-      >
-        Add a person
-      </button>
+      {mode !== 'member' && <>
       <NumberField label="Khounch / bidai packets" value={draft.bidai} onChange={(bidai) => setCount('bidai', bidai)} />
       <label className="field">
         <span>Invited</span>
         <YesNo value={draft.invited} onChange={(invited) => setDraft({ ...draft, invited })} />
       </label>
       <Field label="Notes" textarea value={draft.notes} onChange={(notes) => setDraft({ ...draft, notes })} />
-      <button type="button" className="btn" disabled={!groupName || duplicate} onClick={() => onSave({
-        ...draft,
-        name: person.group.trim() && person.name.trim() !== person.group.trim() ? person.name : draft.group.trim(),
-      })}>
+      </>}
+      <button type="button" className="btn" disabled={!valid} onClick={() => onSave(selected
+        ? { ...draft, members: [{ ...draft.members[0], name: draft.members[0].name.trim() }] }
+        : draft)}>
         Save
       </button>
-      <p className="hint">Saving adds a clothes row for each garment ticked on a named person.</p>
-      <p className="hint">Planned food and beds follow arrival and departure. Actual counts only people marked Arrived. Function is who is expected, and it does not change those counts.</p>
     </Sheet>
   )
 }

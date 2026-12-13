@@ -130,7 +130,6 @@ function RoomDashboard() {
     const group = person.group.trim() || 'No group'
     for (const member of person.members) {
       if (member.accommodationRequired === false || !member.name.trim() || seen.has(member.id)) continue
-      if (!member.arrival && !member.departure) continue
       seen.add(member.id)
       const row = counts.get(group) ?? { planned: [], pending: [] }
       const entry = { id: member.id, label: `${member.name} · ${person.name}` }
@@ -150,7 +149,16 @@ function RoomDashboard() {
   }
   return (
     <section className="panel">
-      <h2>Who has a room</h2>
+      <div className="panel-bar">
+        <h2>Accommodation status</h2>
+        <a className="btn ghost tiny" href="#/general/rooms/prep">Assign guests</a>
+      </div>
+      <div className="lodging-totals">
+        <div><b>{total.planned.length + total.pending.length}</b>Need a bed</div>
+        <div><b>{total.planned.length}</b>Assigned</div>
+        <div><b>{total.pending.length}</b>Pending</div>
+      </div>
+      <p className="hint">Includes guests waiting for travel dates. Open a group to see names.</p>
       <div className="room-dash">
         {groups.map(([name, row]) => (
           <DashRow
@@ -198,9 +206,11 @@ function DashRow({
   return (
     <div className={total ? 'room-dash-block total' : 'room-dash-block'}>
       <button type="button" className="room-dash-row" aria-expanded={open} onClick={onToggle}>
-        <span className="room-dash-name">{name}</span>
+        <span className="room-dash-name">{name}
+          <span className="guest-track"><i style={{ width: `${100 * planned.length / Math.max(1, planned.length + pending.length)}%` }} /></span>
+        </span>
         <span className="room-dash-count">
-          <b>{planned.length}</b> planned
+          <b>{planned.length}</b> assigned
         </span>
         <span className="room-dash-count">
           <b>{pending.length}</b> pending

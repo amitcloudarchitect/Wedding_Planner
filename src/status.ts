@@ -138,11 +138,6 @@ export function openNotes(data: PlannerData): OpenNote[] {
     })
   }
 
-  const emptyRooms = data.rooms.filter((room) => room.stays.length === 0)
-  if (emptyRooms.length) {
-    notes.push({ id: 'rooms', text: `${emptyRooms.length} rooms have no one assigned`, href: '#/general/rooms' })
-  }
-
   if (!data.halwai.days.length) {
     notes.push({ id: 'menu', text: 'Food has no menu days yet', href: '#/general/food' })
   } else {

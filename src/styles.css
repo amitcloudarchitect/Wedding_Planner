@@ -972,3 +972,83 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
   }
   .ask-panel .btn, .ask-panel-bar .btn { min-height: 44px; }
 }
+
+.guest-group .fold-heading[aria-expanded="true"] { background: var(--maroon); color: var(--paper); }
+.guest-group .fold-heading[aria-expanded="true"] .fold-meta { color: var(--cream-deep); }
+.guest-group .fold-heading { overflow-wrap: anywhere; }
+.guest-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.guest-line strong { color: var(--maroon); font-size: 1.06rem; }
+.guest-line .sub { line-height: 1.5; }
+.guest-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.guest-group > .guest-tools { padding: 14px 8px; }
+@media (max-width: 640px) {
+  .guest-line { grid-template-columns: minmax(0, 1fr); }
+  .guest-tools .pill { margin-right: auto; }
+  .guest-tools button { min-height: 36px; }
+}
+
+.prep-grid, .lodging-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 6px 0 16px;
+}
+.prep-card {
+  --accent: var(--maroon);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(150deg, white, var(--cream));
+  text-decoration: none;
+  color: var(--ink);
+  text-align: center;
+}
+.prep-card:nth-child(2) { --accent: #805273; }
+.prep-card:nth-child(3) { --accent: #267066; }
+.prep-card:hover, .prep-card:focus-visible { border-color: var(--accent); box-shadow: var(--shadow); }
+.prep-card strong { display: flex; justify-content: space-between; color: var(--accent); text-align: left; gap: 6px; }
+.prep-card small { display: block; margin-top: 4px; color: var(--muted); font-size: .9rem; }
+.prep-ring, .prep-ring b { display: grid; place-items: center; border-radius: 50%; aspect-ratio: 1; }
+.prep-ring { width: 100px; margin: auto; }
+.prep-ring b { width: 82%; background: var(--paper); color: var(--accent); font-size: 1.45rem; }
+.attendance-chart a {
+  display: grid;
+  grid-template-columns: 31% 1fr minmax(3ch, auto);
+  gap: 12px;
+  align-items: center;
+  padding: 9px 4px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.attendance-chart a:hover { background: var(--cream-deep); }
+.attendance-chart strong { text-align: right; color: var(--maroon); }
+.guest-track { display: block; height: 10px; background: #efe5da; border-radius: 8px; overflow: hidden; }
+.guest-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #731b31, #bc6671); }
+.lodging-totals { text-align: center; padding: 18px 0; background: #f4ede2; border-radius: 14px; }
+.lodging-totals div + div { border-left: 1px solid var(--gold-line); }
+.lodging-totals b { display: block; font: 600 2rem var(--serif); color: var(--maroon); }
+.lodging-totals div:nth-child(2) b { color: #267066; }
+.room-dash-name .guest-track { height: 6px; margin: 6px 0; }
+.room-dash-name .guest-track i { background: #267066; }
+@media (max-width: 760px) {
+  .prep-grid { grid-template-columns: 1fr; }
+  .prep-card { grid-template-columns: auto 1fr; grid-template-rows: auto auto; text-align: left; gap: 4px 14px; padding: 12px; }
+  .prep-ring { grid-row: 1 / 3; width: 68px; }
+  .prep-ring b { font-size: 1rem; }
+  .prep-card small { margin: 0; }
+  .attendance-chart a { grid-template-columns: 42% 1fr minmax(3ch, auto); gap: 6px; }
+  button.room-dash-row { grid-template-columns: auto 1fr auto; gap: 3px 12px; }
+  .room-dash-name { grid-column: 1 / 3; }
+  .room-dash-row .fold-chev { grid-column: 3; grid-row: 1 / 3; }
+}

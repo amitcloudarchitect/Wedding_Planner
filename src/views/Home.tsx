@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { plannedHeadcount } from '../derive'
-import { formatDate, partySize, shortVenue, telLinks } from '../format'
+import { plannedHeadcount, presentGuests } from '../derive'
+import { formatDate, shortVenue, telLinks } from '../format'
 import { FUNCTION_NAV } from '../routes'
 import { openNotes, statusCounts, taskRows } from '../status'
 import { usePlanner } from '../store'
@@ -15,9 +15,14 @@ export function Home() {
   const tasks = taskRows(data)
   const clothes = statusCounts(tasks.filter((row) => row.area === 'Clothes'))
   const other = statusCounts(tasks.filter((row) => row.area !== 'Clothes'))
-  const named = data.people.reduce((sum, person) => sum + person.members.length, 0)
-  const counted = data.people.reduce((sum, person) => sum + (partySize(person) ?? 0), 0)
-  const assigned = data.rooms.reduce((sum, room) => sum + room.stays.length, 0)
+  const guests = presentGuests(data)
+  const needsBed = guests.filter((guest) => guest.accommodationRequired)
+  const assigned = needsBed.filter((guest) => guest.room).length
+  const events = FUNCTION_NAV.flatMap((entry) => {
+    const fn = data.functions.find((item) => item.id === entry.id)
+    return fn ? [{ ...entry, count: plannedHeadcount(fn, data.people, data) }] : []
+  })
+  const peak = Math.max(1, ...events.map((event) => event.count))
   const open = openNotes(data)
 
   return (
@@ -45,6 +50,34 @@ export function Home() {
         </button>
       </header>
       <Ornament />
+      <section className="panel">
+        <div className="panel-bar">
+          <h2>Preparation status</h2>
+          <a className="btn ghost tiny" href="#/reports/tasks">Full report</a>
+        </div>
+        <div className="prep-grid">
+          <ProgressCard label="Tasks & purchases" counts={other} href="#/reports/tasks" />
+          <ProgressCard label="Clothes" counts={clothes} href="#/general/clothes" />
+          <ProgressCard label="Accommodation" href="#/general/rooms" lodging
+            counts={{ done: assigned, progress: 0, open: needsBed.length - assigned }} />
+        </div>
+      </section>
+      <section className="panel">
+        <div className="panel-bar">
+          <h2>Expected guests</h2>
+          <a className="btn ghost tiny" href="#/general/guests/prep">Guest list</a>
+        </div>
+        <div className="attendance-chart">
+          {events.map((event) => (
+            <a key={event.id} href={`#/${event.slug}`}>
+              <span>{event.label}</span>
+              <span className="guest-track"><i style={{ width: `${100 * event.count / peak}%` }} /></span>
+              <strong>{event.count}</strong>
+            </a>
+          ))}
+        </div>
+        <p className="hint">Each bar shows one function. Guests may attend more than one.</p>
+      </section>
 
       <section className="panel">
         <h2>Function dates</h2>
@@ -83,73 +116,6 @@ export function Home() {
           </table>
         </div>
         <p className="note">Siddhant and Shubh Vivah show estimated guests: bride’s side is named guests marked as coming plus the people-only household counts, plus the groom’s side you type. Lava bhujai & Kumram adds the people-only sheet counts to the named people. Other functions count named people marked as coming.</p>
-      </section>
-
-      <section className="panel">
-        <div className="panel-bar">
-          <h2>Guest totals</h2>
-          <a className="btn ghost tiny" href="#/general/guests">
-            Guest list
-          </a>
-        </div>
-        <div className="stats">
-          <div className="stat">
-            <b>{data.people.length}</b>
-            <span>Households</span>
-          </div>
-          <div className="stat">
-            <b>{named}</b>
-            <span>Named people</span>
-          </div>
-          <div className="stat">
-            <b>{counted}</b>
-            <span>People counted</span>
-          </div>
-        </div>
-        <div className="stats">
-          {FUNCTION_NAV.map((entry) => {
-            const fn = data.functions.find((item) => item.id === entry.id)
-            if (!fn) return null
-            return (
-              <div className="stat" key={fn.id}>
-                <b>{plannedHeadcount(fn, data.people, data)}</b>
-                <span>{entry.label}</span>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      <section className="panel">
-        <div className="panel-bar">
-          <h2>Preparation status</h2>
-          <a className="btn ghost tiny" href="#/reports/tasks">
-            Full report
-          </a>
-        </div>
-        <Meter label="Tasks and purchases" counts={other} />
-        <Meter label="Clothes" counts={clothes} />
-      </section>
-
-      <section className="panel">
-        <div className="panel-bar">
-          <h2>Rooms</h2>
-          <a className="btn ghost tiny" href="#/general/rooms">
-            Accommodation
-          </a>
-        </div>
-        <p className="note">
-          {assigned} {assigned === 1 ? 'person' : 'people'} assigned in {data.rooms.filter((room) => room.stays.length > 0).length} of {data.rooms.length} rooms.
-        </p>
-        {data.rooms.map((room) => (
-          <div className="sub" key={room.id}>
-            <strong>
-              {room.code ? `${room.code} · ` : ''}
-              {room.name || 'Untitled room'}
-            </strong>
-            {room.stays.length === 0 ? ' · empty' : ` · ${room.stays.length}`}
-          </div>
-        ))}
       </section>
 
       <section className="panel">
@@ -254,23 +220,28 @@ export function Home() {
   )
 }
 
-function Meter({ label, counts }: { label: string; counts: { done: number; progress: number; open: number } }) {
+function ProgressCard({ label, counts, href, lodging }: {
+  label: string
+  counts: { done: number; progress: number; open: number }
+  href: string
+  lodging?: boolean
+}) {
   const total = counts.done + counts.progress + counts.open
-  const width = (value: number) => (total ? `${(value / total) * 100}%` : '0%')
+  const percent = total ? 100 * counts.done / total : 0
+  const started = total ? 100 * (counts.done + counts.progress) / total : 0
   return (
-    <div className="meter-block">
-      <div className="panel-bar">
-        <h3>{label}</h3>
-        <span className="hint">
-          {counts.done} done · {counts.progress} in progress · {counts.open} not done
-        </span>
+    <a className="prep-card" href={href}>
+      <strong>{label} <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 15 15 5M5 5h10v10" /></svg></strong>
+      <div className="prep-ring" style={{
+        background: `conic-gradient(var(--accent) ${percent}%, #d6aa60 ${percent}% ${started}%, #eee3d6 ${started}%)`,
+      }}>
+        <b>{total ? Math.floor(100 * counts.done / total) + '%' : '—'}</b>
       </div>
-      <div className="meter" aria-hidden="true">
-        <span className="done" style={{ width: width(counts.done) }} />
-        <span className="progress" style={{ width: width(counts.progress) }} />
-        <span className="open" style={{ width: width(counts.open) }} />
+      <div>
+        <b>{counts.done} of {total} {lodging ? 'assigned' : 'done'}</b>
+        <small>{lodging ? `${counts.open} awaiting assignment` : `${counts.progress} in progress · ${counts.open} to start`}</small>
       </div>
-    </div>
+    </a>
   )
 }
 
