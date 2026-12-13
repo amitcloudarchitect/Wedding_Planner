@@ -1,3 +1,4 @@
+import { Glance } from './views/Glance'
 import { useEffect, useState } from 'react'
 import { Menu } from './Menu'
 import { canonicalPath, cleanPath, FUNCTION_NAV } from './routes'
@@ -70,6 +71,7 @@ function Shell() {
 function page(path: string, entry?: string) {
   const route = cleanPath(path)
   if (!route) return <Home />
+  if (route === 'day') return <Glance />
   if (route === 'general/activities' || route === 'general/groom') {
     return <Planning key={route + entry} entry={entry} groom={route === 'general/groom'} />
   }

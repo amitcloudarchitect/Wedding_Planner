@@ -1151,3 +1151,30 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
   .guest-group .fold-heading { flex-wrap: wrap; }
   .guest-group .fold-side { max-width: 100%; }
 }
+
+.app-caption {display:block;font:500 .85rem/1.35 var(--sans);color:#f4d99f;margin-bottom:7px}
+.hero-date {font-size:clamp(1.9rem,4vw,2.85rem);font-weight:600;color:var(--maroon);letter-spacing:.015em;font-variant-numeric:lining-nums}
+.hero-date::before,.hero-date::after {content:"✦";font-size:.44em;vertical-align:middle;color:var(--gold);margin:0 .85em}
+.glance {overflow-wrap:anywhere}
+.gl-head {text-align:center;background:linear-gradient(115deg,#f6e6cf,#fffaf3 45%,#f7e5d8);border:1px solid var(--line);border-radius:22px;padding:20px 6px}
+.gl-head h1 {font:600 1rem var(--sans);color:var(--maroon);margin:0}
+.gl-picker {display:flex;align-items:center;justify-content:center;gap:clamp(6px,3vw,40px);font:600 clamp(1.3rem,4vw,2.4rem) var(--serif);margin:12px auto 18px;color:var(--maroon)}
+.gl-picker small {display:block;font:600 .76rem var(--sans);text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+.gl-picker .btn {font-size:1.35rem;width:42px;height:42px;padding:0}
+.gl-head input {font:inherit;border-radius:18px;border:1px solid var(--gold-line);padding:6px;color:var(--ink);background:var(--paper);margin-right:6px;width:145px}
+.gl-grid,.gl-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.gl-grid .panel {margin:0}
+.gl-line {border-top:1px solid var(--line);padding:10px 0}
+.gl-stats {grid-template-columns:repeat(4,minmax(0,1fr))}
+.gl-stats a {background:var(--paper);border:1px solid var(--line);border-radius:16px;text-decoration:none;padding:14px;font-size:.92rem;color:var(--muted)}
+.gl-stats b {display:block;font:700 2rem var(--serif);color:var(--maroon);font-variant-numeric:lining-nums}
+.gl-stats a:nth-child(even) b {color:#226e65}
+.gl-stats a:hover {border-color:var(--gold)}
+.gl-alert {border-left:4px solid var(--gold);padding:10px;background:#faecd5}
+.glance summary {cursor:pointer}
+@media(max-width:680px){
+.gl-grid {grid-template-columns:100%}
+.gl-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gl-stats a {padding:10px}
+.hero-date::before,.hero-date::after {margin:0 .4em}
+}

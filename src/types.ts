@@ -199,6 +199,7 @@ export interface RitualGroup {
 }
 
 export interface PlanEntry {
+  date?: string
   id: string
   name: string
   owner: string

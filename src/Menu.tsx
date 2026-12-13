@@ -10,6 +10,7 @@ interface NavNode {
 
 const MENU: NavNode[] = [
   { id: 'home', label: 'Home', href: '#/' },
+  { id: 'day', label: 'Day at a glance', href: '#/day' },
   ...FUNCTION_NAV.map((fn) => ({
     id: fn.id,
     label: fn.label,
@@ -97,7 +98,7 @@ export function Menu({ path, onNavigate }: { path: string; onNavigate: () => voi
   return (
     <nav className="side-nav" aria-label="Planner">
       <p className="side-brand">
-        <small>Shubh vivah</small>
+        <span className="app-caption">Wedding planning &amp; execution app</span>
         Aditi &amp; Shivesh
       </p>
       <NavList items={MENU} path={path} manual={manual} setManual={setManual} onNavigate={onNavigate} />

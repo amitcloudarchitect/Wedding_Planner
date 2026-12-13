@@ -1,19 +1,15 @@
 import { crewLodging } from '../spaces'
 import { Daily } from './Daily'
 import { VenueLink, VenuePins } from '../VenueLink'
-import { useState } from 'react'
 import { plannedHeadcount, presentGuests } from '../derive'
 import { formatDate, telLinks } from '../format'
 import { FUNCTION_NAV } from '../routes'
 import { openNotes, statusCounts, taskRows } from '../status'
 import { usePlanner } from '../store'
-import type { Couple } from '../types'
-import { Field, Ornament, Sheet } from '../ui'
+import { Ornament } from '../ui'
 
 export function Home() {
-  const { data, update, reset, saveError, replace, shared } = usePlanner()
-  const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState<Couple>(data.couple)
+  const { data, reset, saveError, replace, shared } = usePlanner()
   const shaadi = data.functions.find((fn) => fn.id === 'shaadi')
   const tasks = taskRows(data)
   const clothes = statusCounts(tasks.filter((row) => row.area === 'Clothes'))
@@ -42,16 +38,6 @@ export function Home() {
         </p>
         <p className="hero-date">{shaadi?.date ? formatDate(shaadi.date) : 'Wedding date not set'}</p>
         <p className="hero-city">{shaadi?.venue ? <VenueLink venue={shaadi.venue} hero /> : data.couple.city}</p>
-        <button
-          type="button"
-          className="textish"
-          onClick={() => {
-            setDraft(data.couple)
-            setEditing(true)
-          }}
-        >
-          Edit names and hosts
-        </button>
       </header>
       <Ornament />
       <details className="panel home-fold" open>
@@ -192,37 +178,6 @@ export function Home() {
         </button>
       </div>
 
-      {editing ? (
-        <Sheet title="Names and hosts" onClose={() => setEditing(false)}>
-          <Field label="Hindi line" value={draft.lineHindi} onChange={(lineHindi) => setDraft({ ...draft, lineHindi })} />
-          <div className="grid-2">
-            <Field label="Bride" value={draft.bride} onChange={(bride) => setDraft({ ...draft, bride })} />
-            <Field label="Groom" value={draft.groom} onChange={(groom) => setDraft({ ...draft, groom })} />
-          </div>
-          <Field label="Bride's parents" value={draft.brideParents} onChange={(brideParents) => setDraft({ ...draft, brideParents })} />
-          <Field label="Groom's parents" value={draft.groomParents} onChange={(groomParents) => setDraft({ ...draft, groomParents })} />
-          <div className="grid-2">
-            <Field label="City" value={draft.city} onChange={(city) => setDraft({ ...draft, city })} />
-            <Field label="Tradition" value={draft.tradition} onChange={(tradition) => setDraft({ ...draft, tradition })} />
-          </div>
-          <Field label="Blessing" textarea value={draft.blessing} onChange={(blessing) => setDraft({ ...draft, blessing })} />
-          <Field label="Hosts" value={draft.hosts} onChange={(hosts) => setDraft({ ...draft, hosts })} />
-          <Field label="Host place" value={draft.hostPlace} onChange={(hostPlace) => setDraft({ ...draft, hostPlace })} />
-          <Field label="Phones" value={draft.phones} onChange={(phones) => setDraft({ ...draft, phones })} hint="Separate numbers with a comma." />
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              update((draftData) => {
-                draftData.couple = draft
-              })
-              setEditing(false)
-            }}
-          >
-            Save
-          </button>
-        </Sheet>
-      ) : null}
     </>
   )
 }

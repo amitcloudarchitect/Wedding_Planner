@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { uid } from '../format'
+import { uid, formatDate } from '../format'
 import { usePlanner } from '../store'
 import type { PlanEntry } from '../types'
 import { GeneralNav } from './DayPlan'
@@ -43,7 +43,7 @@ export function Planning({ groom, entry }: { groom: boolean; entry?: string }) {
         <article className="guest-line" key={row.id}>
           <div>
             <strong>{row.name}</strong>
-            <div className="sub">{row.owner || 'Unassigned'}{row.notes && ` · ${row.notes}`}</div>
+            <div className="sub">{row.date && formatDate(row.date) + ' · '}{row.owner || 'Unassigned'}{row.notes && ` · ${row.notes}`}</div>
           </div>
           <div className="guest-tools">
             {groom ? <>
@@ -69,6 +69,7 @@ export function Planning({ groom, entry }: { groom: boolean; entry?: string }) {
         <Sheet title={`${rows.some((row) => row.id === draft.id) ? 'Edit' : 'Add'} ${noun}`} onClose={() => setDraft(null)}>
           <Field label={groom ? 'Item for groom' : 'Activity'} value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
           <Field label="Owner" value={draft.owner} onChange={(owner) => setDraft({ ...draft, owner })} />
+          <Field label="Planned date (optional)" type="date" value={draft.date ?? ''} onChange={(date) => setDraft({ ...draft, date })} />
           {groom ? <>
             <div className="field">
               <span>Purchase</span>
