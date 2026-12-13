@@ -32,6 +32,16 @@ export function Glance() {
   const day = dailyPlan(data,date)
   const guests = presentGuests(data)
   const functions = data.functions.filter(f => f.date === date)
+  const names = functions
+    .filter(f => f.id !== 'shaadi')
+    .sort((a,b) => Number(b.id === 'haldi') - Number(a.id === 'haldi'))
+    .map(f => f.id === 'lava' ? 'Kumram' : f.nameEnglish)
+  const extras = data.extraEvents.filter(e => e.date === date && e.id !== 'sheetCombined').map(e => e.label)
+  const isWedding = functions.some(f => f.id === 'shaadi')
+  const title = isWedding ? 'Wedding day' : names.length
+    ? names.join(' & ').replace(/ day$/i, '') + ' day'
+    : extras.join(' & ') || 'No functions scheduled'
+  const additional = isWedding ? [...names, ...extras] : names.length ? extras : []
   const meals = data.halwai.days.filter(d => d.date === date)
   const spaces = roomUses(data).filter(s => (!s.from || s.from <= date) && (!s.to || s.to >= date))
   const tasks = taskRows(data)
@@ -61,7 +71,10 @@ export function Glance() {
         <button className="btn ghost" aria-label="Next day" onClick={() => setDate(shift(date,1))}>→</button>
       </div>
       <input aria-label="Choose date" type="date" value={date} onChange={e => { if(e.target.value) setDate(e.target.value) }} />
-      <button className="btn tiny ghost" onClick={() => setDate(wedding)}>Wedding day</button>
+      <div className="gl-occasion" aria-live="polite">
+        <strong>{title}</strong>
+        {additional.length > 0 && <div>{additional.join(' · ')}</div>}
+      </div>
     </header>
     <div className="gl-stats">
       <a href="#/general/guests"><b>{day.total}</b>Expected guests</a>

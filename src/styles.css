@@ -1178,3 +1178,6 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
 .gl-stats a {padding:10px}
 .hero-date::before,.hero-date::after {margin:0 .4em}
 }
+.gl-occasion {margin-top:12px;color:var(--maroon)}
+.gl-occasion strong {font:700 1.6rem var(--serif)}
+.gl-head input {margin-right:0}
