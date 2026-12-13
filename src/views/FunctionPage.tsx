@@ -1,17 +1,15 @@
-import { VenueLink } from '../VenueLink'
-import { formatDate } from '../format'
-import { plannedHeadcount, sheetAttendance, sumAttendance } from '../derive'
+import { Booking, Ceremonies } from './Ceremonies'
 import { FUNCTION_NAV, functionSlug } from '../routes'
 import { usePlanner } from '../store'
 import type { FunctionId, WeddingFunction } from '../types'
-import { Field, NumberField, PageHeader, StatusList, StatusSelect } from '../ui'
+import { Field, NumberField, PageHeader, StatusList } from '../ui'
 import { GuestEstimate } from './Estimate'
 import { InvitesPage } from './Invites'
 import { CardsPage, SamanPage, TentPage } from './Prep'
 
 const PREP: Record<Exclude<FunctionId, 'siddhant'>, string> = {
-  mehendi: 'Purchase and decoration. Both lists start empty, and every row can be edited.',
-  haldi: 'Purchase and decoration. Both lists start empty, and every row can be edited.',
+  mehendi: 'Purchase and decoration. Track items and their status.',
+  haldi: 'Purchase and decoration. Track items and their status.',
   sangeet: 'Add what this evening still needs, then mark each task.',
   blue: 'Add what Blue Day still needs. The dress code stays on the overview.',
   lava: 'Add what Lava bhujai & Kumram still needs, then mark each task.',
@@ -21,6 +19,7 @@ const PREP: Record<Exclude<FunctionId, 'siddhant'>, string> = {
 export function PartNav({ slug, part }: { slug: string; part: 'overview' | 'prep' }) {
   return (
     <nav className="section-switch" aria-label={part === 'prep' ? 'Function checklists' : 'Functions'}>
+      {part === 'overview' && <a href="#/functions">All functions</a>}
       {part === 'prep' && <a href="#/general">All preparation</a>}
       {FUNCTION_NAV.map(fn => (
         <a key={fn.id} className={slug === fn.slug ? 'on' : ''}
@@ -36,13 +35,9 @@ export function FunctionPage({ id, part }: { id: Exclude<FunctionId, 'siddhant'>
   if (!fn) return null
   return (
     <>
-      <PageHeader
-        hindi={part === 'overview' ? fn.nameHindi : 'तैयारी'}
-        english={part === 'overview' ? fn.nameEnglish : `${fn.nameEnglish} · Preparation`}
-        lede={part === 'overview' ? <>
-          {[fn.date && formatDate(fn.date), fn.time].filter(Boolean).join(' · ')} · <VenueLink venue={fn.venue} />
-        </> : PREP[id]}
-      />
+      {part === 'prep' && <PageHeader hindi="तैयारी" english={fn.nameEnglish + ' · Preparation'} lede={PREP[id]} />}
+      {part === 'overview' && <Ceremonies selected={fn} />}
+      {part === 'prep' && <Booking fn={fn} />}
       <PartNav slug={functionSlug(id)} part={part} />
       {part === 'overview' ? (
         <>
@@ -76,9 +71,6 @@ export function FunctionEditor({ id }: { id: FunctionId }) {
   const { data, update } = usePlanner()
   const fn = data.functions.find((item) => item.id === id)
   if (!fn) return null
-  const derived = sumAttendance(data.people, id)
-  const chagradhur = sheetAttendance(data.people, 'chagradhur')
-
   function patch(recipe: (fn: WeddingFunction) => void) {
     update((draft) => {
       const target = draft.functions.find((item) => item.id === id)
@@ -87,35 +79,14 @@ export function FunctionEditor({ id }: { id: FunctionId }) {
   }
 
   return (
-    <section className="panel">
-      <h2>When and where</h2>
+    <details key={id} className="panel home-fold">
+      <summary>Edit function details</summary>
       <div className="grid-2">
         <Field label="Date" type="date" value={fn.date} onChange={(date) => patch((target) => (target.date = date))} />
         <Field label="Time" value={fn.time} onChange={(time) => patch((target) => (target.time = time))} />
       </div>
       <Field label="Venue" textarea value={fn.venue} onChange={(venue) => patch((target) => (target.venue = venue))} />
-      <label className="field">
-        <span>Venue booking</span>
-        <StatusSelect value={fn.venueBooking} onChange={(venueBooking) => patch((target) => (target.venueBooking = venueBooking))} />
-      </label>
       <Field label="Note" textarea value={fn.note} onChange={(note) => patch((target) => (target.note = note))} />
-      <div className="stats">
-        <div className="stat">
-          <b>{derived}</b>
-          <span>Named people coming</span>
-        </div>
-        {id === 'siddhant' || id === 'shaadi' ? (
-          <div className="stat">
-            <b>{plannedHeadcount(fn, data.people, data)}</b>
-            <span>Estimated guests</span>
-          </div>
-        ) : (
-          <div className="stat">
-            <b>{plannedHeadcount(fn, data.people, data)}</b>
-            <span>{fn.headcountOverride == null ? 'Showing the list' : 'Manual total'}</span>
-          </div>
-        )}
-      </div>
       {id === 'siddhant' || id === 'shaadi' ? null : (
         <NumberField
           label="Manual headcount"
@@ -129,8 +100,7 @@ export function FunctionEditor({ id }: { id: FunctionId }) {
           People-only households add their Lava bhujai & Kumram sheet count to this function. That count is not added to Chagradhur, Haldi, or Sangeet.
         </p>
       ) : null}
-      {id === 'mehendi' || id === 'haldi' ? <p className="note">Chagradhur on the guest sheet, also 20 February: {chagradhur}.</p> : null}
-    </section>
+    </details>
   )
 }
 
@@ -146,7 +116,7 @@ function EventLists({
     <>
       <section className="panel">
         <h2>Purchase</h2>
-        <p className="note">Nothing was listed yet. Add each item and set its status.</p>
+        <p className="note">Add each item and set its status.</p>
         <StatusList noun="purchase items" items={data[purchaseKey]} onChange={(items) => update((draft) => (draft[purchaseKey] = items))} />
       </section>
       <section className="panel">
@@ -162,7 +132,7 @@ function PrepList({ field, title }: { field: 'sangeetPrep' | 'lavaPrep' | 'blueP
   return (
     <section className="panel">
       <h2>{title}</h2>
-      <p className="note">Nothing was listed yet. Add each task and set its status.</p>
+      <p className="note">Add each task and set its status.</p>
       <StatusList noun="tasks" items={data[field]} onChange={(items) => update((draft) => (draft[field] = items))} />
     </section>
   )

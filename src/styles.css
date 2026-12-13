@@ -1209,3 +1209,38 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
 .home-dashboard .prep-ring b {font-size:1.12rem}
 .home-actions {font-size:.92rem}
 }
+
+.cer-title {text-align:center;color:var(--maroon)}
+.cer-title h1 {font:700 2.6rem var(--serif);margin:14px 0 0}
+.cer-title p {margin:4px 0 20px}
+.cer-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.cer-card {--tone:#811937;--light:#b54658;background:#fffdf9;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);overflow-wrap:anywhere}
+.cer-siddhant {--tone:#8a351c;--light:#c45c22}
+.cer-haldi {--tone:#894006;--light:#d48506}
+.cer-mehendi {--tone:#105949;--light:#419967}
+.cer-blue {--tone:#184277;--light:#397fc0}
+.cer-sangeet {--tone:#612777;--light:#aa539c}
+.cer-lava {--tone:#90274f;--light:#d9616c}
+.cer-card header {color:white;background:repeating-radial-gradient(circle at 100% 0,transparent 0 16px,#ffedb322 17px 18px,transparent 19px 26px),linear-gradient(110deg,var(--tone) 50%,var(--light));padding:20px 22px;position:relative}
+.cer-card header a {color:inherit}
+.cer-card header :is(h1,h2) {color:white;font:700 clamp(1.8rem,4vw,2.65rem)/1.12 var(--serif);margin:10px 0 6px}
+.cer-card header h2 {font-size:1.85rem}
+.cer-card h2 a {text-decoration:none}
+.cer-card header [lang] {font:1.08rem var(--hindi);color:#ffe9ab;margin-bottom:10px}
+.cer-card header .venue-link {color:white;text-decoration:underline;text-underline-offset:3px}
+.cer-body {padding:16px 20px}
+.cer-numbers {display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.cer-numbers a {text-decoration:none;line-height:1.2;color:var(--muted);font-size:.93rem}
+.cer-numbers a+a {border-left:1px solid var(--line)}
+.cer-numbers b {display:block;color:var(--tone);font-size:1.65rem;margin-bottom:4px}
+.cer-track {margin:18px 0 8px;background:#f0e6db;height:8px;border-radius:6px;overflow:hidden}
+.cer-track i {display:block;height:100%;background:linear-gradient(90deg,var(--tone),var(--light))}
+.cer-foot,.booking-row {display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;padding:6px 0}
+.cer-foot {font-size:.95rem;color:var(--muted)}
+.cer-foot a,.cer-tasks summary {color:var(--tone);font-weight:600}
+.cer-tasks {border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.cer-tasks summary {cursor:pointer}
+.booking-row select.bare {width:155px;max-width:100%}
+.booking-row.panel {padding:18px;border-left:4px solid var(--gold)}
+.booking-row+.booking-row {border-top:1px solid var(--line)}
+@media(max-width:480px){.cer-body{padding:14px 12px}.cer-numbers a{font-size:.85rem}.cer-numbers b{font-size:1.4rem}}

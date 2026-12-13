@@ -1,5 +1,4 @@
-import { VenueLink } from '../VenueLink'
-import { formatDate } from '../format'
+import { Booking, Ceremonies } from './Ceremonies'
 import { usePlanner } from '../store'
 import { PageHeader, StatusList, StatusSelect } from '../ui'
 import { GuestEstimate } from './Estimate'
@@ -18,6 +17,7 @@ export function SiddhantPage({ part }: { part: 'overview' | 'prep' }) {
           english="Siddhant · Preparation"
           lede="Stickers, the invitation, masala, and snacks. Every row can be added, edited, or removed."
         />
+        {fn && <Booking fn={fn} />}
         <PartNav slug="siddhant" part="prep" />
         <section className="panel">
           <h2>Cards and stickers</h2>
@@ -51,15 +51,11 @@ export function SiddhantPage({ part }: { part: 'overview' | 'prep' }) {
 
   return (
     <>
-      <PageHeader
-        hindi="सिद्दान्त"
-        english="Siddhant"
-        lede={fn && <>{fn.date && formatDate(fn.date)} · <VenueLink venue={fn.venue} /></>}
-      />
+      {fn && <Ceremonies selected={fn} />}
       <PartNav slug="siddhant" part="overview" />
-      <figure className="card-photo">
+      <details className="panel home-fold"><summary>Invitation card</summary><figure className="card-photo">
         <img src="/siddhant-card.jpg" alt="Siddhant card for Aditi and Shivesh, New Delhi" />
-      </figure>
+      </figure></details>
       <FunctionEditor id="siddhant" />
       <GuestEstimate functionId="siddhant" />
     </>

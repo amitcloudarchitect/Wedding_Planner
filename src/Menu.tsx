@@ -14,7 +14,10 @@ const MENU: NavNode[] = [
   {
     id: 'functions',
     label: 'Functions',
-    children: FUNCTION_NAV.map(fn => ({ id: fn.id, label: fn.label, href: `#/${fn.slug}` })),
+    children: [
+      { id: 'all-functions', label: 'All functions', href: '#/functions' },
+      ...FUNCTION_NAV.map(fn => ({ id: fn.id, label: fn.label, href: `#/${fn.slug}` })),
+    ],
   },
   {
     id: 'planning',

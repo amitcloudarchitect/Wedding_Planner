@@ -1,3 +1,4 @@
+import { BookingList } from './Ceremonies'
 import { FUNCTION_NAV } from '../routes'
 import { useState } from 'react'
 import { usePlanner } from '../store'
@@ -24,6 +25,7 @@ export function GeneralOverview() {
     <>
       <PageHeader hindi="तैयारी" english="Preparation" />
       <GeneralNav current="overview" />
+      <BookingList />
       <section className="panel">
         <h2>Function checklists</h2>
         <div className="checklist-links">

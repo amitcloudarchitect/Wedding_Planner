@@ -3,7 +3,7 @@ import { dailyPlan, mealLabel, presentGuests } from '../derive'
 import { formatDate, STATUS_LABEL } from '../format'
 import { functionSlug } from '../routes'
 import { roomUses, teamCount } from '../spaces'
-import { taskRows } from '../status'
+import { functionTasks, taskRows } from '../status'
 import { usePlanner } from '../store'
 import { VenueLink } from '../VenueLink'
 
@@ -45,9 +45,7 @@ export function Glance() {
   const meals = data.halwai.days.filter(d => d.date === date)
   const spaces = roomUses(data).filter(s => (!s.from || s.from <= date) && (!s.to || s.to >= date))
   const tasks = taskRows(data)
-  const pending = tasks.filter(t => t.status !== 'done' && functions.some(f =>
-    t.href.split('/')[1] === functionSlug(f.id) ||
-    (t.area === 'Ritual materials' && data.rituals.some(r => r.id === t.id && r.functionId === f.id))))
+  const pending = functions.flatMap(f => functionTasks(data, f.id, tasks)).filter(t => t.status !== 'done')
   const actions = [
     ...(data.activities ?? []).map(a => ({...a, section:'activities'})),
     ...(data.groomItems ?? []).map(a => ({...a, section:'groom'})),

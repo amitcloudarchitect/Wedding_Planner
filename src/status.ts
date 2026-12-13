@@ -57,7 +57,7 @@ export function taskRows(data: PlannerData): TaskRow[] {
       name: 'Venue booking',
       detail: fn.venue || 'Venue not set',
       status: fn.venueBooking,
-      href: `#/${entry.slug}`,
+      href: `#/${entry.slug}/prep`,
     })
   }
 
@@ -100,7 +100,7 @@ export function taskRows(data: PlannerData): TaskRow[] {
       name: item.name || 'Untitled',
       detail: [fn?.label, item.vidh, item.count ? `count ${item.count}` : '', item.notes].filter(Boolean).join(' · '),
       status: item.purchased ? 'done' : 'not-done',
-      href: '#/general/rituals',
+      href: '#/general/rituals/prep',
     })
   }
 
@@ -116,6 +116,12 @@ export function taskRows(data: PlannerData): TaskRow[] {
   }
 
   return rows
+}
+
+export function functionTasks(data: PlannerData, id: PlannerData['functions'][number]['id'], rows: TaskRow[]) {
+  const path = '#/' + functionSlug(id) + '/prep'
+  const rituals = new Set((data.rituals ?? []).filter(item => item.functionId === id).map(item => item.id))
+  return rows.filter(row => row.href === path || (row.area === 'Ritual materials' && rituals.has(row.id)))
 }
 
 export function statusCounts(rows: TaskRow[]): { done: number; progress: number; open: number } {
@@ -135,7 +141,7 @@ export function openNotes(data: PlannerData): OpenNote[] {
     if (!fn.date) notes.push({ id: `date-${fn.id}`, text: `${entry.label} has no date`, href })
     if (!fn.venue.trim()) notes.push({ id: `venue-blank-${fn.id}`, text: `${entry.label} has no venue`, href })
     if (fn.venueBooking !== 'done') {
-      notes.push({ id: `book-${fn.id}`, text: `${entry.label} venue booking is ${STATUS_LABEL[fn.venueBooking].toLowerCase()}`, href })
+      notes.push({ id: `book-${fn.id}`, text: `${entry.label} venue booking is ${STATUS_LABEL[fn.venueBooking].toLowerCase()}`, href: href + "/prep" })
     }
   }
 

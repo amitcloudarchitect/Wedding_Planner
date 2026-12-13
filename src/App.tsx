@@ -1,3 +1,4 @@
+import { Ceremonies } from './views/Ceremonies'
 import { Glance } from './views/Glance'
 import { useEffect, useState } from 'react'
 import { Menu } from './Menu'
@@ -71,6 +72,7 @@ function Shell() {
 function page(path: string, entry?: string) {
   const route = cleanPath(path)
   if (!route) return <Home />
+  if (route === 'functions') return <Ceremonies />
   if (route === 'day') return <Glance />
   if (route === 'general/activities' || route === 'general/groom') {
     return <Planning key={route + entry} entry={entry} groom={route === 'general/groom'} />
