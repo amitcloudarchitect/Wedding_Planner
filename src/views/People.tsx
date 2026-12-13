@@ -138,7 +138,7 @@ function GuestEditor() {
   function save(person: Person) {
     const members = person.members.map((member) => ({ ...member, name: member.name.trim(), side: '' as const })).filter((member) => member.name)
     const ids = new Set(members.map((member) => member.id))
-    const next = { ...person, name: person.name.trim(), side: '' as const, members, ...groupCounts(members) }
+    const next = { ...person, group: person.group.trim(), name: person.name.trim() || person.group.trim(), side: '' as const, members, ...groupCounts(members) }
     update((draft) => {
       const index = draft.people.findIndex((row) => row.id === next.id)
       if (index >= 0) draft.people[index] = next
@@ -148,6 +148,7 @@ function GuestEditor() {
       }
       draft.kapda = syncKapda(draft.people, draft.kapda)
     })
+    if (group !== 'All') setGroup(next.group)
     setEditing(null)
   }
 
@@ -213,13 +214,13 @@ function GuestEditor() {
 
       <section className="panel">
         <div className="panel-bar">
-          <h2>Households</h2>
+          <h2>Groups</h2>
           <button type="button" className="btn tiny" onClick={() => setEditing(blankPerson())}>
-            Add someone
+            Add group
           </button>
         </div>
         <div className="search">
-          <input className="bare" placeholder="Search by household, a person's name, place, or phone" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input className="bare" placeholder="Search by group, person or phone" value={query} onChange={(event) => setQuery(event.target.value)} />
         </div>
         <div className="chips">
           {groups.map((name) => (
@@ -232,14 +233,13 @@ function GuestEditor() {
           Showing {visible.length} of {data.people.length}.
         </p>
         {visible.map((person) => {
-          const size = partySize(person)
+          const size = partySize(person) ?? 0
           return (
             <article className="person-card" key={person.id}>
               <div>
-                <h3>{person.name}</h3>
+                <h3>{person.group.trim() || person.name}</h3>
                 <div className="sub">
-                  {person.group}
-                  {size ? ` · ${size} people` : ''}
+                  {`${size} ${size === 1 ? 'person' : 'people'}`}
                   {partyLine(person) ? ` · ${partyLine(person)}` : ''}
                   {sheetCountLine(person) ? ` · ${sheetCountLine(person)}` : ''}
                   {person.mobile ? ` · ${person.mobile}` : ''}
@@ -271,6 +271,12 @@ function GuestEditor() {
                 ))}
               </div>
               <div className="row-actions">
+                <button type="button" className="btn ghost tiny" onClick={() => setEditing({
+                  ...person,
+                  members: [blankMember(), ...person.members],
+                })}>
+                  Add a person
+                </button>
                 <button type="button" className="btn ghost tiny" onClick={() => setEditing(structuredClone(person))}>
                   Edit
                 </button>
@@ -278,7 +284,7 @@ function GuestEditor() {
                   type="button"
                   className="btn ghost tiny"
                   onClick={() => {
-                    if (window.confirm(`Remove ${person.name}? Their room assignment goes too. Clothes already listed stay on the kapda page.`)) remove(person.id)
+                    if (window.confirm(`Remove ${person.group.trim() || person.name}? Their room assignment goes too. Clothes already listed stay on the kapda page.`)) remove(person.id)
                   }}
                 >
                   Remove
@@ -418,7 +424,7 @@ function blankPerson(): Person {
     physicalInvite: 'not-done',
     onlineInvite: 'not-done',
     notes: '',
-    members: [],
+    members: [blankMember()],
   }
 }
 
@@ -434,7 +440,13 @@ function PersonSheet({
   onSave: (person: Person) => void
 }) {
   const { data } = usePlanner()
-  const [draft, setDraft] = useState(person)
+  const [draft, setDraft] = useState<Person>(() => ({
+    ...person,
+    group: person.group.trim() || person.name.trim(),
+  }))
+  const groupName = draft.group.trim()
+  const duplicate = groupName.toLowerCase() !== person.group.trim().toLowerCase() &&
+    groups.some((group) => group.trim().toLowerCase() === groupName.toLowerCase())
   const counts = groupCounts(draft.members)
   const named = draft.members.filter((member) => member.name.trim())
   const functionDates = Object.fromEntries(ATTENDANCE_FIELDS.map((field) => [field.id, eventDate(data, field.id)]))
@@ -454,17 +466,17 @@ function PersonSheet({
     })
   }
   return (
-    <Sheet title={person.name ? person.name : 'New household'} onClose={onClose}>
-      <Field label="Name" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
+    <Sheet title={person.group.trim() || person.name || 'New group'} onClose={onClose}>
       <div className="grid-2">
         <label className="field">
           <span>Group</span>
-          <input className="bare" list="groups" value={draft.group} onChange={(event) => setDraft({ ...draft, group: event.target.value })} />
+          <input className="bare" required list="groups" value={draft.group} onChange={(event) => setDraft({ ...draft, group: event.target.value })} />
           <datalist id="groups">
             {groups.map((name) => (
               <option key={name} value={name} />
             ))}
           </datalist>
+          {duplicate && <small role="alert">This group already exists. Open it and choose Add a person.</small>}
         </label>
         <Field label="Mobile" value={draft.mobile} onChange={(mobile) => setDraft({ ...draft, mobile })} />
       </div>
@@ -478,8 +490,8 @@ function PersonSheet({
         <CountField label="Boys" value={counts.boys} />
         <CountField label="Girls" value={counts.girls} />
       </div>
-      <p className="hint">Counted from the named people in this group. Two men means adult men is 2.</p>
-      <h3>Each person in this group</h3>
+      <p className="hint">Counts update automatically as you add people.</p>
+      <h3>People in this group</h3>
       <p className="hint">{named.length} named. Named people can be chosen for a room.</p>
       {draft.members.map((member) => (
         <div className="stay" key={member.id}>
@@ -593,7 +605,10 @@ function PersonSheet({
         <YesNo value={draft.invited} onChange={(invited) => setDraft({ ...draft, invited })} />
       </label>
       <Field label="Notes" textarea value={draft.notes} onChange={(notes) => setDraft({ ...draft, notes })} />
-      <button type="button" className="btn" onClick={() => draft.name.trim() && onSave(draft)}>
+      <button type="button" className="btn" disabled={!groupName || duplicate} onClick={() => onSave({
+        ...draft,
+        name: person.group.trim() && person.name.trim() !== person.group.trim() ? person.name : draft.group.trim(),
+      })}>
         Save
       </button>
       <p className="hint">Saving adds a clothes row for each garment ticked on a named person.</p>
