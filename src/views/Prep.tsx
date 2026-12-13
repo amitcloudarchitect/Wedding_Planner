@@ -42,6 +42,7 @@ function FoodOverview() {
               {open ? (
                 <div className="fold-body">
                   {day.events.map((event) => <div key={event.id}>{event.name} · {event.count} guests · {withBuffer(event.count)} portions</div>)}
+                  {day.crewMeals > 0 && <div className="sub">{day.crewMeals} helpers included in home meals</div>}
                   <div className="room-current">Home · {day.diners} diners · {day.portions} portions per meal</div>
                   <div className="sub">On travel dates · {day.present} total · {eatingSummary(mealHeadcount(data, date, false))}</div>
                   <div className="sub">Actual: {eatingSummary(mealHeadcount(data, date, true))}</div>
@@ -160,10 +161,10 @@ function MenuSheet({ day, onClose, onSave }: { day: HalwaiDay; onClose: () => vo
             <span>Meal headcount · {mealLabel(counts, meal)}</span>
             <select className="bare" value={meal.headcountSource ?? ''} onChange={(event) => patchMeal(meal.id, { headcountSource: event.target.value })}>
               <option value="">Auto · home dining · {counts.diners}</option>
-              <option value="travel">Travel dates · {counts.present}</option>
+              <option value="travel">Travel dates · {counts.present + counts.crewMeals}</option>
               {meal.headcountSource === 'home' && <option value="home">Home gathering · {counts.diners}</option>}
-              <option value="daily">All guests · {counts.total}</option>
-              {counts.events.map((event) => <option key={event.id} value={event.id}>{event.name} · {event.count}</option>)}
+              <option value="daily">All diners · {counts.total + counts.crewMeals}</option>
+              {counts.events.map((event) => <option key={event.id} value={event.id}>{event.name} · {event.count + counts.crewMeals}</option>)}
             </select>
             <small className="hint">Auto uses the same home count throughout the day. Choose a function only for a separate meal. Portions include 10% extra.</small>
           </label>}

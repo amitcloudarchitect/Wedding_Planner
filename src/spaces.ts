@@ -1,4 +1,4 @@
-import type { GuestMember, PlannerData, SpaceUse } from './types'
+import type { CrewTeam, GuestMember, PlannerData, SpaceUse } from './types'
 
 export function spaceUses(data: PlannerData): SpaceUse[] {
   if (Array.isArray(data.spaceUses)) return data.spaceUses
@@ -12,12 +12,38 @@ export function spaceUses(data: PlannerData): SpaceUse[] {
 }
 
 export function reservation(data: PlannerData, id: string, guest: Pick<GuestMember, 'arrival' | 'departure'>) {
-  return spaceUses(data).find((use) => use.roomId === id && id &&
+  return roomUses(data).find((use) => use.roomId === id && id &&
     (!use.from || !guest.departure || guest.departure > use.from) &&
     (!use.to || !guest.arrival || guest.arrival <= use.to))
 }
 
 export function useOn(data: PlannerData, id: string, date: string) {
-  return spaceUses(data).find((use) => use.roomId === id && id &&
+  return roomUses(data).find((use) => use.roomId === id && id &&
     (!use.from || use.from <= date) && (!use.to || use.to >= date))
+}
+
+export function roomUses(data: PlannerData) {
+  const teams = data.crew?.filter((team) => team.workRoomId)
+  if (!teams?.length) return spaceUses(data)
+  return [...spaceUses(data), ...teams.map((team) => ({
+    id: team.id, roomId: team.workRoomId, space: team.workspace,
+    purpose: team.role + ' · workspace', from: team.arrival, to: team.departure,
+  }))]
+}
+
+export function teamCount(teams: CrewTeam[]) {
+  return teams.reduce((sum, team) => sum + team.count, 0)
+}
+
+export function crewLodging(data: PlannerData) {
+  const teams = (data.crew ?? []).filter((team) => team.overnight)
+  const total = teamCount(teams)
+  const pending = teamCount(teams.filter((team) => !data.rooms.some((room) => room.id === team.roomId) ||
+    reservation(data, team.roomId, team)))
+  return { total, pending, assigned: total - pending }
+}
+
+export function roomCrew(data: PlannerData, id: string, date?: string) {
+  return (data.crew ?? []).filter((team) => team.overnight && team.roomId === id &&
+    (!date || (team.arrival <= date && date < team.departure && !useOn(data, id, date))))
 }

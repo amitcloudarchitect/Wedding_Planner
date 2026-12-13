@@ -74,3 +74,18 @@ assert.equal(mealPlan(firstDay, { meal: 'Breakfast' }), mealPlan(firstDay, { mea
 assert.ok(planningDates(saved).every((day) => day <= '2027-02-24'))
 saved.people[0].members[1].kind = 'boy'
 assert.equal(dailyPlan(saved, date).beds, 1)
+
+const baseline = dailyPlan(saved, date)
+saved.crew = [{ id: 'photo', role: 'Photography', count: 3, arrival: date, departure: '2027-02-22',
+  meals: true, overnight: true, roomId: 'second', workRoomId: '', workspace: '' }]
+const staffed = dailyPlan(saved, date)
+assert.equal(staffed.total, baseline.total)
+assert.equal(staffed.diners, baseline.diners + 3)
+assert.equal(staffed.beds, baseline.beds + 3)
+assert.equal(staffed.assigned, baseline.assigned + 3)
+assert.equal(dailyPlan(saved, '2027-02-22').crewBeds, 0)
+assert.equal(dailyPlan(saved, '2027-02-22').crewMeals, 3)
+assert.equal(dailyPlan(saved, '2027-02-23').crewMeals, 0)
+Object.assign(saved.crew[0], { meals: false, overnight: false, roomId: '', workRoomId: 'second' })
+assert.equal(dailyPlan(saved, date).assigned, 0)
+assert.equal(dailyPlan(saved, date).diners, baseline.diners)

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { formatDate, uid } from '../format'
-import { spaceUses } from '../spaces'
+import { roomUses, spaceUses } from '../spaces'
 import { usePlanner } from '../store'
 import type { SpaceUse } from '../types'
 import { Field, Sheet } from '../ui'
@@ -9,7 +9,7 @@ export function Spaces() {
   const { data, update } = usePlanner()
   const [draft, setDraft] = useState<SpaceUse | null>(null)
   const uses = spaceUses(data)
-  const overlap = draft && uses.some((row) => row.id !== draft.id &&
+  const overlap = draft && roomUses(data).some((row) => row.id !== draft.id &&
     (draft.roomId ? row.roomId === draft.roomId : !row.roomId && row.space.toLowerCase() === draft.space.trim().toLowerCase()) &&
     (!row.to || !draft.from || row.to >= draft.from) && (!draft.to || !row.from || draft.to >= row.from))
   return <details className="panel home-fold">

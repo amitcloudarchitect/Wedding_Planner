@@ -215,7 +215,21 @@ export interface SpaceUse {
   to: string
 }
 
+export interface CrewTeam {
+  id: string
+  role: string
+  count: number
+  arrival: string
+  departure: string
+  meals: boolean
+  overnight: boolean
+  roomId: string
+  workRoomId: string
+  workspace: string
+}
+
 export interface PlannerData {
+  crew?: CrewTeam[]
   spaceUses?: SpaceUse[]
   venuePins?: Record<string, string>
   activities?: PlanEntry[]

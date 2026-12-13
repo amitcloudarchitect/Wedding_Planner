@@ -1,3 +1,4 @@
+import { crewLodging } from './spaces'
 import { presentGuests, householdSize } from './derive'
 import { STATUS_LABEL, assignmentLabel, partySize } from './format'
 import { FUNCTION_NAV, functionSlug } from './routes'
@@ -138,6 +139,8 @@ export function openNotes(data: PlannerData): OpenNote[] {
     }
   }
 
+  const crew = crewLodging(data)
+  if (crew.pending) notes.push({ id: 'crew', text: `Assign beds for ${crew.pending} helpers`, href: '#/general/rooms/prep' })
   const conflicts = presentGuests(data).filter((guest) => guest.accommodationRequired && guest.conflict)
   if (conflicts.length) notes.push({ id: 'move', text: `Move ${conflicts.length} guests from reserved rooms`, href: '#/general/rooms/prep' })
   const unknown = data.people.filter((row) => !row.members.length && row.name !== row.group && row.householdSize == null && !householdSize(row))

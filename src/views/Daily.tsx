@@ -1,3 +1,4 @@
+import { teamCount } from '../spaces'
 import { dailyPlan, defaultBatches, planningDates, withBuffer } from '../derive'
 import { formatDate } from '../format'
 import { usePlanner } from '../store'
@@ -14,10 +15,14 @@ export function Daily({ expanded = false }: { expanded?: boolean }) {
         return <details className="daily-row" key={date}>
           <summary>
             <strong>{formatDate(date, true)}</strong>
-            <span>{day.total} guests</span><span>{day.beds} beds</span>
+            <span>{day.total} guests{day.teams.length > 0 && <small style={{display: 'block'}}>+ {teamCount(day.teams)} crew</small>}</span><span>{day.beds} beds</span>
           </summary>
           <div className="daily-body">
             <div>{day.named} named · {day.households} from household counts · {day.groom} groom’s side</div>
+            {day.teams.length > 0 && <div className="room-current">
+              {day.teams.map((team) => team.role + ' × ' + team.count).join(' · ')}
+              <div>Crew included in supplies · {day.crewMeals} dining · {day.crewBeds} overnight</div>
+            </div>}
             {day.events.map((event) => <div key={event.id}>{event.name} · {event.count} guests · {withBuffer(event.count)} portions</div>)}
             <div>Home food · {day.diners} diners · {day.portions} portions per meal</div>
             <div>Dining in {day.batches} {day.batches === 1 ? 'batch' : 'batches'} · {day.seats} chairs · {day.tables} tables</div>

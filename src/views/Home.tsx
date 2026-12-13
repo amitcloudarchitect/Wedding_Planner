@@ -1,3 +1,4 @@
+import { crewLodging } from '../spaces'
 import { Daily } from './Daily'
 import { VenueLink, VenuePins } from '../VenueLink'
 import { useState } from 'react'
@@ -19,6 +20,7 @@ export function Home() {
   const other = statusCounts(tasks.filter((row) => row.area !== 'Clothes'))
   const guests = presentGuests(data)
   const needsBed = guests.filter((guest) => guest.accommodationRequired)
+  const crew = crewLodging(data)
   const assigned = needsBed.filter((guest) => guest.room && !guest.conflict).length
   const events = FUNCTION_NAV.flatMap((entry) => {
     const fn = data.functions.find((item) => item.id === entry.id)
@@ -61,7 +63,7 @@ export function Home() {
           <ProgressCard label="Tasks & purchases" counts={other} href="#/reports/tasks" />
           <ProgressCard label="Clothes" counts={clothes} href="#/general/clothes" />
           <ProgressCard label="Accommodation" href="#/general/rooms/prep" lodging
-            counts={{ done: assigned, progress: 0, open: needsBed.length - assigned }} />
+            counts={{ done: assigned + crew.assigned, progress: 0, open: needsBed.length - assigned + crew.pending }} />
         </div>
       </details>
       <Daily />

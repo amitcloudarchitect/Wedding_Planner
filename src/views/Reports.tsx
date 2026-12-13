@@ -1,5 +1,6 @@
 import { VenueLink } from '../VenueLink'
 import { useMemo, useState } from 'react'
+import { Crew } from './Crew'
 import { Daily } from './Daily'
 import { reservation } from '../spaces'
 import { dailyPlan, presentGuests, mealLabel, planningEnd, householdSize, comingCount, eatingSummary, functionEstimate, guestTotal, mealHeadcount, plannedHeadcount } from '../derive'
@@ -34,7 +35,7 @@ export function ReportsPage({ section }: { section: string }) {
       </nav>
       {current === 'guests' ? <><Daily /><GuestsReport /></> : null}
       {current === 'names' ? <NamesReport /> : null}
-      {current === 'rooms' ? <><Daily /><RoomsReport /></> : null}
+      {current === 'rooms' ? <><Daily /><Crew /><RoomsReport /></> : null}
       {current === 'clothes' ? <ClothesReport /> : null}
       {current === 'food' ? <FoodReport /> : null}
       {current === 'tasks' ? <TasksReport /> : null}

@@ -1,4 +1,4 @@
-import { reservation, useOn } from './spaces'
+import { teamCount, reservation, useOn } from './spaces'
 import type { GuestKind, GuestMember, KapdaItem, Person, PlannerData, WeddingFunction } from './types'
 import { uid } from './format'
 
@@ -273,6 +273,7 @@ export function withBuffer(count: number) {
 
 export function planningDates(data: PlannerData) {
   return [...new Set([
+    ...(data.crew ?? []).flatMap((team) => eachDate(team.arrival, team.departure)),
     ...travelSpan(presentGuests(data)),
     ...data.functions.map((fn) => fn.date),
     ...data.extraEvents.map((event) => event.date),
@@ -299,9 +300,15 @@ export function dailyPlan(data: PlannerData, date: string) {
   const total = Math.max(named + households + groom, ...events.map((event) => event.count))
   const overnight = present.filter((guest) => guest.accommodationRequired && guest.departure !== date)
   const usable = new Set(data.rooms.filter((room) => !useOn(data, room.id, date)).flatMap((room) => room.stays.map((stay) => stay.memberId)))
-  const beds = overnight.length
-  const assigned = overnight.filter((guest) => usable.has(guest.memberId)).length
-  const diners = Math.max(present.length, ...events.filter((event) => {
+  const teams = (data.crew ?? []).filter((team) => team.arrival <= date && date <= team.departure)
+  const crewMeals = teamCount(teams.filter((team) => team.meals))
+  const sleepers = teams.filter((team) => team.overnight && team.departure > date)
+  const crewBeds = teamCount(sleepers)
+  const crewAssigned = teamCount(sleepers.filter((team) => data.rooms.some((room) => room.id === team.roomId) &&
+    !useOn(data, team.roomId, date)))
+  const beds = overnight.length + crewBeds
+  const assigned = crewAssigned + overnight.filter((guest) => usable.has(guest.memberId)).length
+  const diners = crewMeals + Math.max(present.length, ...events.filter((event) => {
     const fn = functions.find((item) => item.id === event.id)
     return !fn || /mallik ni[wv]as/i.test(fn.venue)
   }).map((event) => event.count))
@@ -310,19 +317,22 @@ export function dailyPlan(data: PlannerData, date: string) {
   const seats = Math.ceil(portions / batches)
   const linen = withBuffer(beds)
   const tables = Math.ceil(seats / Math.max(1, Math.floor(data.tent.seatsPerTable || 6)))
-  return { date, events, named, households, groom, total, beds, assigned, diners, batches, portions, linen, seats, tables, present: present.length }
+  return { date, teams, crewMeals, crewBeds, events, named, households, groom, total, beds, assigned, diners, batches, portions, linen, seats, tables, present: present.length }
 }
 
 export function mealPlan(day: ReturnType<typeof dailyPlan>, meal: { meal: string; headcountSource?: string }) {
   const source = meal.headcountSource
-  if (source === 'daily') return day.total
-  if (source === 'travel') return day.present
+  if (source === 'daily') return day.total + day.crewMeals
+  if (source === 'travel') return day.present + day.crewMeals
   if (source === 'home') return day.diners
-  if (source) return day.events.find((event) => event.id === source)?.count ?? day.diners
+  if (source) {
+    const event = day.events.find((event) => event.id === source)
+    if (event) return event.count + day.crewMeals
+  }
   return day.diners
 }
 
 export function mealLabel(day: ReturnType<typeof dailyPlan>, meal: { meal: string; headcountSource?: string }) {
   const guests = mealPlan(day, meal)
-  return `${guests} guests · ${withBuffer(guests)} portions`
+  return `${guests} diners · ${withBuffer(guests)} portions`
 }

@@ -1,7 +1,8 @@
-import { reservation, spaceUses, useOn } from '../spaces'
+import { Crew } from './Crew'
+import { reservation, spaceUses, roomUses, roomCrew, teamCount, useOn } from '../spaces'
 import { Spaces } from './Spaces'
 import { useState } from 'react'
-import { dailyPlan, planningEnd, assignRoom, presentGuests, travelSpan } from '../derive'
+import { dailyPlan, eachDate, planningEnd, assignRoom, presentGuests, travelSpan } from '../derive'
 import { KIND_LABEL, formatDate, guestGroups, peopleInGroup, stayKey, uid } from '../format'
 import { usePlanner } from '../store'
 import type { Person, Room, RoomStay } from '../types'
@@ -20,6 +21,7 @@ function RoomsOverview() {
       <GeneralNav current="rooms" />
       <SectionTabs base="general/rooms" part="overview" />
       <RoomDashboard />
+      <Crew />
       <StayDays />
     </>
   )
@@ -78,13 +80,14 @@ function RoomsEditor() {
       <PageHeader hindi="ठहराव" english="Accommodation · Preparation" />
       <GeneralNav current="rooms" />
       <SectionTabs base="general/rooms" part="prep" />
+      <Crew editable />
       <Spaces />
       <section className="panel room-work">
         <div aria-live="polite">
           <h2>{!guests.length ? 'No accommodation requested' : pending
             ? `${pending} ${pending === 1 ? 'person needs' : 'people need'} a room`
-            : 'Everyone has a room'}</h2>
-          <p className="note">{assigned} of {guests.length} guests requiring accommodation assigned</p>
+            : 'All wedding guests have rooms'}</h2>
+          <p className="note">{assigned} of {guests.length} wedding guests assigned · Helpers tracked separately</p>
           <span className="guest-track"><i style={{ width: `${100 * assigned / Math.max(guests.length, 1)}%` }} /></span>
         </div>
         {!!conflicts.size && <p className="room-notice">{pending - conflicts.size} unassigned · {conflicts.size} need a move because their room is reserved. Open Pending to move them.</p>}
@@ -144,7 +147,8 @@ function RoomsEditor() {
         </label>
         {current.room && data.rooms.length === 1 && <p className="hint">Add another room under Rooms before moving this guest.</p>}
         {target && <>
-          <p className="room-current">{target.stays.length} assigned now → {target.stays.length + 1} after this change</p>
+          <p className="room-current">{target.stays.length} guest assignments → {target.stays.length + 1} after this change</p>
+          {roomCrew(data, target.id).map((team) => <div key={team.id}>{team.role} × {team.count} · {travelLine(team)}</div>)}
           {target.notes && <p className="note">{target.notes}</p>}
           {target.stays.map((stay) => {
             const person = data.people.find((row) => row.id === stay.personId)
@@ -174,10 +178,12 @@ function RoomsEditor() {
                 <button type="button" className="fold-heading room" aria-expanded={open} onClick={() => setOpenRooms((current) => ({ ...current, [room.id]: !open }))}>
                   <span>
                     {roomLabel(room)}
-                    {spaceUses(data).filter((use) => use.roomId === room.id).map((use) => (
+                    {roomUses(data).filter((use) => use.roomId === room.id).map((use) => (
                       <span key={use.id} className="sub"> · {use.purpose}{use.from && ' from ' + formatDate(use.from, true)}{use.to && ' through ' + formatDate(use.to, true)}</span>
                     ))}
-                    <span className="fold-meta">{room.stays.length === 0 ? 'Empty' : room.stays.length === 1 ? '1 person' : `${room.stays.length} people`}</span>
+                    <span className="fold-meta">{roomCrew(data, room.id).length
+                      ? room.stays.length + ' guests · ' + teamCount(roomCrew(data, room.id)) + ' crew'
+                      : room.stays.length === 0 ? 'Empty' : room.stays.length === 1 ? '1 person' : `${room.stays.length} people`}</span>
                   </span>
                   <span className="fold-chev" aria-hidden="true">
                     {open ? '▾' : '▸'}
@@ -191,6 +197,10 @@ function RoomsEditor() {
                     type="button"
                     className="btn ghost tiny"
                     onClick={() => {
+                      if (data.crew?.some((team) => team.roomId === room.id || team.workRoomId === room.id)) {
+                        window.alert('Move the helpers or release their workspace under Helpers & crew first.')
+                        return
+                      }
                       if (window.confirm(`Remove ${room.name || room.code}?`)) {
                         update((draft) => {
                           draft.spaceUses = spaceUses(draft).filter((use) => use.roomId !== room.id)
@@ -206,7 +216,10 @@ function RoomsEditor() {
               {open ? (
                 <div className="room-people">
                   {room.notes ? <div className="sub">{room.notes}</div> : null}
-                  {room.stays.length === 0 ? <div className="sub">No one assigned yet.</div> : null}
+                  {roomCrew(data, room.id).map((team) => <div className="stay-person" key={team.id}>
+                    <strong>{team.role} × {team.count}</strong> · {travelLine(team)}
+                  </div>)}
+                  {room.stays.length === 0 && !roomCrew(data, room.id).length ? <div className="sub">No one assigned yet.</div> : null}
                   {room.stays.map((stay) => {
                     const person = data.people.find((row) => row.id === stay.personId)
                     const member = person?.members.find((row) => row.id === stay.memberId)
@@ -291,7 +304,7 @@ function RoomDashboard() {
         <div><b>{total.planned.length}</b>Assigned</div>
         <div><b>{total.pending.length}</b>Pending</div>
       </div>
-      <p className="hint">Includes guests waiting for travel dates. Open a group to see names.</p>
+      <p className="hint">Wedding guests only. Helpers are listed separately. Open a group to see names.</p>
       <div className="room-dash">
         {groups.map(([name, row]) => (
           <DashRow
@@ -376,7 +389,10 @@ function DashRow({
 
 function StayDays() {
   const { data } = usePlanner()
-  const days = travelSpan(presentGuests(data).filter((guest) => guest.accommodationRequired)).filter((date) => date <= planningEnd)
+  const days = [...new Set([
+    ...travelSpan(presentGuests(data).filter((guest) => guest.accommodationRequired)),
+    ...(data.crew ?? []).filter((team) => team.overnight).flatMap((team) => eachDate(team.arrival, team.departure)),
+  ])].filter((date) => date <= planningEnd).sort()
   const [openDates, setOpenDates] = useState<Record<string, boolean>>({})
   const [openRooms, setOpenRooms] = useState<Record<string, boolean>>({})
 
@@ -389,9 +405,10 @@ function StayDays() {
         const demand = dailyPlan(data, date)
         const rooms = data.rooms.map((room) => ({
           room,
+          crew: roomCrew(data, room.id, date),
           staying: useOn(data, room.id, date) ? [] : room.stays.filter((stay) => coversDate(data.people, stay, date)),
         }))
-        const planned = rooms.reduce((sum, row) => sum + row.staying.length, 0)
+        const planned = demand.assigned
         const actual = rooms.reduce(
           (sum, row) => sum + row.staying.filter((stay) => memberFor(data.people, stay)?.arrived === true).length,
           0,
@@ -417,8 +434,8 @@ function StayDays() {
             {open ? (
               <div className="fold-body">
                 <div className="sub">{demand.beds - planned} beds still needed · Departure day excluded</div>
-                <div className="sub">Actual: {bedCount(actual)}</div>
-                {rooms.map(({ room, staying }) => {
+                <div className="sub">Guests marked arrived · {bedCount(actual)}</div>
+                {rooms.map(({ room, staying, crew }) => {
                   const key = `${date}:${room.id}`
                   const roomOpen = openRooms[key] === true
                   return (
@@ -431,7 +448,7 @@ function StayDays() {
                       >
                         <span>
                           {roomLabel(room)} {useOn(data, room.id, date)?.purpose}
-                          <span className="fold-meta">{staying.length === 1 ? '1 person' : `${staying.length} people`}</span>
+                          <span className="fold-meta">{staying.length} guests{crew.length > 0 && ` · ${teamCount(crew)} crew`}</span>
                         </span>
                         <span className="fold-chev" aria-hidden="true">
                           {roomOpen ? '▾' : '▸'}
@@ -439,7 +456,8 @@ function StayDays() {
                       </button>
                       {roomOpen ? (
                         <div className="room-people">
-                          {staying.length === 0 ? <div className="sub">No one in this room that day.</div> : null}
+                          {crew.map((team) => <div key={team.id}>{team.role} × {team.count}</div>)}
+                          {staying.length === 0 && !crew.length ? <div className="sub">No one in this room that day.</div> : null}
                           {staying.map((stay) => {
                             const person = data.people.find((row) => row.id === stay.personId)
                             const member = memberFor(data.people, stay)
