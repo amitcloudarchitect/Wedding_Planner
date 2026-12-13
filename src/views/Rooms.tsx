@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { presentGuests, travelSpan } from '../derive'
+import { assignRoom, presentGuests, travelSpan } from '../derive'
 import { KIND_LABEL, formatDate, guestGroups, peopleInGroup, stayKey, uid } from '../format'
 import { usePlanner } from '../store'
 import type { Person, Room, RoomStay } from '../types'
@@ -28,12 +28,129 @@ function RoomsEditor() {
   const [editing, setEditing] = useState<Room | null>(null)
   const [openRooms, setOpenRooms] = useState<Record<string, boolean>>({})
 
+  const [view, setView] = useState<'pending' | 'assigned' | 'rooms'>('pending')
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState('')
+  const [destination, setDestination] = useState('')
+  const [notice, setNotice] = useState('')
+  const roomByGuest = new Map(data.rooms.flatMap((room) =>
+    room.stays.map((stay) => [stay.memberId, room] as const)))
+  const guests = data.people.flatMap((person) => person.members
+    .filter((member) => member.name.trim() && member.accommodationRequired !== false)
+    .map((member) => ({
+      member, group: person.group.trim() || 'No group', room: roomByGuest.get(member.id),
+    })))
+  const pending = guests.filter((guest) => !guest.room).length
+  const assigned = guests.length - pending
+  const current = guests.find((guest) => guest.member.id === selected)
+  const target = data.rooms.find((room) => room.id === destination)
+  const q = query.trim().toLowerCase()
+  const groups = new Map<string, typeof guests>()
+  for (const guest of guests) {
+    if (Boolean(guest.room) !== (view === 'assigned')) continue
+    const label = guest.room ? roomLabel(guest.room) : ''
+    if (!`${guest.member.name} ${guest.group} ${label}`.toLowerCase().includes(q)) continue
+    const rows = groups.get(guest.group) ?? []
+    rows.push(guest)
+    groups.set(guest.group, rows)
+  }
+
+  function chooseRoom(memberId: string) {
+    setDestination('')
+    setSelected(memberId)
+  }
+
+  function confirmRoom() {
+    if (!current || !target || target.id === current.room?.id) return
+    update((plan) => assignRoom(plan, current.member.id, target.id))
+    setNotice(`${current.member.name} ${current.room ? 'moved' : 'assigned'} to ${roomLabel(target)}.`)
+    setSelected('')
+  }
+
   return (
     <>
       <PageHeader hindi="ठहराव" english="Accommodation · Preparation" />
       <GeneralNav current="rooms" />
       <SectionTabs base="general/rooms" part="prep" />
-      <section className="panel">
+      <section className="panel room-work">
+        <div aria-live="polite">
+          <h2>{!guests.length ? 'No accommodation requested' : pending
+            ? `${pending} ${pending === 1 ? 'person needs' : 'people need'} a room`
+            : 'Everyone has a room'}</h2>
+          <p className="note">{assigned} of {guests.length} guests requiring accommodation assigned</p>
+          <span className="guest-track"><i style={{ width: `${100 * assigned / Math.max(guests.length, 1)}%` }} /></span>
+        </div>
+        <div className="room-switch" role="group" aria-label="Room planning">
+          {(['pending', 'assigned', 'rooms'] as const).map((tab) => (
+            <button key={tab} aria-pressed={view === tab} onClick={() => {
+              setView(tab)
+              setQuery('')
+              setNotice('')
+            }}>
+              <b>{tab === 'pending' ? pending : tab === 'assigned' ? assigned : data.rooms.length}</b>
+              {tab === 'pending' ? 'Pending' : tab === 'assigned' ? 'Assigned' : 'Rooms'}
+            </button>
+          ))}
+        </div>
+        {notice && <p className="room-notice" role="status">{notice}</p>}
+        {view !== 'rooms' && <>
+          <input type="search" className="bare" aria-label="Search guests"
+            placeholder={view === 'pending' ? 'Search by name or group' : 'Search by name, group or room'}
+            value={query} onChange={(event) => setQuery(event.target.value)} />
+          {!data.rooms.length && <button className="btn tiny" onClick={() => setView('rooms')}>Go to Rooms to add a room</button>}
+          {!groups.size && <p className="hint">{q ? 'No matches. Try another name or group.' :
+            view === 'pending' ? 'No guests are waiting for a room.' : 'No guests assigned yet.'}</p>}
+          {[...groups].map(([group, rows]) => (
+            <details key={view + group + Boolean(q)} open={!!q || groups.size === 1} className="room-family">
+              <summary>{group}<span>{rows.length} {view}</span></summary>
+              {rows.map(({ member, room }) => (
+                <article className="allocation" key={member.id}>
+                  <div>
+                    <strong>{member.name}</strong>
+                    {room && <div className="room-current">{roomLabel(room)}</div>}
+                    <div className="sub">{travelLine(member)}</div>
+                  </div>
+                  <button className="btn tiny" disabled={!data.rooms.length} onClick={() => chooseRoom(member.id)}>
+                    {room ? 'Move' : 'Assign'}
+                  </button>
+                </article>
+              ))}
+            </details>
+          ))}
+          <p className="hint">Includes named guests who need accommodation, even if travel dates are missing. <a href="#/general/guests/prep">Edit guest details</a></p>
+        </>}
+      </section>
+      {current && <Sheet title={current.room ? 'Move guest' : 'Assign a room'} onClose={() => setSelected('')}>
+        <h3>{current.member.name} · {current.group}</h3>
+        <p className="note">{travelLine(current.member)}</p>
+        {current.room && <p>Current room · <strong>{roomLabel(current.room)}</strong></p>}
+        <label className="field">
+          <span>Destination room</span>
+          <select className="bare" value={destination} onChange={(event) => setDestination(event.target.value)}>
+            <option value="">Choose a room</option>
+            {data.rooms.filter((room) => room.id !== current.room?.id).map((room) => (
+              <option key={room.id} value={room.id}>{roomLabel(room)} · {room.stays.length ? `${room.stays.length} assigned` : 'Empty'}</option>
+            ))}
+          </select>
+        </label>
+        {current.room && data.rooms.length === 1 && <p className="hint">Add another room under Rooms before moving this guest.</p>}
+        {target && <>
+          <p className="room-current">{target.stays.length} assigned now → {target.stays.length + 1} after this change</p>
+          {target.notes && <p className="note">{target.notes}</p>}
+          {target.stays.map((stay) => {
+            const person = data.people.find((row) => row.id === stay.personId)
+            const member = person?.members.find((row) => row.id === stay.memberId)
+            return <div className="stay-person" key={stayKey(stay)}>
+              <strong>{member?.name || person?.name || 'Unnamed guest'}</strong>
+              <div className="sub">{person?.group} · {travelLine(member)}</div>
+            </div>
+          })}
+        </>}
+        <button className="btn" disabled={!target || target.id === current.room?.id} onClick={confirmRoom}>
+          {current.room ? 'Move guest' : 'Assign room'}
+        </button>
+      </Sheet>}
+      {view === 'rooms' && <section className="panel">
         <div className="panel-bar">
           <h2>{data.rooms.length} rooms</h2>
           <button type="button" className="btn tiny" onClick={() => setEditing({ id: uid('room'), code: '', name: '', notes: '', stays: [] })}>
@@ -85,6 +202,7 @@ function RoomsEditor() {
                           {travelLine(member)}
                           {member ? (member.arrived ? ' · arrived' : ' · not arrived') : ''}
                         </div>
+                        {member && <button className="btn ghost tiny" onClick={() => chooseRoom(member.id)}>Move</button>}
                       </div>
                     )
                   })}
@@ -93,7 +211,7 @@ function RoomsEditor() {
             </article>
           )
         })}
-      </section>
+      </section>}
       {editing ? (
         <RoomSheet
           room={editing}
@@ -501,7 +619,7 @@ function RoomSheet({
           </div>
         ) : null}
         {group && inGroup.some((row) => assignedElsewhere.has(row.member.id)) ? (
-          <small className="hint">People already in another room are not listed. Remove them from that room to choose them again.</small>
+          <small className="hint">People already in another room are not listed. Use Move in the Assigned list to transfer a guest.</small>
         ) : null}
       </div>
       <button type="button" className="btn ghost tiny" disabled={picked.length === 0} onClick={addStay}>

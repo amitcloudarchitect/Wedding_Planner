@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { createSeed } from '../src/seed'
 import { normalize } from '../src/store'
-import { assignedGuests, mealHeadcount } from '../src/derive'
+import { assignRoom, assignedGuests, mealHeadcount } from '../src/derive'
 
 const date = '2027-02-20'
 const plan = createSeed()
@@ -27,3 +27,18 @@ for (const actual of [false, true]) {
 assert.equal(saved.people[0].members[0].attending.haldi, true)
 saved.people[0].members[0].accommodationRequired = true
 assert.equal(normalize(saved).rooms[0].stays.length, 1)
+
+saved.rooms.push({ id: 'second', code: '2', name: '', notes: '', stays: [] })
+assignRoom(saved, 'A', 'room')
+assert.equal(assignedGuests(saved, date).length, 2)
+const stay = saved.rooms[0].stays.find(s => s.memberId === 'A')!
+stay.from = date
+assignRoom(saved, 'A', 'second')
+assert.deepEqual(saved.rooms[0].stays.map(s => s.memberId), ['B'])
+assert.deepEqual(saved.rooms[1].stays, [stay])
+assignRoom(saved, 'A', 'missing')
+assert.deepEqual(saved.rooms[1].stays, [stay])
+saved.people[0].members[0].accommodationRequired = false
+normalize(saved)
+assignRoom(saved, 'A', 'second')
+assert.equal(saved.rooms[1].stays.length, 0)

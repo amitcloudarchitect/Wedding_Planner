@@ -59,7 +59,7 @@ export function Home() {
         <div className="prep-grid">
           <ProgressCard label="Tasks & purchases" counts={other} href="#/reports/tasks" />
           <ProgressCard label="Clothes" counts={clothes} href="#/general/clothes" />
-          <ProgressCard label="Accommodation" href="#/general/rooms" lodging
+          <ProgressCard label="Accommodation" href="#/general/rooms/prep" lodging
             counts={{ done: assigned, progress: 0, open: needsBed.length - assigned }} />
         </div>
       </details>

@@ -240,3 +240,14 @@ export function syncKapda(people: Person[], kapda: KapdaItem[]): KapdaItem[] {
   }
   return next
 }
+
+// Change the assignment in one plan update, keeping any existing stay dates.
+export function assignRoom(plan: PlannerData, memberId: string, roomId: string) {
+  const target = plan.rooms.find((room) => room.id === roomId)
+  const person = plan.people.find((row) => row.members.some((member) => member.id === memberId))
+  const member = person?.members.find((row) => row.id === memberId)
+  if (!target || !person || !member?.name.trim() || member.accommodationRequired === false) return
+  const previous = plan.rooms.flatMap((room) => room.stays).find((stay) => stay.memberId === memberId)
+  for (const room of plan.rooms) room.stays = room.stays.filter((stay) => stay.memberId !== memberId)
+  target.stays.push({ from: '', to: '', ...previous, memberId, personId: person.id })
+}
