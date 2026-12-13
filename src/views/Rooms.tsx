@@ -390,6 +390,7 @@ function DashRow({
 function StayDays() {
   const { data } = usePlanner()
   const days = [...new Set([
+    planningEnd,
     ...travelSpan(presentGuests(data).filter((guest) => guest.accommodationRequired)),
     ...(data.crew ?? []).filter((team) => team.overnight).flatMap((team) => eachDate(team.arrival, team.departure)),
   ])].filter((date) => date <= planningEnd).sort()

@@ -264,7 +264,7 @@ export function householdSize(person: Person) {
   return named || Math.max(0, person.householdSize ?? 0, ...Object.values(person.attendance).map((n) => n ?? 0))
 }
 
-export const planningEnd = '2027-02-24'
+export const planningEnd = '2027-02-25'
 export const defaultBatches = 4
 
 export function withBuffer(count: number) {
@@ -273,6 +273,7 @@ export function withBuffer(count: number) {
 
 export function planningDates(data: PlannerData) {
   return [...new Set([
+    planningEnd,
     ...(data.crew ?? []).flatMap((team) => eachDate(team.arrival, team.departure)),
     ...travelSpan(presentGuests(data)),
     ...data.functions.map((fn) => fn.date),

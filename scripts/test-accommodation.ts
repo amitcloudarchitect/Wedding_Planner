@@ -71,7 +71,7 @@ assert.equal(firstDay.batches, 4)
 assert.equal(firstDay.linen, 2)
 assert.equal(firstDay.seats, Math.ceil(firstDay.portions / 4))
 assert.equal(mealPlan(firstDay, { meal: 'Breakfast' }), mealPlan(firstDay, { meal: 'Dinner' }))
-assert.ok(planningDates(saved).every((day) => day <= '2027-02-24'))
+assert.equal(planningDates(saved).at(-1), '2027-02-25')
 saved.people[0].members[1].kind = 'boy'
 assert.equal(dailyPlan(saved, date).beds, 1)
 
