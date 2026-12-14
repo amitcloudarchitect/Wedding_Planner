@@ -1,3 +1,4 @@
+import { guestRoute } from './invitation.mjs'
 import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { createServer } from 'node:http'
@@ -33,6 +34,7 @@ function safePath(pathname) {
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', 'http://localhost')
+    if (url.pathname === '/install' || url.pathname.startsWith('/install/')) return await guestRoute(url.pathname, req, res)
     if (isPlanRequest(url.pathname)) {
       await handlePlan(req, res)
       return

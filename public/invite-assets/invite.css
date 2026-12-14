@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+body{margin:0;background:#651436;color:#4c1b2e;font:16px/1.5 system-ui,sans-serif}
+main{max-width:680px;margin:auto;background:#fff8ea;min-height:100dvh}
+header{background:url(/mithila-border.svg) center top/auto 15px repeat-x,radial-gradient(ellipse,#fffdf2,#ffe5b8);text-align:center;padding:calc(35px + env(safe-area-inset-top)) 10px 22px;color:#83123d}
+header p{margin:5px 0;color:#973704;font-size:20px}
+h1,h2,h4{font-family:Georgia,serif;margin:0;line-height:1.2}
+h1{font-size:clamp(31px,8vw,48px);font-style:italic;margin-bottom:10px}
+#install{text-align:center;background:#064c50;padding:16px;color:white}
+button{background:#ffde93;color:#5d1131;padding:12px 26px;border:0;font:700 16px system-ui;border-radius:32px;cursor:pointer}
+small{display:block;margin-top:6px}
+#help{text-align:left;margin:18px auto 0;max-width:440px}
+#help h2{font-size:21px;color:#ffe3a1}
+.events{padding:24px clamp(15px,5vw,30px)}
+.events h2{text-align:center;font-size:28px}
+h3{color:#8d2446;font-size:15px;margin:24px 0 9px}
+article{background:#fffef9;border:1px solid #efdbbf;border-left:5px solid #c2523e;padding:15px 17px;border-radius:14px;margin-bottom:10px;box-shadow:0 5px 12px #6c142009}
+article+article{border-left-color:#098377}
+h4{font-size:22px}
+article p{margin:6px 0}
+a{display:block;color:#006764;font-weight:600;padding:10px 0 3px;text-underline-offset:4px}
+footer{padding:0 16px calc(26px + env(safe-area-inset-bottom));text-align:center;font-size:14px;color:#744a45}
+@media(display-mode:standalone){#install{display:none}}
