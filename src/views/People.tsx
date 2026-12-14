@@ -259,7 +259,7 @@ function GuestEditor() {
         </details>
       </section>
 
-      <section className="panel">
+      <section className="panel guest-directory">
         <h2>Groups</h2>
         <p className="hint">People include individual guests and each household’s largest function count or recorded size, whichever is higher. Missing household counts are shown separately. Function totals may differ.</p>
         <div className="search">

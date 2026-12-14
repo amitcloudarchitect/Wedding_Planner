@@ -1,0 +1,43 @@
+.tour-start {display:flex;align-items:center;gap:9px;border:1px solid #dbad62;background:#fff3d7;color:#70133d;font-weight:600;padding:8px 17px;border-radius:28px;min-height:44px;margin:12px auto}
+.tour-start span {display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#771841;color:#fff}
+.side-nav .tour-start {margin:22px 0 0;width:100%;color:#ffdda1;background:#ffffff0d;border-color:#ffda885e}
+.side-nav .tour-start span {background:#ffdda1;color:#561533}
+.tour-start:hover {box-shadow:0 0 0 3px #efaf4855}
+.tour {width:min(1040px,94vw);max-width:none;height:min(680px,92dvh);max-height:none;border:none;border-radius:22px;background:var(--paper);padding:0;color:var(--ink);box-shadow:0 25px 120px #25112788;overflow:hidden}
+.tour[open] {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 5px minmax(0,1fr) auto}
+.tour::backdrop {background:#270a27bd}
+.tour-bar,.tour-controls {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 22px}
+.tour-bar {background:#651437 url(/rosette.svg) right -55px center/160px no-repeat}
+.tour-bar select {min-width:0;max-width:100%;border-radius:12px;border:none;padding:8px;color:#561234;background:#fff4de;font-weight:600}
+.tour-bar button {flex:none;background:#651437;border:1px solid #ffdaa2;color:white;border-radius:24px;padding:7px 13px}
+.tour progress {width:100%;height:5px;border:none;accent-color:#ec9d35}
+.tour progress::-webkit-progress-bar {background:#f6dec1}
+.tour progress::-webkit-progress-value {background:#df891b}
+.tour-layout {display:grid;grid-template-columns:56% 44%;min-height:0;grid-template-rows:100%}
+.tour-example {min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:#f5eee3}
+.tour-example>div:first-child {color:#0e5c57;font-size:.94rem;font-weight:600;text-align:center;padding:10px 6px}
+.tour-preview,.tour-copy {overflow:auto;overscroll-behavior:contain}
+.tour-preview {padding:0 15px 18px}
+.tour-preview>div {padding-bottom:16px}
+.tour-preview .tour-highlight {outline:2px solid #11867b;outline-offset:4px;border-radius:12px}
+.tour-preview .section-switch {position:static}
+.tour-copy {padding:clamp(18px,3vw,36px);align-self:center;max-height:100%;line-height:1.5}
+.tour-copy small {color:#10675e;font-weight:bold;letter-spacing:.06em}
+.tour-copy h2 {font:700 2.2rem/1.05 var(--serif);margin:10px 0;color:#841e43}
+.tour-copy p:last-child {padding:14px;background:#fff3d9;border-left:3px solid #dda849;margin:0}
+.tour-controls {border-top:1px solid var(--line)}
+.tour-controls button {min-height:44px}
+.tour-controls .btn {min-width:96px}
+.tour-controls button:disabled {opacity:.45;cursor:default}
+@media(max-width:790px){
+ .tour {width:96vw;height:95dvh;border-radius:16px}
+ .tour-layout {grid-template-columns:100%;grid-template-rows:40% 60%}
+ .tour-copy {align-self:stretch;font-size:1rem;padding:12px 15px;line-height:1.35}
+ .tour-copy h2 {font-size:1.65rem;margin:4px 0}
+ .tour-copy p {margin:8px 0}
+ .tour-copy p:last-child {padding:8px}
+ .tour-bar,.tour-controls {padding:9px;gap:6px}
+ .tour-bar select,.tour-bar button,.tour-controls button {font-size:1rem}
+ .tour-controls .btn {min-width:72px;padding:6px 10px}
+ .tour-example>div:first-child {padding:5px;font-size:.82rem}
+}

@@ -40,7 +40,7 @@ export function Crew({ editable = false }: { editable?: boolean }) {
   }
 
   if (!editable && !teams.length) return null
-  return <details className="panel home-fold">
+  return <details className="panel home-fold crew-guide">
     <summary>Helpers & crew <small>{lodging.pending ? `${lodging.pending} need beds` : teams.length ? `${teams.length} teams` : 'Add team'}</small></summary>
     <p className="hint">Add one person or a team sharing the same dates and arrangements. Split a team into separate entries for different rooms.</p>
     {teams.length > 0 && <p>{teamCount(teams)} helpers · {lodging.assigned} beds assigned · {lodging.pending} pending</p>}

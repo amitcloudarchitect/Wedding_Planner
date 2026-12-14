@@ -12,7 +12,7 @@ export function Daily({ expanded = false }: { expanded?: boolean }) {
       <p className="hint">Guests include visitors and people staying through the day. Food, chairs and linen include 10% extra, rounded up. Function estimates are separate and should not be added together.</p>
       {planningDates(data).map((date) => {
         const day = dailyPlan(data, date)
-        return <details className="daily-row" key={date}>
+        return <details className="daily-row" data-date={date} key={date}>
           <summary>
             <strong>{formatDate(date, true)}</strong>
             <span>{day.total} guests{day.teams.length > 0 && <small style={{display: 'block'}}>+ {teamCount(day.teams)} crew</small>}</span><span>{day.beds} beds</span>

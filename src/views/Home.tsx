@@ -1,3 +1,4 @@
+import { TourButton } from '../Tour'
 import { crewLodging } from '../spaces'
 import { Daily } from './Daily'
 import { VenueLink, VenuePins } from '../VenueLink'
@@ -56,6 +57,7 @@ export function Home() {
         {shaadi?.date && <Countdown date={shaadi.date} />}
         <a href="#/day">Day at a glance</a>
       </nav>
+      <TourButton />
       <details className="panel home-fold" open>
         <summary>Preparation status</summary>
         <div className="prep-grid">

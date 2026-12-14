@@ -1,6 +1,7 @@
+import { StartTour, Tour } from './Tour'
 import { Ceremonies } from './views/Ceremonies'
 import { Glance } from './views/Glance'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Menu } from './Menu'
 import { canonicalPath, cleanPath, FUNCTION_NAV, PLANNING_NAV } from './routes'
 import { PlannerProvider } from './store'
@@ -36,6 +37,8 @@ function Shell() {
   const theme = path.startsWith('reports') ? 'reports' : path === 'day' ? 'day'
     : PLANNING_NAV.some(item => path === 'general/' + item.id) ? 'planning'
     : path.startsWith('general') || path.endsWith('/prep') ? 'preparation' : 'wedding'
+  const [tour, setTour] = useState(false)
+  const closeTour = useCallback(() => setTour(false), [])
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -55,6 +58,7 @@ function Shell() {
   }, [open])
 
   return (
+    <StartTour.Provider value={() => { setOpen(false); setTour(true) }}>
     <div className="app">
       <div className="topband" />
       <aside className={`sidebar ${open ? 'open' : ''}`}>
@@ -70,6 +74,8 @@ function Shell() {
       </main>
       <AskWidget />
     </div>
+    {tour && <Tour renderPage={path => page(path, undefined)} close={closeTour} />}
+    </StartTour.Provider>
   )
 }
 

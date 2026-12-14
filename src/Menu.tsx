@@ -1,3 +1,4 @@
+import { TourButton } from './Tour'
 import { usePlanner } from './store'
 import { useState } from 'react'
 import { FUNCTION_NAV, PLANNING_NAV, REPORT_NAV } from './routes'
@@ -91,6 +92,7 @@ export function Menu({ path, onNavigate }: { path: string; onNavigate: () => voi
         <span>{data.couple.bride} <em>weds</em> {data.couple.groom}</span>
       </p>
       <NavList items={MENU} path={path} manual={manual} setManual={setManual} onNavigate={onNavigate} />
+      <TourButton />
     </nav>
   )
 }
