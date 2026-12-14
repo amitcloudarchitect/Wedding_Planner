@@ -4,7 +4,7 @@ import { Glance } from './views/Glance'
 import { useCallback, useEffect, useState } from 'react'
 import { Menu } from './Menu'
 import { canonicalPath, cleanPath, FUNCTION_NAV, PLANNING_NAV } from './routes'
-import { PlannerProvider } from './store'
+import { PlannerProvider, invitationView } from './store'
 import type { FunctionId } from './types'
 import { useRoute } from './ui'
 import { AskWidget } from './views/Ask'
@@ -69,6 +69,7 @@ function Shell() {
         <button type="button" className="btn tiny menu-toggle" onClick={() => setOpen(true)}>
           Menu
         </button>
+        {invitationView && <nav className="invite-back"><a href="./">← Invitation</a><a href="#/">Dashboard</a><span>View only</span></nav>}
         {page(path, entry)}
         <footer className="app-caption">Wedding planning &amp; execution app</footer>
       </main>

@@ -190,7 +190,11 @@ async function fetchPlan(): Promise<StoredPlan> {
   return { saved: true, plan: body.plan }
 }
 
+export const invitationView = location.pathname.startsWith('/install/')
+function viewOnly() { window.alert('This invitation is view only. No changes were saved.') }
+
 async function saveAndLoad(plan: PlannerData): Promise<PlannerData> {
+  if (invitationView) throw Error('View only')
   const put = await fetch('/api/plan', {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
@@ -237,7 +241,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           setShared(true)
           setSaveError(false)
           setData(plan)
-          if (!clothesChanged) {
+          if (invitationView || !clothesChanged) {
             savedGen.current = editGen.current
             return
           }
@@ -259,7 +263,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           return
         }
         const local = readLocal()
-        if (local && !isUneditedSeed(local)) {
+        if (!invitationView && local && !isUneditedSeed(local)) {
           const plan = normalize(await saveAndLoad(local))
           if (!active) return
           clearLocal()
@@ -321,6 +325,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const commit = (next: PlannerData) => {
+    if (invitationView) return viewOnly()
     const my = ++editGen.current
     const normalized = normalize(next)
     dataRef.current = normalized
@@ -358,6 +363,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     saveError,
     shared,
     update: (recipe) => {
+      if (invitationView) return viewOnly()
       if (!dataRef.current) return
       const draft = structuredClone(dataRef.current)
       recipe(draft)

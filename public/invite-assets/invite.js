@@ -68,6 +68,11 @@ async function load() {
       }
       list.append(card)
     }
+    get('ceremony-prep').replaceChildren(...functions.filter(f=>rank.includes(f.id)).map(f=>{
+      const link = node('a',f.name+' · Preparation')
+      link.href = './planner#/'+(f.id === 'shaadi' ? 'vivah' : f.id)+'/prep'
+      return link
+    }))
     get('schedule').replaceChildren(list)
     get('status').hidden = true
   } catch {

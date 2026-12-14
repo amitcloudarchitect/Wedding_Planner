@@ -138,3 +138,4 @@ tbody tr:nth-child(even) {background:#ad701008}
   .home-dashboard .hero-city {max-width:62%}
   .home-dashboard .hero-date {font-size:clamp(1.3rem,6vw,1.65rem)}
 }
+.invite-back{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0;padding:12px;background:#fff2d9;color:#681439;border-radius:14px;font-size:15px}.invite-back a{color:#006764;font-weight:700}

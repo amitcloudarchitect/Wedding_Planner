@@ -4,6 +4,7 @@ import { readPlan } from './plan-store.mjs'
 
 const guestHash = 'e952ac260eb4dffb8b82a8ad1595f8891fdbdb4475c19b3b22ad8a34c685aa4b'
 const resources = new Map([
+  ['planner', ['dist/index.html','text/html; charset=utf-8']],
   ['', ['guest.html', 'text/html; charset=utf-8']],
   ['manifest.webmanifest', ['guest.webmanifest','application/manifest+json']],
   ['worker.js',['guest-worker.js','text/javascript; charset=utf-8']],
@@ -33,7 +34,7 @@ export async function guestRoute(path, req, res) {
   res.setHeader('Referrer-Policy','no-referrer')
   res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
   res.setHeader('X-Content-Type-Options','nosniff')
-  res.setHeader('Content-Security-Policy',"default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'")
+  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'")
   if (!key || createHash('sha256').update(key).digest('hex') !== guestHash ||
       !['GET','HEAD'].includes(req.method) || !(resources.has(resource) || resource === 'schedule')) {
     res.writeHead(404, {'content-type':'text/plain; charset=utf-8'})
