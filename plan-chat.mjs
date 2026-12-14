@@ -88,9 +88,9 @@ function replyText(payload) {
     .trim()
 }
 
-function endpoint() {
+function endpoint(selected) {
   const host = location === 'global' ? 'https://aiplatform.googleapis.com' : `https://${location}-aiplatform.googleapis.com`
-  return `${host}/v1/projects/${encodeURIComponent(projectId)}/locations/${encodeURIComponent(location)}/publishers/google/models/${encodeURIComponent(model)}:generateContent`
+  return `${host}/v1/projects/${encodeURIComponent(projectId)}/locations/${encodeURIComponent(location)}/publishers/google/models/${encodeURIComponent(selected)}:generateContent`
 }
 
 async function askGemini(messages, plan) {
@@ -109,7 +109,7 @@ async function askGemini(messages, plan) {
     'Saved plan:',
     JSON.stringify(plan),
   ].join('\n')
-  const res = await fetch(endpoint(), {
+  const request = {
     method: 'POST',
     signal: AbortSignal.timeout(25000),
     headers: {
@@ -125,13 +125,23 @@ async function askGemini(messages, plan) {
       generationConfig: {
         temperature: 0.2,
         maxOutputTokens: 1024,
-        thinkingConfig: { thinkingBudget: 0 },
+
       },
     }),
-  })
+  }
+  let res = await fetch(endpoint(model),request)
+  if (res.status === 404 && !process.env.GEMINI_MODEL) {
+    res = await fetch(endpoint('gemini-3.5-flash'),request)
+  }
   if (!res.ok) {
-    console.error('Vertex AI request failed', model, res.status)
-    throw chatError('Could not ask Gemini right now.', 503)
+    const info = await res.json().catch(()=>null)
+    const reason = info?.error?.details?.find(item => item.reason)?.reason
+    const known = ['SERVICE_DISABLED','BILLING_DISABLED','IAM_PERMISSION_DENIED','ACCESS_TOKEN_SCOPE_INSUFFICIENT']
+    const issue = known.includes(reason) ? reason : ({
+      400:'REQUEST_REJECTED',401:'AUTHENTICATION',403:'ACCESS_DENIED',404:'MODEL_UNAVAILABLE',429:'QUOTA'
+    })[res.status] || 'PROVIDER_UNAVAILABLE'
+    console.error('Vertex AI request failed', res.status, issue)
+    throw Object.assign(chatError('Could not ask Gemini right now.',503), {issue})
   }
   const reply = replyText(await res.json())
   if (!reply) throw chatError('Could not ask Gemini right now.')
@@ -169,6 +179,6 @@ export async function handleChat(req, res, answer) {
   } catch (error) {
     if (res.headersSent || res.writableEnded) return
     const status = error && error.status ? error.status : 500
-    send(res, status, { error: status === 400 || status === 413 ? error.message : 'Could not ask Gemini right now.' })
+    send(res, status, { issue:error?.issue, error: status === 400 || status === 413 ? error.message : 'Could not ask Gemini right now.' })
   }
 }

@@ -15,6 +15,16 @@ export function planAnswer(text: string, data: PlannerData) {
   const event = data.functions.find(f => (f.nameEnglish && q.includes(f.nameEnglish.toLowerCase())) ||
     (f.id==='shaadi' && /\b(vivah|shaadi|wedding day)\b/.test(q)) ||
     (f.id==='lava' && /\b(lava|kumram)\b/.test(q)))
+  if (/dress code|what (should|do|can) .*wear|what colou?r/.test(q) && event?.id === 'blue')
+    return data.dressCode ? 'Blue Day · '+data.dressCode : 'No dress code is saved for Blue Day.'
+  if (day && /how many|count|needed|required/.test(q) && /chairs?|tables?|portions?|pillows?|blankets?|sheets?/.test(q)) {
+    const d = dailyPlan(data,day)
+    return formatDate(day)+' · '+d.diners+' home diners, '+d.portions+' portions per meal, '+d.seats+' chairs and '+d.tables+' tables for '+d.batches+' batches. Allow '+d.linen+' each of sheets, pillows and blankets.'
+  }
+  if (day && /functions?|schedule|events?/.test(q) && !/guest|people/.test(q)) {
+    const events = data.functions.filter(f=>f.date===day)
+    return events.length ? events.map(f=>[f.nameEnglish,f.time,f.venue].filter(Boolean).join(' · ')).join('\n') : 'No wedding functions are listed for '+formatDate(day)+'.'
+  }
   const guests = /\b(guests?|people|persons?|attendees|headcount)\b/.test(q) && /how many|count|total|number|expected|coming/.test(q)
   if (/\b(room[s]?|accommodation|beds?|staying|overnight)\b/.test(q)) {
     if (!/how many|count|pending|left|total/.test(q) || /\b(rooms? available|free rooms?|empty rooms?|how many rooms?)\b/.test(q)) return
