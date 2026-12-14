@@ -6,7 +6,7 @@ import { plannedHeadcount, presentGuests } from '../derive'
 import { formatDate, telLinks } from '../format'
 import { FUNCTION_NAV } from '../routes'
 import { openNotes, statusCounts, taskRows } from '../status'
-import { usePlanner } from '../store'
+import { usePlanner, invitationView } from '../store'
 import { useEffect, useState } from 'react'
 
 function Countdown({ date }: { date: string }) {
@@ -57,6 +57,10 @@ export function Home() {
         {shaadi?.date && <Countdown date={shaadi.date} />}
         <a href="#/day">Day at a glance</a>
       </nav>
+      {!invitationView && <a className="download-app" href="/install/app/">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        Download app
+      </a>}
       <TourButton />
       <details className="panel home-fold" open>
         <summary>Preparation status</summary>

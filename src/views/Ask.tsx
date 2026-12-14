@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
+import { usePlanner, invitationView } from '../store'
+import { planAnswer } from '../answers'
+
 interface Turn {
   role: 'user' | 'assistant'
   text: string
 }
 
 export function AskWidget() {
+  const { data } = usePlanner()
   const [open, setOpen] = useState(false)
   const [turns, setTurns] = useState<Turn[]>([])
   const [draft, setDraft] = useState('')
@@ -25,7 +29,7 @@ export function AskWidget() {
   useEffect(() => {
     const log = logRef.current
     if (log) log.scrollTop = log.scrollHeight
-  }, [turns, busy, open])
+  }, [turns, busy, open, failed])
 
   function closePanel() {
     requestId.current += 1
@@ -47,10 +51,15 @@ export function AskWidget() {
     setBusy(true)
     setFailed(false)
     try {
+      const direct = planAnswer(text,data)
+      if (direct) {
+        setTurns([...messages,{role:'assistant',text:direct}])
+        return
+      }
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ messages }),
+        body: JSON.stringify({ messages: messages.slice(-8) }),
         cache: 'no-store',
       })
       const body = (await res.json()) as { reply?: string }
@@ -81,10 +90,11 @@ export function AskWidget() {
             {turns.map((turn, index) => (
               <p key={`${turn.role}-${index}`} className={`chat-bubble ${turn.role}`}>
                 {turn.text}
+                {turn.role==='assistant' && turn.text.startsWith('Open Download app') && <a className="download-app" href={invitationView ? './' : '/install/app/'}>Download app</a>}
               </p>
             ))}
             {busy ? <p className="note">Looking at the saved plan…</p> : null}
-            {failed ? <p className="note">Could not get an answer just now.</p> : null}
+            {failed ? <p className="note">AI is unavailable right now. You can still ask “How many guests are coming?” or “How do I install the app?”</p> : null}
           </div>
           <form className="chat-form" onSubmit={ask}>
             <label className="field">

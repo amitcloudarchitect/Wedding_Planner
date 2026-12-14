@@ -29,13 +29,13 @@ export function invitation(plan) {
 }
 
 export async function guestRoute(path, req, res) {
-  const [,key,resource] = /^\/install\/([a-f0-9]{40})\/([^/]*)$/.exec(path) || []
+  const [,key,resource] = /^\/install\/(app|[a-f0-9]{40})\/([^/]*)$/.exec(path) || []
   res.setHeader('Cache-Control','private, no-store')
   res.setHeader('Referrer-Policy','no-referrer')
   res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'")
-  if (!key || createHash('sha256').update(key).digest('hex') !== guestHash ||
+  if (!key || (key !== 'app' && createHash('sha256').update(key).digest('hex') !== guestHash) ||
       !['GET','HEAD'].includes(req.method) || !(resources.has(resource) || resource === 'schedule')) {
     res.writeHead(404, {'content-type':'text/plain; charset=utf-8'})
     return res.end('Please open the complete invitation link from the family.')

@@ -171,3 +171,6 @@ tbody tr:nth-child(even) {background:#ad701008}
   .loop-nav {display:none}
   details::details-content {content-visibility:visible}
 }
+.download-app{display:flex;align-items:center;justify-content:center;gap:9px;width:fit-content;margin:14px auto 8px;background:#78143e;color:#fff9e9;border:1px solid #efc384;box-shadow:0 4px 12px #74103920;font:600 1.08rem var(--sans);min-height:46px;padding:9px 23px;border-radius:30px;text-decoration:none}
+.download-app:hover{background:#075454;color:white}
+@media(display-mode:standalone){.home-dashboard .download-app{display:none}}

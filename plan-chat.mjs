@@ -7,7 +7,7 @@ const MAX_BODY = 64_000
 
 const projectId = process.env.GOOGLE_CLOUD_PROJECT || 'amit-personal-509807'
 const location = process.env.GEMINI_LOCATION || 'global'
-const model = process.env.GEMINI_MODEL || 'gemini-3-flash-preview'
+const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
 
 function chatError(message, status = 500) {
   const error = new Error(message)
@@ -111,6 +111,7 @@ async function askGemini(messages, plan) {
   ].join('\n')
   const res = await fetch(endpoint(), {
     method: 'POST',
+    signal: AbortSignal.timeout(25000),
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
@@ -128,7 +129,10 @@ async function askGemini(messages, plan) {
       },
     }),
   })
-  if (!res.ok) throw chatError('Could not ask Gemini right now.')
+  if (!res.ok) {
+    console.error('Vertex AI request failed', model, res.status)
+    throw chatError('Could not ask Gemini right now.', 503)
+  }
   const reply = replyText(await res.json())
   if (!reply) throw chatError('Could not ask Gemini right now.')
   return reply
@@ -141,7 +145,7 @@ function send(res, status, body) {
   res.end(JSON.stringify(body))
 }
 
-export async function handleChat(req, res) {
+export async function handleChat(req, res, answer) {
   try {
     if (req.method !== 'POST') {
       res.statusCode = 405
@@ -159,8 +163,8 @@ export async function handleChat(req, res) {
     }
     const messages = cleanMessages(body?.messages)
     if (!messages) throw chatError('Send a question about the wedding.', 400)
-    const plan = await readPlan()
-    const reply = await askGemini(messages, plan)
+    const {plan} = await readPlan()
+    const reply = answer?.(messages.at(-1).text,plan) || await askGemini(messages, plan)
     send(res, 200, { reply })
   } catch (error) {
     if (res.headersSent || res.writableEnded) return

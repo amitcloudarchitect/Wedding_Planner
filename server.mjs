@@ -40,7 +40,7 @@ const server = createServer(async (req, res) => {
       return
     }
     if (isChatRequest(url.pathname)) {
-      await handleChat(req, res)
+      await handleChat(req, res, (await import('./dist/answers.mjs')).planAnswer)
       return
     }
     if (url.pathname.startsWith('/api/')) {
