@@ -1,3 +1,4 @@
+import { usePlanner } from './store'
 import { useState } from 'react'
 import { FUNCTION_NAV, PLANNING_NAV, REPORT_NAV } from './routes'
 
@@ -81,13 +82,13 @@ function branchActive(node: NavNode, path: string): boolean {
 }
 
 export function Menu({ path, onNavigate }: { path: string; onNavigate: () => void }) {
+  const { data } = usePlanner()
   const [manual, setManual] = useState<Record<string, boolean>>({})
 
   return (
     <nav className="side-nav" aria-label="Planner">
       <p className="side-brand">
-        <span className="app-caption">Wedding planning &amp; execution app</span>
-        Aditi &amp; Shivesh
+        <span>{data.couple.bride} <em>weds</em> {data.couple.groom}</span>
       </p>
       <NavList items={MENU} path={path} manual={manual} setManual={setManual} onNavigate={onNavigate} />
     </nav>

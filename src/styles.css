@@ -1152,7 +1152,6 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
   .guest-group .fold-side { max-width: 100%; }
 }
 
-.app-caption {display:block;font:500 .85rem/1.35 var(--sans);color:#f4d99f;margin-bottom:7px}
 .hero-date {font-size:clamp(1.9rem,4vw,2.85rem);font-weight:600;color:var(--maroon);letter-spacing:.015em;font-variant-numeric:lining-nums}
 .hero-date::before,.hero-date::after {content:"✦";font-size:.44em;vertical-align:middle;color:var(--gold);margin:0 .85em}
 .glance {overflow-wrap:anywhere}
@@ -1247,7 +1246,6 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
 
 .side-nav .nav-link {font-size:1.2rem;font-weight:600;min-height:50px;line-height:1.3}
 .side-nav .nav-sub .nav-link {font-size:1.08rem;font-weight:500;min-height:46px}
-.side-nav .app-caption {font-size:.95rem}
 .side-nav button[aria-expanded="true"] {color:#ffe1a7}
 @media (max-width:1024px) {
   .menu-toggle.btn {font-size:1.2rem;min-height:54px}

@@ -66,6 +66,7 @@ function Shell() {
           Menu
         </button>
         {page(path, entry)}
+        <footer className="app-caption">Wedding planning &amp; execution app</footer>
       </main>
       <AskWidget />
     </div>

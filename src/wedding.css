@@ -13,9 +13,10 @@ body {background:#faf0e5}
  .sidebar {height:100dvh}
  main.wrap {width:100%;max-width:1140px;margin-inline:auto;padding:24px clamp(22px,3vw,48px) 80px}
 }
-.side-brand {display:flex;flex-direction:column;align-items:center;text-align:center;font-size:1.85rem;color:#fff2cc;padding-bottom:21px}
+.side-brand {display:flex;flex-direction:column;align-items:center;text-align:center;font-size:1.65rem;color:#fff2cc;padding-bottom:21px}
 .side-brand:before {content:"";width:76px;height:76px;background:url(/rosette.svg) center/contain; margin:0 auto 12px}
-.side-nav .app-caption {order:1;color:#ffdbaf;margin-top:6px;font-size:.87rem}
+.side-brand em {font-size:.82em;color:#ffdb91}
+.app-caption {margin-top:32px;text-align:center;color:var(--muted);font-size:.95rem}
 .nav-root>.nav-link,.nav-root>li>.nav-link {justify-content:flex-start;gap:13px;border-radius:12px;margin:3px 0}
 .nav-link svg {color:#ffd38a;flex-shrink:0}
 .nav-link .chev {margin-left:auto}
@@ -41,7 +42,7 @@ main[data-theme=day] {--maroon:#8b3515;--maroon-deep:#662117;--wash:#fff0d0}
 .home-dashboard .couple-hi {font-size:clamp(1.7rem,3.1vw,2.6rem);color:#901a46}
 .home-dashboard .couple-en {color:#641739;font-size:clamp(1.75rem,3vw,2.4rem)}
 .home-dashboard .hero-date {font-size:clamp(1.65rem,2.8vw,2.2rem);margin:3px auto;color:#73371d}
-.home-dashboard .eyebrow {color:#a44922;font-weight:700;margin-bottom:6px}
+.home-dashboard .eyebrow {font-size:clamp(1.05rem,1.5vw,1.25rem);letter-spacing:.2em;color:#963b18;font-weight:700;margin-bottom:6px}
 .invitation-links {display:flex;align-items:center;justify-content:space-evenly;gap:8px;padding:13px 8px;background:#094f53;color:#ffdb88;border-radius:0 0 22px 22px;font-size:1rem;font-weight:600;margin-bottom:20px}
 .invitation-links a {color:white;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#fff6}
 .countdown {text-align:center;padding:0 6%;border-inline:1px solid #ffdc8466}

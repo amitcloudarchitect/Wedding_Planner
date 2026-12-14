@@ -41,7 +41,7 @@ export function Home() {
     <div className="home-dashboard">
       <header className="dash-hero">
         <img className="home-logo" src="/home-logo.png" alt="Aditi and Shivesh" />
-        <p className="eyebrow">Shubh vivah</p>
+        <p className="eyebrow">Shubh Vivah</p>
         <h1 className="couple-hi" lang="hi">
           {data.couple.lineHindi}
         </h1>
