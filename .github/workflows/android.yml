@@ -1,0 +1,30 @@
+name: Android bundle
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-play]
+    paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build unsigned Android App Bundle
+        working-directory: android
+        run: ./gradlew --no-daemon :app:bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mallik-shaadi-unsigned
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 7

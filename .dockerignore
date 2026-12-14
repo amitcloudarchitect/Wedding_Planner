@@ -4,3 +4,4 @@ dist
 *.md
 tmp-check.mjs
 data
+android
