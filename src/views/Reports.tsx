@@ -94,36 +94,50 @@ function GuestsReport() {
           ))}
         </select>
       </label>
-      <div className="table-scroll">
-        <table className="dash-table">
-          <thead>
-            <tr>
-              <th>Household</th>
-              <th>Group</th>
-              {FUNCTION_NAV.map((fn) => (
-                <th key={fn.id}>{fn.label}</th>
-              ))}
-              <th>Counted</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((person) => (
-              <tr key={person.id}>
-                <td data-label="Household">{person.name}</td>
-                <td data-label="Group">{person.group}</td>
-                {FUNCTION_NAV.map((fn) => (
-                  <td key={fn.id} data-label={fn.label}>
-                    {listedCount(person, fn.id) || '—'}
-                  </td>
+      {[...new Set(rows.map(row => row.group))].map(name => {
+        const items = rows.filter(row => row.group === name)
+        return <details className="sub-fold" key={name + query} open={!!query.trim()}>
+          <summary>{name || 'Ungrouped'} · {items.length}</summary>
+          <div className="table-scroll">
+            <table className="dash-table">
+              <thead>
+                <tr>
+                  <th>Household</th>
+                  <th>Group</th>
+                  {FUNCTION_NAV.map((fn) => (
+                    <th key={fn.id}>{fn.label}</th>
+                  ))}
+                  <th>Counted</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((person) => (
+                  <tr key={person.id}>
+                    <td data-label="Household">{person.name}</td>
+                    <td data-label="Group">{person.group}</td>
+                    {FUNCTION_NAV.map((fn) => (
+                      <td key={fn.id} data-label={fn.label}>
+                        {listedCount(person, fn.id) || '—'}
+                      </td>
+                    ))}
+                    <td data-label="Counted">{householdSize(person) || '—'}</td>
+                  </tr>
                 ))}
-                <td data-label="Counted">{householdSize(person) || '—'}</td>
-              </tr>
-            ))}
-          </tbody>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      })}
+      <div className="table-scroll"><table className="dash-table">
+          <thead><tr>
+            <th>Scope</th><th>Households</th>
+            {FUNCTION_NAV.map(fn => <th key={fn.id}>{fn.label}</th>)}
+            <th>Counted</th>
+          </tr></thead>
           <tfoot>
             <tr>
               <th data-label="Household">All households</th>
-              <th data-label="Group">{data.people.length}</th>
+              <th data-label="Households">{data.people.length}</th>
               {FUNCTION_NAV.map((fn) => {
                 const item = data.functions.find((row) => row.id === fn.id)
                 const list = guestTotal(data.people, fn.id)
@@ -137,9 +151,7 @@ function GuestsReport() {
               })}
               <th data-label="Counted">{counted}</th>
             </tr>
-          </tfoot>
-        </table>
-      </div>
+          </tfoot></table></div>
       <p className="hint">Showing {rows.length} households. A household with no named people shows the count from the guest sheet. Siddhant and Shubh Vivah add those counts to named people marked as coming, then add groom’s side. Lava bhujai & Kumram adds those sheet counts the same way. A manual total replaces the list until it is cleared on that function.</p>
     </section>
   )
@@ -176,32 +188,39 @@ function NamesReport() {
         <input className="bare" placeholder="Filter by person or household" value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
       {rows.length === 0 ? <div className="empty">No named people yet. Open a household and add each person.</div> : null}
-      <div className="table-scroll">
-        <table className="dash-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Who</th>
-              <th>Household</th>
-              <th>Arrived</th>
-              <th>Group</th>
-              <th>Room</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.member.id}>
-                <td data-label="Name">{row.member.name}</td>
-                <td data-label="Who">{KIND_LABEL[row.member.kind]}</td>
-                <td data-label="Household">{row.person.name}</td>
-                <td data-label="Arrived">{row.member.arrived ? 'Arrived' : 'Not arrived'}</td>
-                <td data-label="Group">{row.person.group}</td>
-                <td data-label="Room">{row.member.accommodationRequired === false ? 'Not required' : row.room ? (row.room.code || row.room.name) + (reservation(data, row.room.id, row.member) ? ' · Move needed' : '') : '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {[...new Set(rows.map(row => row.person.group))].map(name => {
+        const items = rows.filter(row => row.person.group === name)
+        return <details className="sub-fold" key={name + query} open={!!query.trim()}>
+          <summary>{name || 'Ungrouped'} · {items.length}</summary>
+          <div className="table-scroll">
+            <table className="dash-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Who</th>
+                  <th>Household</th>
+                  <th>Arrived</th>
+                  <th>Group</th>
+                  <th>Room</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((row) => (
+                  <tr key={row.member.id}>
+                    <td data-label="Name">{row.member.name}</td>
+                    <td data-label="Who">{KIND_LABEL[row.member.kind]}</td>
+                    <td data-label="Household">{row.person.name}</td>
+                    <td data-label="Arrived">{row.member.arrived ? 'Arrived' : 'Not arrived'}</td>
+                    <td data-label="Group">{row.person.group}</td>
+                    <td data-label="Room">{row.member.accommodationRequired === false ? 'Not required' : row.room ? (row.room.code || row.room.name) + (reservation(data, row.room.id, row.member) ? ' · Move needed' : '') : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      })}
+
     </section>
   )
 }
@@ -223,12 +242,11 @@ function RoomsReport() {
         {assigned} of {guests.length} guests covered for their full stay · {guests.length - assigned - conflicts} unassigned · {conflicts} need a move.
       </p>
       {data.rooms.map((room) => (
-        <article className="person-card" key={room.id}>
-          <div>
-            <h3>
+        <details className="sub-fold" key={room.id}>
+            <summary>
               {room.code ? `${room.code} · ` : ''}
-              {room.name || 'Untitled room'}
-            </h3>
+              {room.name || 'Untitled room'} · {room.stays.length} assigned
+            </summary><div>
             {room.stays.length === 0 ? <div className="sub">No one assigned.</div> : null}
             {room.stays.map((stay) => {
               const person = data.people.find((row) => row.id === stay.personId)
@@ -248,7 +266,7 @@ function RoomsReport() {
               )
             })}
           </div>
-        </article>
+        </details>
       ))}
     </section>
   )
@@ -294,43 +312,42 @@ function ClothesReport() {
           <span>Not done</span>
         </div>
       </div>
-      {garments.map((name) => {
-        const rows = data.kapda.filter((row) => (row.garment || 'Other') === name)
-        const qty = rows.reduce((sum, row) => sum + (row.quantity ?? 0), 0)
-        return (
-          <p key={name} className="note">
-            {name}: {rows.length} rows, {qty} pieces
-          </p>
-        )
+      {garments.map(name => {
+        const items = data.kapda.filter(row => (row.garment || 'Other') === name)
+        const qty = items.reduce((sum,row) => sum + (row.quantity ?? 0),0)
+        return <details className="sub-fold" key={name}>
+          <summary>{name} · {items.length} entries · {qty} pieces</summary>
+          <div className="table-scroll">
+            <table className="dash-table">
+              <thead>
+                <tr>
+                  <th>Garment</th>
+                  <th>For</th>
+                  <th>Qty</th>
+                  <th>Given</th>
+                  <th>Status</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((row) => (
+                  <tr key={row.id}>
+                    <td data-label="Garment">{row.garment || '—'}</td>
+                    <td data-label="For">{clothesFor(data.people, row)}</td>
+                    <td data-label="Qty">{row.quantity ?? '—'}</td>
+                    <td data-label="Given">{row.given ? 'Given' : 'Not given'}</td>
+                    <td data-label="Status">
+                      <span className={`pill ${PILL[row.status]}`}>{STATUS_LABEL[row.status]}</span>
+                    </td>
+                    <td data-label="Notes">{row.notes}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       })}
-      <div className="table-scroll">
-        <table className="dash-table">
-          <thead>
-            <tr>
-              <th>Garment</th>
-              <th>For</th>
-              <th>Qty</th>
-              <th>Given</th>
-              <th>Status</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.kapda.map((row) => (
-              <tr key={row.id}>
-                <td data-label="Garment">{row.garment || '—'}</td>
-                <td data-label="For">{clothesFor(data.people, row)}</td>
-                <td data-label="Qty">{row.quantity ?? '—'}</td>
-                <td data-label="Given">{row.given ? 'Given' : 'Not given'}</td>
-                <td data-label="Status">
-                  <span className={`pill ${PILL[row.status]}`}>{STATUS_LABEL[row.status]}</span>
-                </td>
-                <td data-label="Notes">{row.notes}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+
     </section>
   )
 }
@@ -341,9 +358,8 @@ function FoodReport() {
   return (
     <>
       <Daily />
-      <section className="panel">
+      <details className="panel home-fold"><summary>Menus</summary>
         <div className="panel-bar">
-          <h2>Menus</h2>
           <a className="btn ghost tiny" href="#/general/food/prep">
             Edit food
           </a>
@@ -357,9 +373,8 @@ function FoodReport() {
           const planned = mealHeadcount(data, day.date, false)
           const actual = mealHeadcount(data, day.date, true)
           return (
-            <article className="person-card" key={day.id}>
-              <div>
-                <h3>{day.date ? formatDate(day.date) : 'Date open'}</h3>
+            <details className="sub-fold" key={day.id}>
+                <summary>{day.date ? formatDate(day.date) : 'Date open'}</summary><div>
                 <div className="sub">Daily estimate · {dailyPlan(data, day.date).total} guests</div>
                 <div className="sub">On travel dates · {eatingSummary(planned)}</div>
                 <div className="sub">Actual: {eatingSummary(actual)}</div>
@@ -371,13 +386,12 @@ function FoodReport() {
                   </p>
                 ))}
               </div>
-            </article>
+            </details>
           )
         })}
-      </section>
-      <section className="panel">
+      </details>
+      <details className="panel home-fold"><summary>Snacks</summary>
         <div className="panel-bar">
-          <h2>Snacks</h2>
           <a className="btn ghost tiny" href="#/siddhant/prep">
             Edit snacks
           </a>
@@ -406,7 +420,7 @@ function FoodReport() {
             </tbody>
           </table>
         </div>
-      </section>
+      </details>
     </>
   )
 }
@@ -442,8 +456,8 @@ function TasksReport() {
         ))}
       </div>
       {areas.map((area) => (
-        <div key={area}>
-          <h3>{area}</h3>
+        <details className="sub-fold" key={area}>
+          <summary>{area} · {rows.filter(row => row.area === area).length}</summary>
           {rows
             .filter((row) => row.area === area)
             .map((row) => (
@@ -461,7 +475,7 @@ function TasksReport() {
                 </div>
               </div>
             ))}
-        </div>
+        </details>
       ))}
       {rows.length === 0 ? <div className="empty">Nothing in this status.</div> : null}
     </section>

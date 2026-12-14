@@ -82,7 +82,7 @@ export function Glance() {
     </div>
     {missing > 0 && <p className="gl-alert"><a href="#/general/rooms/prep">Assign {missing} more {missing === 1 ? 'bed' : 'beds'} for tonight →</a></p>}
     <div className="gl-grid">
-      <section className="panel"><h2>Functions</h2>
+      <details className="panel home-fold"><summary>Functions</summary>
         {!day.events.length && <p>No functions scheduled.</p>}
         {day.events.map(event => {
           const f = functions.find(fn => fn.id === event.id)
@@ -92,19 +92,19 @@ export function Glance() {
           </div>
         })}
         {date === wedding && data.schedule.map(s => <div key={s.id}>{s.time} · {s.label}</div>)}
-      </section>
-      <section className="panel"><h2>Activities &amp; owners</h2>
+      </details>
+      <details className="panel home-fold"><summary>Activities &amp; owners</summary>
         {scheduled.length ? scheduled.map(action) : <p>No dated activities or gifts for the groom.</p>}
         <p><a href="#/general/activities">Manage activities</a> · <a href="#/general/groom">Gifts for the Groom</a></p>
         {undated.length > 0 && <details><summary>Undated open items ({undated.length})</summary>{undated.map(action)}</details>}
-      </section>
+      </details>
     </div>
     <details className="panel home-fold"><summary>Pending function tasks ({pending.length})</summary>
       {pending.length === 0 && <p>No open tasks linked to today’s functions.</p>}
       {pending.map(t => <div key={t.id} className="gl-line"><a href={t.href}>{t.name}</a> · {t.area} · {STATUS_LABEL[t.status]}</div>)}
     </details>
     <div className="gl-grid">
-      <section className="panel"><h2>Food &amp; seating</h2>
+      <details className="panel home-fold"><summary>Food &amp; seating</summary>
         <p>{day.portions} home portions with 10% extra · {day.crewMeals} crew included in diners</p>
         <p>{day.batches} batches · {day.seats} chairs · {day.tables} tables</p>
         {!meals.length && <p>No menu saved.</p>}
@@ -112,8 +112,8 @@ export function Glance() {
           <summary>{item.meal} · {mealLabel(day,item)}</summary>{item.items.join(', ') || 'No dishes listed'}
         </details>)}</div>)}
         <a href="#/general/food/prep">Plan meals →</a>
-      </section>
-      <section className="panel"><h2>Travel &amp; accommodation</h2>
+      </details>
+      <details className="panel home-fold"><summary>Travel &amp; accommodation</summary>
         <p>{day.present} guests present by travel dates · {day.crewBeds} crew staying overnight</p>
         {(['arrival','departure'] as const).map(key => {
           const list = guests.filter(g => g[key] === date)
@@ -122,7 +122,7 @@ export function Glance() {
         })}
         <p>{day.linen} each of sheets, blankets and pillows with 10% extra</p>
         <a href="#/general/rooms/prep">Manage rooms →</a>
-      </section>
+      </details>
     </div>
     <details className="panel home-fold"><summary>Reserved spaces &amp; crew</summary>
       {spaces.map(s => <div className="gl-line" key={s.id}>{data.rooms.find(r => r.id === s.roomId)?.name || s.space} · {s.purpose}</div>)}

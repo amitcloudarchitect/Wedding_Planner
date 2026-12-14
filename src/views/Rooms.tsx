@@ -398,8 +398,7 @@ function StayDays() {
   const [openRooms, setOpenRooms] = useState<Record<string, boolean>>({})
 
   return (
-    <section className="panel">
-      <h2>Who is staying</h2>
+    <details className="panel home-fold"><summary>Who is staying</summary>
       {days.length === 0 ? <p className="note">No stay dates yet.</p> : null}
       {days.map((date, index) => {
         const open = openDates[date] ?? index === 0
@@ -482,7 +481,7 @@ function StayDays() {
           </div>
         )
       })}
-    </section>
+    </details>
   )
 }
 

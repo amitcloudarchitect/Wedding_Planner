@@ -43,19 +43,10 @@ export function InvitesPage({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <>
-      {embedded ? (
-        <section className="panel">
-          <h2>Invitations</h2>
-          <p className="note">Mark each household invited or not, and whether the physical card and the online card have gone out. Select several people to update them together.</p>
-        </section>
-      ) : (
-        <PageHeader
-          hindi="निमंत्रण"
-          english="Invitations"
-          lede="Mark each household invited or not, and whether the physical card and the online card have gone out. Select several people to update them together. The online card design itself is done; sending it is tracked here."
-        />
-      )}
-      <section className="panel">
+      {!embedded && <PageHeader hindi="निमंत्रण" english="Invitations" />}
+      <details className="panel home-fold">
+        <summary>Invitations <small>{invited}/{data.people.length} invited</small></summary>
+        <p className="note">Track calls, printed cards and online invitations. Select multiple entries to update them together.</p>
         <div className="stats">
           <div className="stat">
             <b>{invited}</b>
@@ -97,7 +88,7 @@ export function InvitesPage({ embedded = false }: { embedded?: boolean }) {
         {visible.map((person) => (
           <InviteRow key={person.id} person={person} selected={selected.includes(person.id)} onToggle={() => toggle(person.id)} onApply={apply} />
         ))}
-      </section>
+
       {selected.length > 0 ? (
         <div className="toolbar">
           <strong>{selected.length} selected</strong>
@@ -121,6 +112,7 @@ export function InvitesPage({ embedded = false }: { embedded?: boolean }) {
           </button>
         </div>
       ) : null}
+      </details>
     </>
   )
 }

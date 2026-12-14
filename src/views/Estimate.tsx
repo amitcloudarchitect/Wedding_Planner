@@ -27,8 +27,7 @@ export function GuestEstimate({ functionId, readOnly = false }: { readOnly?: boo
   }
 
   return (
-    <section className="panel">
-      <h2>Guests</h2>
+    <details className="panel home-fold"><summary>Guests <small>{estimate} expected</small></summary>
       <div className="grid-3">
         <label className="field">
           <span>Bride's side</span>
@@ -42,6 +41,6 @@ export function GuestEstimate({ functionId, readOnly = false }: { readOnly?: boo
           <small className="hint">Bride's side plus groom's side</small>
         </label>
       </div>
-    </section>
+    </details>
   )
 }

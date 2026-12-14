@@ -30,8 +30,8 @@ function ClothesOverview() {
 
 function GarmentList({ title, rows, people }: { title: string; rows: KapdaItem[]; people: Person[] }) {
   return (
-    <div className="fold-block">
-      <h3>{title}</h3>
+    <details className="sub-fold">
+      <summary>{title}</summary>
       {rows.length === 0 ? <p className="note">None.</p> : null}
       {rows.map((row) => (
         <div className="stay-person" key={row.id}>
@@ -42,7 +42,7 @@ function GarmentList({ title, rows, people }: { title: string; rows: KapdaItem[]
           <div className="sub">{clothesLine(people, row)}</div>
         </div>
       ))}
-    </div>
+    </details>
   )
 }
 
@@ -89,7 +89,12 @@ function ClothesEditor() {
           ))}
         </div>
         {visible.length === 0 ? <div className="empty">No clothes in this view.</div> : null}
-        {visible.map((row) => (
+        {garments.slice(1).map(name => {
+          const items = visible.filter(row => row.garment === name)
+          if (!items.length) return null
+          return <details className="sub-fold" key={name + garment + status} open={garment !== 'All'}>
+            <summary>{name || 'Garment'} · {items.length}</summary>
+            {items.map((row) => (
           <div className="row" key={row.id}>
             <div className="row-main">
               <h3>
@@ -145,6 +150,8 @@ function ClothesEditor() {
             </div>
           </div>
         ))}
+          </details>
+        })}
       </section>
       {editing ? (
         <KapdaSheet

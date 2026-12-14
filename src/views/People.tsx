@@ -45,8 +45,8 @@ function GuestOverview() {
       <section className="panel">
         <h2>Arrivals and departures</h2>
         {dates.length === 0 ? <p className="note">No arrival or departure dates yet.</p> : null}
-        {dates.map((date, index) => {
-          const open = openDates[date] ?? index === 0
+        {dates.map((date) => {
+          const open = openDates[date] ?? false
           const row = byDate.get(date)!
           const groups = groupsOnDate(groupOrder, row)
           return (
@@ -212,8 +212,7 @@ function GuestEditor() {
       <GeneralNav current="guests" />
       <SectionTabs base="general/guests" part="prep" />
 
-      <section className="panel">
-        <h2>Headcount</h2>
+      <details className="panel home-fold"><summary>Headcount</summary>
         <div className="stats">
           {data.functions.map((fn) => {
             const named = sumAttendance(data.people, fn.id)
@@ -257,7 +256,7 @@ function GuestEditor() {
             ))}
           </div>
         </details>
-      </section>
+      </details>
 
       <section className="panel guest-directory">
         <h2>Groups</h2>

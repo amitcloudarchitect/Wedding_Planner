@@ -1,3 +1,4 @@
+import { SectionLoop } from '../SectionLoop'
 import { Booking, Ceremonies } from './Ceremonies'
 import { FUNCTION_NAV, functionSlug } from '../routes'
 import { usePlanner } from '../store'
@@ -41,16 +42,15 @@ export function FunctionPage({ id, part }: { id: Exclude<FunctionId, 'siddhant'>
       <PartNav slug={functionSlug(id)} part={part} />
       {part === 'overview' && id === 'shaadi' && <>
         <GuestEstimate functionId="shaadi" readOnly />
-        <section className="panel">
-          <h2>The evening</h2>
+        <details className="panel home-fold"><summary>The evening</summary>
           {data.schedule.map(item => <div className="gl-line" key={item.id}>
             <strong>{item.time}</strong> {item.label}
           </div>)}
           {!data.schedule.length && <p>Schedule to be confirmed.</p>}
-        </section>
+        </details>
       </>}
       {part === 'prep' && (
-        <>
+        <SectionLoop key={id}>
           <FunctionEditor id={id} />
           {id === 'shaadi' ? <GuestEstimate functionId="shaadi" /> : null}
           {id === 'shaadi' ? <Evening /> : null}
@@ -68,7 +68,7 @@ export function FunctionPage({ id, part }: { id: Exclude<FunctionId, 'siddhant'>
           {id === 'sangeet' ? <PrepList field="sangeetPrep" title="Tasks" /> : null}
           {id === 'lava' ? <PrepList field="lavaPrep" title="Tasks" /> : null}
           {id === 'blue' ? <PrepList field="bluePrep" title="Tasks" /> : null}
-        </>
+        </SectionLoop>
       )}
     </>
   )
@@ -121,15 +121,13 @@ function EventLists({
   const { data, update } = usePlanner()
   return (
     <>
-      <section className="panel">
-        <h2>Purchase</h2>
+      <details className="panel home-fold"><summary>Purchase <small>{data[purchaseKey].length} items</small></summary>
         <p className="note">Add each item and set its status.</p>
         <StatusList noun="purchase items" items={data[purchaseKey]} onChange={(items) => update((draft) => (draft[purchaseKey] = items))} />
-      </section>
-      <section className="panel">
-        <h2>Decoration</h2>
+      </details>
+      <details className="panel home-fold"><summary>Decoration <small>{data[decorKey].length} items</small></summary>
         <StatusList noun="decoration items" showQuantity={false} items={data[decorKey]} onChange={(items) => update((draft) => (draft[decorKey] = items))} />
-      </section>
+      </details>
     </>
   )
 }
@@ -137,30 +135,27 @@ function EventLists({
 function PrepList({ field, title }: { field: 'sangeetPrep' | 'lavaPrep' | 'bluePrep'; title: string }) {
   const { data, update } = usePlanner()
   return (
-    <section className="panel">
-      <h2>{title}</h2>
+    <details className="panel home-fold"><summary>{title} <small>{data[field].length} items</small></summary>
       <p className="note">Add each task and set its status.</p>
       <StatusList noun="tasks" items={data[field]} onChange={(items) => update((draft) => (draft[field] = items))} />
-    </section>
+    </details>
   )
 }
 
 function DressCode() {
   const { data, update } = usePlanner()
   return (
-    <section className="panel">
-      <h2>Dress</h2>
+    <details className="panel home-fold"><summary>Dress code</summary>
       <Field label="Dress code" value={data.dressCode} onChange={(dressCode) => update((draft) => (draft.dressCode = dressCode))} />
-    </section>
+    </details>
   )
 }
 
 function Evening() {
   const { data, update } = usePlanner()
   return (
-    <section className="panel">
+    <details className="panel home-fold"><summary>The evening <small>{data.schedule.length} moments</small></summary>
       <div className="panel-bar">
-        <h2>The evening</h2>
         <button
           type="button"
           className="btn tiny"
@@ -208,6 +203,6 @@ function Evening() {
           </div>
         </div>
       ))}
-    </section>
+    </details>
   )
 }

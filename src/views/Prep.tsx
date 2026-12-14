@@ -71,17 +71,15 @@ function FoodEditor() {
       <GeneralNav current="food" />
       <SectionTabs base="general/food" part="prep" />
       <Daily />
-      <section className="panel">
-        <h2>Booking</h2>
+      <details className="panel home-fold"><summary>Booking</summary>
         <p className="hint">Planning ends on {formatDate(planningEnd)}. Later menus and booking dates are retained for reference.</p>
         <div className="grid-2">
           <Field label="From" type="date" value={data.halwai.from} onChange={(from) => update((draft) => (draft.halwai.from = from))} />
           <Field label="To" type="date" value={data.halwai.to} onChange={(to) => update((draft) => (draft.halwai.to = to))} />
         </div>
-      </section>
-      <section className="panel">
+      </details>
+      <details className="panel home-fold"><summary>Menu by date <small>{data.halwai.days.length} days</small></summary>
         <div className="panel-bar">
-          <h2>Menu by date</h2>
           <button
             type="button"
             className="btn tiny"
@@ -93,9 +91,9 @@ function FoodEditor() {
         {data.halwai.days.length === 0 ? <div className="empty">No menu days yet.</div> : null}
         {data.halwai.days.map((day) => {
           return (
-            <article className="person-card" key={day.id}>
+            <details className="sub-fold" key={day.id}>
+              <summary>{day.date ? formatDate(day.date) : 'Date not set'}</summary>
               <div>
-                <h3>{day.date ? formatDate(day.date) : 'Date not set'}</h3>
                 {day.date && <div className="sub">{day.date > planningEnd ? 'Outside planning dates' : dailyPlan(data, day.date).total + ' guests that day'}</div>}
                 {(day.meals ?? []).map((meal) => (
                   <p key={meal.id}>
@@ -122,10 +120,10 @@ function FoodEditor() {
                   Remove
                 </button>
               </div>
-            </article>
+            </details>
           )
         })}
-      </section>
+      </details>
       {editing ? (
         <MenuSheet
           day={editing}
@@ -210,14 +208,13 @@ export function SamanPage({ embedded = false }: { embedded?: boolean }) {
         <PageHeader
           hindi="सामान"
           english="Shaadi saman"
-          lede="Nothing was listed yet. Add each thing you need for the wedding, and mark it purchased or not."
+          lede="Add each thing you need for the wedding, and mark it purchased or not."
         />
       )}
-      <section className="panel">
-        {embedded ? <h2>Shaadi saman</h2> : null}
-        {embedded ? <p className="note">Nothing was listed yet. Add each thing you need for the wedding, and mark it purchased or not.</p> : null}
+      <details className="panel home-fold"><summary>Shaadi saman <small>{data.saman.length} items</small></summary>
+        {embedded ? <p className="note">Add each thing you need for the wedding, and mark it purchased or not.</p> : null}
         <PurchaseList noun="items" items={data.saman} onChange={(saman) => update((draft) => (draft.saman = saman))} />
-      </section>
+      </details>
     </>
   )
 }
@@ -235,17 +232,15 @@ export function TentPage({ embedded = false }: { embedded?: boolean }) {
           lede="Compare what you have arranged with guest and overnight estimates."
         />
       )}
-      <section className="panel">
-        <h2>{embedded ? 'Tent and linen' : 'Booking'}</h2>
+      <details className="panel home-fold"><summary>{embedded ? 'Tent and linen' : 'Booking'}</summary>
         <div className="grid-2">
           <Field label="From" type="date" value={tent.from} onChange={(from) => update((draft) => (draft.tent.from = from))} />
           <Field label="To" type="date" value={tent.to} onChange={(to) => update((draft) => (draft.tent.to = to))} />
         </div>
         <SupplyNeeds />
-      </section>
-      <section className="panel">
+      </details>
+      <details className="panel home-fold"><summary>Other counted items <small>{tent.items.length} items</small></summary>
         <div className="panel-bar">
-          <h2>Other counted items</h2>
           <button type="button" className="btn tiny" onClick={() => setEditing({ id: uid('tent'), name: '', count: null })}>
             Add an item
           </button>
@@ -271,7 +266,7 @@ export function TentPage({ embedded = false }: { embedded?: boolean }) {
             </div>
           </div>
         ))}
-      </section>
+      </details>
       {editing ? (
         <TentSheet
           item={editing}
@@ -311,12 +306,11 @@ export function CardsPage({ embedded = false }: { embedded?: boolean }) {
         <PageHeader
           hindi="कार्ड"
           english="Card design"
-          lede="The online card is done. The physical card design is not done yet. Change either status as the work moves."
+          lede="Track the online and printed designs separately. Change either status as the work moves."
         />
       )}
-      <section className="panel">
-        {embedded ? <h2>Card design</h2> : null}
-        {embedded ? <p className="note">The online card is done. The physical card design is not done yet.</p> : null}
+      <details className="panel home-fold"><summary>Card design <small>{[data.onlineCard,data.physicalCard].filter(x=>x==="done").length}/2 done</small></summary>
+        {embedded ? <p className="note">Track the online and printed designs separately.</p> : null}
         <div className="grid-2">
           <label className="field">
             <span>Online card design</span>
@@ -327,7 +321,7 @@ export function CardsPage({ embedded = false }: { embedded?: boolean }) {
             <StatusSelect value={data.physicalCard} onChange={(physicalCard) => update((draft) => (draft.physicalCard = physicalCard))} />
           </label>
         </div>
-      </section>
+      </details>
     </>
   )
 }

@@ -1,3 +1,4 @@
+import { SectionLoop } from '../SectionLoop'
 import { Booking, Ceremonies } from './Ceremonies'
 import { usePlanner } from '../store'
 import { PageHeader, StatusList, StatusSelect } from '../ui'
@@ -19,10 +20,10 @@ export function SiddhantPage({ part }: { part: 'overview' | 'prep' }) {
         />
         {fn && <Booking fn={fn} />}
         <PartNav slug="siddhant" part="prep" />
+        <SectionLoop>
         <FunctionEditor id="siddhant" />
         <GuestEstimate functionId="siddhant" />
-        <section className="panel">
-          <h2>Cards and stickers</h2>
+        <details className="panel home-fold"><summary>Cards and stickers</summary>
           <div className="grid-3">
             <label className="field">
               <span>Sticker finalisation</span>
@@ -37,16 +38,15 @@ export function SiddhantPage({ part }: { part: 'overview' | 'prep' }) {
               <StatusSelect value={plan.invitation} onChange={(invitation) => update((draft) => (draft.siddhant.invitation = invitation))} />
             </label>
           </div>
-        </section>
-        <section className="panel">
-          <h2 lang="hi">मसाला</h2>
+        </details>
+        <details className="panel home-fold"><summary>मसाला <small>{plan.masala.length} items</small></summary>
           <StatusList noun="masala items" items={plan.masala} onChange={(masala) => update((draft) => (draft.siddhant.masala = masala))} />
-        </section>
-        <section className="panel">
-          <h2>Snacks</h2>
+        </details>
+        <details className="panel home-fold"><summary>Snacks <small>{plan.snacks.length} items</small></summary>
           <p className="note">Samosa and kachori start at one each. Gulab jamun and kalakand have no quantity yet. The guest sheet had no other snacks.</p>
           <StatusList noun="snacks" items={plan.snacks} onChange={(snacks) => update((draft) => (draft.siddhant.snacks = snacks))} />
-        </section>
+        </details>
+        </SectionLoop>
       </>
     )
   }

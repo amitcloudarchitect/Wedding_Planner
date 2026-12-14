@@ -23,11 +23,11 @@ function RitualOverview() {
       <SectionTabs base="general/rituals" part="overview" />
       <section className="panel">
         <h2>Purchased and pending</h2>
-        {FUNCTIONS.map((entry, index) => {
+        {FUNCTIONS.map((entry) => {
           const rows = data.rituals.filter((row) => row.functionId === entry.id)
           const purchased = rows.filter((row) => row.purchased)
           const pending = rows.filter((row) => !row.purchased)
-          const open = openSections[entry.id] ?? index === 0
+          const open = openSections[entry.id] ?? false
           return (
             <div className="fold-block" key={entry.id}>
               <button type="button" className="fold-heading" aria-expanded={open} onClick={() => setOpenSections((current) => ({ ...current, [entry.id]: !open }))}>
@@ -44,7 +44,11 @@ function RitualOverview() {
               {open ? (
                 <div className="fold-body">
                   {rows.length === 0 ? <p className="note">No rituals yet.</p> : null}
-                  {rows.map((item) => (
+                  {[...new Set(rows.map(item=>item.vidh))].map(name=>{
+                    const items = rows.filter(item=>item.vidh === name)
+                    return <details className="sub-fold" key={name}>
+                      <summary>{name || 'Other materials'} · {items.length} items</summary>
+                      {items.map((item) => (
                     <div className="stay-person" key={item.id}>
                       <strong>{item.name || 'Untitled'}</strong>
                       <div className="sub">
@@ -53,7 +57,9 @@ function RitualOverview() {
                         {item.purchased ? 'Purchased' : 'Pending'}
                       </div>
                     </div>
-                  ))}
+                      ))}
+                    </details>
+                  })}
                 </div>
               ) : null}
             </div>
@@ -219,8 +225,8 @@ function RitualEditor() {
           </div>
         </div>
         {sections.length === 0 ? <div className="empty">Nothing in this filter. Add a ritual, or choose another function.</div> : null}
-        {sections.map((entry, sectionIndex) => {
-          const sectionOpen = openSections[entry.id] ?? sectionIndex === 0
+        {sections.map((entry) => {
+          const sectionOpen = openSections[entry.id] ?? (fn !== 'all' || vidh !== 'All')
           return (
             <div className="ritual-function" key={entry.id}>
               <button
@@ -247,8 +253,8 @@ function RitualEditor() {
                 </>
               ) : null}
               {sectionOpen && entry.groups.length > 0
-                ? entry.groups.map(({ group, items }, groupIndex) => {
-                    const groupOpen = openGroups[group.id] ?? (sectionIndex === 0 && groupIndex === 0)
+                ? entry.groups.map(({ group, items }) => {
+                    const groupOpen = openGroups[group.id] ?? (vidh !== 'All')
                     return (
                       <div key={group.id}>
                         <button

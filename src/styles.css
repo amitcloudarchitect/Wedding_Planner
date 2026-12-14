@@ -753,7 +753,7 @@ a.nav-link:hover, button.nav-link:hover { background: rgba(255, 248, 242, 0.08);
 .open-list li { margin: 6px 0; }
 
 @media (max-width: 1024px) {
-  html, body { overflow-x: hidden; background: var(--cream); }
+  html, body { overflow-x: clip; background: var(--cream); }
   body { max-width: 100%; }
   .app {
     width: 100%;

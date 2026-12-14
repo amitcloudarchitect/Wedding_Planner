@@ -139,3 +139,35 @@ tbody tr:nth-child(even) {background:#ad701008}
   .home-dashboard .hero-date {font-size:clamp(1.3rem,6vw,1.65rem)}
 }
 .invite-back{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0;padding:12px;background:#fff2d9;color:#681439;border-radius:14px;font-size:15px}.invite-back a{color:#006764;font-weight:700}
+
+/* One sticky checklist control, leaving room for the mobile menu. */
+.section-switch:has(+ .section-loop) { position:static }
+.section-loop { --dock:8px }
+.loop-nav {
+  display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;
+  position:sticky;top:var(--dock);z-index:18;background:#075454;
+  border-radius:16px;padding:6px;margin:10px 0;box-shadow:0 4px 12px #38212d22
+}
+.loop-nav button,.loop-nav select {
+  border:0;border-radius:11px;cursor:pointer;min-height:44px;
+  font:600 1rem var(--sans);background:#fff8ea;color:#681439;padding:0 8px
+}
+.loop-nav button {color:white;background:#ffffff16;font-size:1.45rem}
+.loop-nav button:hover {background:#ffffff38}
+.loop-nav :focus-visible {outline:3px solid #ffc95f}
+.section-loop>.panel {scroll-margin-top:calc(var(--dock) + 68px);margin-top:8px}
+.section-loop>.panel>summary {padding:13px 0;min-height:50px}
+.section-loop>.panel[open] {border-color:#19827b}
+.sub-fold {border-top:1px solid var(--line);padding:4px 0}
+.sub-fold>summary {cursor:pointer;padding:12px 4px;font:600 1.1rem var(--sans);color:var(--maroon)}
+.sub-fold[open]>summary {color:#075454}
+.sub-fold[open] {padding-bottom:12px}
+.tour-preview .loop-nav {position:static}
+@media(max-width:1024px){.section-loop {--dock:max(78px,calc(7.5vw + 14px))}}
+@media(max-height:480px){.loop-nav{position:static}}
+@media(max-width:1024px){main :is(summary,.fold-heading,input,select,textarea,button){scroll-margin-top:150px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print {
+  .loop-nav {display:none}
+  details::details-content {content-visibility:visible}
+}
