@@ -1,3 +1,4 @@
+import { handleAccess } from './coordinator.mjs'
 import { guestRoute } from './invitation.mjs'
 import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
@@ -35,6 +36,7 @@ const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', 'http://localhost')
     if (url.pathname === '/install' || url.pathname.startsWith('/install/')) return await guestRoute(url.pathname, req, res)
+    if (url.pathname === '/api/coordinators') return await handleAccess(req,res)
     if (isPlanRequest(url.pathname)) {
       await handlePlan(req, res)
       return

@@ -14,7 +14,8 @@ FROM node:22-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/dist ./dist
-COPY guest.html guest-worker.js guest.webmanifest invitation.mjs server.mjs plan-store.mjs plan-chat.mjs ./
+COPY --from=build /app/node_modules/jose ./node_modules/jose
+COPY coordinator.mjs guest.html guest-worker.js guest.webmanifest invitation.mjs server.mjs plan-store.mjs plan-chat.mjs ./
 ENV PORT=8080
 EXPOSE 8080
 CMD ["node", "server.mjs"]

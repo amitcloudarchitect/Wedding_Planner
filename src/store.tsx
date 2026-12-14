@@ -1,3 +1,4 @@
+import { canEdit, editHeaders, requireSignIn, authorize } from './access'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { spaceUses } from './spaces'
 import { createFoodMenu } from './data/food-menu'
@@ -193,10 +194,11 @@ async function fetchPlan(): Promise<StoredPlan> {
 async function saveAndLoad(plan: PlannerData): Promise<PlannerData> {
   const put = await fetch('/api/plan', {
     method: 'PUT',
-    headers: { 'content-type': 'application/json' },
+    headers: { ...editHeaders(), 'content-type': 'application/json' },
     body: JSON.stringify(plan),
     cache: 'no-store',
   })
+  if (put.status === 403) { authorize('',0); requireSignIn() }
   if (!put.ok) throw new Error('save')
   const loaded = await fetchPlan()
   if (!loaded.saved || !loaded.plan) throw new Error('missing')
@@ -237,7 +239,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           setShared(true)
           setSaveError(false)
           setData(plan)
-          if (!clothesChanged) {
+          if (!canEdit() || !clothesChanged) {
             savedGen.current = editGen.current
             return
           }
@@ -259,7 +261,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           return
         }
         const local = readLocal()
-        if (local && !isUneditedSeed(local)) {
+        if (canEdit() && local && !isUneditedSeed(local)) {
           const plan = normalize(await saveAndLoad(local))
           if (!active) return
           clearLocal()
@@ -321,6 +323,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const commit = (next: PlannerData) => {
+    if (!canEdit()) return requireSignIn()
     const my = ++editGen.current
     const normalized = normalize(next)
     dataRef.current = normalized
@@ -358,6 +361,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     saveError,
     shared,
     update: (recipe) => {
+      if (!canEdit()) return requireSignIn()
       if (!dataRef.current) return
       const draft = structuredClone(dataRef.current)
       recipe(draft)

@@ -1,3 +1,4 @@
+import { coordinator } from './coordinator.mjs'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -151,6 +152,7 @@ export async function handlePlan(req, res) {
       return
     }
     if (req.method === 'PUT') {
+      if (!await coordinator(req)) return send(res,403,{error:'Coordinator OTP required'})
       const raw = await readBody(req)
       let plan
       try {
@@ -170,4 +172,27 @@ export async function handlePlan(req, res) {
     const status = error && error.status ? error.status : 500
     send(res, status, { error: status === 400 || status === 413 ? error.message : 'Could not use the shared plan' })
   }
+}
+
+// Keep access control out of plan exports, imports and browser-visible data.
+export async function readCoordinators() {
+  if (!bucketName()) throw storeError('Storage unavailable')
+  const token = await accessToken()
+  const res = await fetch('https://storage.googleapis.com/storage/v1/b/'+encodeURIComponent(bucketName())+'/o/coordinators.json?alt=media',
+    {headers:{Authorization:'Bearer '+token}})
+  if (res.status === 404) return {phones:[],generation:'0'}
+  if (!res.ok) throw storeError('Storage unavailable')
+  const phones = await res.json()
+  const generation = res.headers.get('x-goog-generation')
+  if (!generation || !Array.isArray(phones)) throw storeError('Invalid access list')
+  return {phones,generation}
+}
+
+export async function saveCoordinators(phones,generation) {
+  const token = await accessToken()
+  const res = await fetch('https://storage.googleapis.com/upload/storage/v1/b/'+encodeURIComponent(bucketName())+
+    '/o?uploadType=media&name=coordinators.json&ifGenerationMatch='+encodeURIComponent(generation), {
+    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(phones)
+  })
+  if (!res.ok) throw storeError('Storage unavailable')
 }

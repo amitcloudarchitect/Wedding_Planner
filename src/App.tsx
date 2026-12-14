@@ -1,3 +1,4 @@
+import { Coordinator } from './Coordinator'
 import { StartTour, Tour } from './Tour'
 import { Ceremonies } from './views/Ceremonies'
 import { Glance } from './views/Glance'
@@ -69,6 +70,7 @@ function Shell() {
         <button type="button" className="btn tiny menu-toggle" onClick={() => setOpen(true)}>
           Menu
         </button>
+        <Coordinator />
         {page(path, entry)}
         <footer className="app-caption">Wedding planning &amp; execution app</footer>
       </main>
