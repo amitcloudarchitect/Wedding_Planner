@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 94" stroke="#341924" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+   <rect width="5" height="5" fill="#ffce5b" stroke="none"/><path d="M1 0V5" stroke-width="1.1"/>
+  </pattern>
+  <pattern id="scales" width="14" height="14" patternUnits="userSpaceOnUse">
+   <rect width="14" height="14" fill="#0c9988" stroke="none"/>
+   <path d="M0 0Q13 7 0 14M-7 0Q6 7-7 14M7 0Q20 7 7 14" stroke-width="1.4" fill="none"/>
+   <path d="M1 4Q6 7 1 10M8 4Q13 7 8 10" stroke="#fff1a4" stroke-width="1.5" fill="none"/>
+  </pattern>
+  <g id="fish">
+   <path d="M63 41Q81-4 139 22L108 40ZM65 66Q85 97 128 75L104 61" fill="url(#hatch)"/>
+   <path d="M63 54Q35 53 8 20Q6 41 21 54Q9 64 3 85Q44 77 63 54Z" fill="#df3953"/>
+   <path d="M55 55L14 32M49 54L20 44M55 55L12 78M45 56L19 67" stroke="#ffdb80" fill="none"/>
+   <path d="M36 54Q98-6 165 49L158 53L165 56Q95 110 36 54Z" fill="#fff4c3" stroke-width="3"/>
+   <path d="M43 54Q97 3 158 48L151 53L157 57Q96 100 43 54Z" fill="url(#scales)"/>
+   <path d="M110 27Q133 29 158 48L151 53L157 57Q133 75 111 77Q87 56 110 27Z" fill="#ffac28"/>
+   <path d="M116 29Q93 56 117 75M120 30Q98 56 121 74" fill="none"/>
+   <path d="M112 49Q128 27 149 48Q129 68 112 49Z" fill="#fff6d2"/>
+   <circle cx="131" cy="48" r="8" fill="#281b35"/><circle cx="134" cy="45" r="2.5" fill="white" stroke="none"/>
+   <path d="M119 61Q128 68 146 58M120 39L118 34M126 37L126 33M133 37L135 35" fill="none"/>
+   <path d="M98 53Q81 37 58 52Q79 69 98 53Z" fill="#df3556"/>
+   <path d="M65 52L91 53M74 48L87 50M75 57L86 55" stroke="#fff0ae" stroke-width="1.6"/>
+   <g fill="#e3424b"><circle cx="174" cy="51" r="3"/><circle cx="168" cy="39" r="2"/><circle cx="169" cy="66" r="2"/></g>
+   <path d="M36 31Q34 17 58 8Q59 28 36 31Z" fill="#168966"/><path d="M37 30L54 13M43 24L44 18M47 21L52 20" fill="none" stroke="#ffefae" stroke-width="1.5"/>
+  </g>
+  <g id="petal">
+   <path d="M0 0Q-23-21 0-46Q23-21 0 0" fill="#ef4664"/>
+   <path d="M0-4Q-16-22 0-40Q16-22 0-4Z" fill="#ff9468"/>
+   <path d="M0-7V-34M0-16L-6-23M0-16L6-23M0-24L4-28M0-24L-4-28" fill="none" stroke-width="1.4"/>
+  </g>
+ </defs>
+ <use href="#fish"/><use href="#fish" transform="translate(420 0) scale(-1 1)"/>
+ <g transform="translate(210 52)">
+  <use href="#petal" transform="rotate(-66) scale(.83)"/><use href="#petal" transform="rotate(66) scale(.83)"/>
+  <use href="#petal" transform="rotate(-34)"/><use href="#petal" transform="rotate(34)"/><use href="#petal"/>
+  <path d="M-23-4Q0-12 23-4Q0 16-23-4" fill="url(#hatch)"/>
+  <path d="M-2 3V27M2 3V27M-2 26Q-32 30-29 7Q-8 7-2 26M2 26Q32 30 29 7Q8 7 2 26" fill="#0c9988"/>
+  <path d="M-24 11L-6 24M24 11L6 24" stroke="#ffdd79"/>
+  <path d="M-49 32Q-26 22 0 30T49 32M-49 37Q-26 27 0 35T49 37" fill="none"/>
+ </g>
+</svg>

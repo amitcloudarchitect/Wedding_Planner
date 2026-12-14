@@ -116,3 +116,24 @@ tbody tr:nth-child(even) {background:#ad701008}
  .home-dashboard .dash-hero {padding-inline:18%}
  .dash-hero:before,.dash-hero:after {width:20%}
 }
+
+/* Mithila-inspired paired fish, lotus and double-line diamond borders */
+.topband {height:15px;background:#ffe1a0 url(/mithila-border.svg) center/auto 100% repeat-x}
+.home-dashboard .hero-city::after,.side-brand::before,.cer-title::before {
+  content:"";display:block;aspect-ratio:420/94;height:auto;
+  background:url(/mithila.svg) center/contain no-repeat;
+}
+.home-dashboard .hero-city::after {width:min(65%,260px);margin:9px auto 0}
+.home-dashboard .dash-hero {padding-bottom:14px}
+.side-brand::before,.cer-title::before {width:min(100%,205px);margin:0 auto 10px;filter:drop-shadow(0 0 1px #ffd687)}
+.page-head::before,.gl-head::before,.cer-card header::before {
+  content:"";position:absolute;inset:auto 0 0;height:11px;
+  background:url(/mithila-border.svg) center/auto 100% repeat-x;pointer-events:none
+}
+.page-head,.cer-card header,.gl-head {padding-bottom:30px}
+@media(max-width:650px){
+  .home-dashboard .hero-city::after {width:min(83%,210px);margin-top:12px}
+  .home-dashboard .dash-hero {padding-bottom:16px}
+  .home-dashboard .hero-city {max-width:62%}
+  .home-dashboard .hero-date {font-size:clamp(1.3rem,6vw,1.65rem)}
+}
